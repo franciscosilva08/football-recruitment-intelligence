@@ -1,0 +1,90 @@
+table Sensitivity
+
+	column 'Scenario'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: scenario
+
+	column 'Status'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	column 'Minimum minutes'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: minimum_minutes
+		formatString: #,0
+
+	column 'Cohort size'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: cohort_size
+		formatString: #,0
+
+	column 'Candidate count'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: candidate_count
+		formatString: #,0
+
+	column 'Top k overlap'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: top_k_overlap
+		formatString: #,0
+
+	column 'Baseline top k count'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: baseline_top_k_count
+		formatString: #,0
+
+	column 'Max absolute rank shift'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: max_absolute_rank_shift
+		formatString: #,0
+
+	column 'Weights json'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: weights_json
+		isHidden
+
+	column 'Run id'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: run_id
+		isHidden
+
+	column 'Scenario label'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Scenario label
+
+	column 'Short scenario label'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Short scenario label
+
+	measure 'Top-k overlap' = SELECTEDVALUE('Sensitivity'[Top k overlap])
+		formatString: 0
+
+	measure 'Baseline top-k' = SELECTEDVALUE('Sensitivity'[Baseline top k count])
+		formatString: 0
+
+	measure 'Largest rank shift' = SELECTEDVALUE('Sensitivity'[Max absolute rank shift])
+		formatString: 0
+
+	partition Sensitivity = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\sensitivity_summary.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Headers, {{"scenario", type text}, {"status", type text}, {"minimum_minutes", Int64.Type}, {"cohort_size", Int64.Type}, {"candidate_count", Int64.Type}, {"top_k_overlap", Int64.Type}, {"baseline_top_k_count", Int64.Type}, {"max_absolute_rank_shift", Int64.Type}, {"weights_json", type text}, {"run_id", type text}}, "en-US"),
+					Added1 = Table.AddColumn(Typed, "Scenario label", each if Text.StartsWith([scenario], "minimum_") then Text.AfterDelimiter([scenario], "_") & " min threshold" else Record.FieldOrDefault([equal_weights="Equal weights", omit_progressive_completed_passes_90="Omit progression", omit_chance_creating_actions_90="Omit creation", omit_shots_90="Omit shots", omit_interception_tags_90="Omit interceptions", omit_ground_duel_win_pct="Omit ground duels"], [scenario], Text.Replace([scenario], "_", " ")), type text),
+					Added2 = Table.AddColumn(Added1, "Short scenario label", each if Text.StartsWith([scenario], "minimum_") then Text.AfterDelimiter([scenario], "_") & " min" else Record.FieldOrDefault([equal_weights="Equal weights", omit_progressive_completed_passes_90="Omit prog.", omit_chance_creating_actions_90="Omit creation", omit_shots_90="Omit shots", omit_interception_tags_90="Omit intercept.", omit_ground_duel_win_pct="Omit duels"], [scenario], Text.Replace([scenario], "_", " ")), type text)
+				in
+					Added2

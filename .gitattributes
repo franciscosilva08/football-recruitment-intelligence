@@ -1,0 +1,2 @@
+# Demonstration files are verified against byte-level manifest hashes.
+data/processed/wyscout-spain-2017-18/** -text

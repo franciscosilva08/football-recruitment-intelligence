@@ -1,0 +1,5 @@
+﻿match_id,team_id,reason,detail
+2565687,675,event_outside_interval,player=3306; actions=1; minutes=85.59-85.59
+2565687,675,event_outside_interval,player=3321; actions=1; minutes=81.06-81.06
+2565787,679,event_outside_interval,player=69409; actions=39; minutes=52.46-90.0
+2565904,701,event_outside_interval,player=247207; actions=21; minutes=70.16-90.0

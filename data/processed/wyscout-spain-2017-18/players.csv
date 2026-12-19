@@ -1,0 +1,620 @@
+﻿player_id,name,position_group,preferred_foot,metadata_available
+33,J. Cillessen,GKP,right,1
+99,P. Tytoń,GKP,right,1
+151,J. Guidetti,FWD,right,1
+254,R. Rosales,DEF,right,1
+786,R. Mazáň,DEF,left,1
+1751,O. Tannane,FWD,left,1
+3267,Guaita,GKP,right,1
+3269,Jordi Alba,DEF,left,1
+3270,Barragán,DEF,right,1
+3277,Víctor Ruíz,DEF,left,1
+3280,É. Banega,MID,right,1
+3282,Canales,MID,left,1
+3286,Dani Parejo,MID,right,1
+3287,Portu,MID,right,1
+3290,Aduriz,FWD,right,1
+3291,Paco Alcácer,FWD,right,1
+3293,P. Piatti,FWD,left,1
+3296,Adán,GKP,left,1
+3299,Fernando Pacheco,GKP,left,1
+3304,Nacho,DEF,right,1
+3306,Sergio Ramos,DEF,right,1
+3309,R. Varane,DEF,right,1
+3310,Marcelo,DEF,left,1
+3317,Granero,MID,right,1
+3321,K. Benzema,FWD,right,1
+3322,Cristiano Ronaldo,FWD,right,1
+3325,Juanfran,DEF,right,1
+3330,Oier,GKP,left,1
+3335,Bartra,DEF,right,1
+3337,Fontàs,DEF,left,1
+3338,Sergi Gómez,DEF,right,1
+3339,Montoya,DEF,right,1
+3340,Muniesa,DEF,left,1
+3341,Piqué,DEF,right,1
+3346,Sergio Busquets,MID,right,1
+3347,Sergi Roberto,DEF,right,1
+3348,Deulofeu,FWD,right,1
+3353,Iniesta,MID,right,1
+3355,J. Mascherano,DEF,right,1
+3358,Cristian Tello,FWD,right,1
+3359,L. Messi,FWD,left,1
+3372,Aythami Artiles,DEF,right,1
+3384,A. Guardado,MID,left,1
+3394,Bruno Gama,MID,right,1
+3397,Arrizabalaga,GKP,right,1
+3398,Raúl Fernández,GKP,right,1
+3399,Iraizoz,GKP,right,1
+3407,Ramalho,DEF,right,1
+3408,Saborit,DEF,left,1
+3409,San José,MID,right,1
+3414,Iturraspe,MID,right,1
+3420,Susaeta,MID,right,1
+3421,De Marcos,DEF,right,1
+3423,Ibai Gómez,MID,right,1
+3425,Muniain,FWD,right,1
+3428,Sergio Asenjo,GKP,right,1
+3433,D. Godín,DEF,right,1
+3434,Filipe Luis,DEF,left,1
+3441,Gabi,MID,right,1
+3443,Koke,MID,right,1
+3447,Juanfran,DEF,right,1
+3448,A. Turan,MID,right,1
+3451,Adrián López,FWD,right,1
+3458,Sergio Rico,GKP,right,1
+3460,Coke,DEF,right,1
+3464,Luna,DEF,left,1
+3465,Fernando Navarro,DEF,left,1
+3466,Alexis,DEF,right,1
+3468,Juan Cala,DEF,right,1
+3470,Campaña,MID,right,1
+3474,Jesús Navas,MID,right,1
+3476,I. Rakitić,MID,right,1
+3486,Andrés Fernández,GKP,right,1
+3488,Asier Riesgo,GKP,right,1
+3496,Sergio Postigo,DEF,right,1
+3503,Raúl García,MID,right,1
+3510,Timor,MID,left,1
+3517,Kike Sola,FWD,right,1
+3519,Diego López,GKP,right,1
+3529,Mario,DEF,right,1
+3534,Jaume Costa,DEF,left,1
+3538,M. Wakaso,MID,left,1
+3539,H. Pérez,MID,right,1
+3542,Trigueros,MID,right,1
+3554,Rubén,GKP,right,1
+3562,Sergio Sánchez,DEF,right,1
+3563,Isco,MID,right,1
+3568,Recio,MID,right,1
+3571,Joaquín,MID,right,1
+3572,Portillo,MID,right,1
+3576,Juanmi,FWD,right,1
+3595,Beñat,MID,right,1
+3599,J. Montero,MID,right,1
+3604,Rubén Castro,FWD,right,1
+3605,Jorge Molina,FWD,right,1
+3642,Ramis,DEF,right,1
+3644,Bigas,DEF,left,1
+3645,Chory Castro,MID,left,1
+3650,Tomás Pina,MID,right,1
+3663,Toño,GKP,right,1
+3667,De La Bella,DEF,left,1
+3671,Íñigo Martínez,DEF,left,1
+3672,Carlos Martínez,DEF,right,1
+3674,Markel Bergara,MID,right,1
+3676,Illarramendi,MID,right,1
+3677,Rubén Pardo,MID,right,1
+3678,Xabi Prieto,MID,right,1
+3680,Zurutuza,MID,right,1
+3681,Agirretxe,FWD,right,1
+3682,A. Griezmann,FWD,left,1
+3685,C. Vela,FWD,left,1
+3689,,,,0
+3692,Bernardo Espinosa,DEF,right,1
+3695,Álvaro González,DEF,right,1
+3704,P. Diop,MID,right,1
+3705,Adrián,MID,left,1
+3708,Jairo Samperio,MID,right,1
+3711,M. Koné,FWD,right,1
+3714,C. Stuani,FWD,right,1
+3719,Roberto,GKP,right,1
+3735,Juankar,DEF,left,1
+3750,Balenziaga,DEF,left,1
+3779,Bueno,FWD,right,1
+3785,Kiko Casilla,GKP,right,1
+3788,Jordi Amat,DEF,right,1
+3791,Z. Feddal,DEF,left,1
+3795,H. Moreno,DEF,left,1
+3797,Víctor Sánchez,MID,right,1
+3798,Dídac Vilá,DEF,left,1
+3802,Philippe Coutinho,FWD,right,1
+3803,Sergi Darder,MID,right,1
+3804,Álvaro Vázquez,FWD,right,1
+3806,Javi López,DEF,right,1
+3816,Sergio García,FWD,right,1
+3821,Sergio Álvarez,GKP,right,1
+3822,Rubén Blanco,GKP,right,1
+3823,Yoel,GKP,right,1
+3827,Hugo Mallo,DEF,right,1
+3828,Raúl Navas,DEF,right,1
+3840,Iago Aspas,FWD,left,1
+3843,F. Orellana,MID,right,1
+3856,Molinero,DEF,right,1
+3866,M. Iturra,MID,right,1
+3874,Kike García,FWD,right,1
+3875,Borja Bastón,FWD,right,1
+3885,L. Cabrera,DEF,left,1
+3915,K. Navas,GKP,right,1
+3916,G. Cabral,DEF,right,1
+3919,Iván López,DEF,right,1
+3920,Pedro López,DEF,right,1
+3934,N. El Zhar,MID,right,1
+3937,Roger,FWD,right,1
+3963,Cuéllar,GKP,left,1
+3970,Gálvez,DEF,right,1
+3974,D. Suárez,DEF,right,1
+3994,Moyà,GKP,right,1
+4003,Miguel Torres,DEF,right,1
+4009,M. Lacen,MID,left,1
+4013,Rubén Pérez,MID,right,1
+4014,Pedro León,MID,right,1
+4015,Pablo Sarabia,MID,left,1
+4048,Sergi Enrich,FWD,right,1
+4052,Chuli,FWD,left,1
+4065,J. Murillo,DEF,right,1
+4086,Bóveda,DEF,right,1
+4094,Ander Capa,DEF,right,1
+4113,Etxeita,DEF,right,1
+4131,Ángel,FWD,right,1
+4180,Lombán,DEF,right,1
+4232,Pedro Alcalá,DEF,right,1
+4238,Míchel,DEF,right,1
+4243,Verza,MID,right,1
+4256,Aleix Vidal,MID,right,1
+4272,Ximo Navarro,DEF,right,1
+4278,Borja García,MID,right,1
+4303,David López,DEF,right,1
+4319,Dani Giménez,GKP,right,1
+4326,Tito,DEF,right,1
+4329,A. Arribas,DEF,right,1
+4332,Javi Fuego,MID,right,1
+4338,Diego Costa,FWD,right,1
+4343,Dani Pacheco,MID,right,1
+4348,M. Barbosa,GKP,right,1
+4350,Raúl Lizoáin,GKP,left,1
+4355,David García,DEF,right,1
+4358,Laguardia,DEF,right,1
+4360,Juanpe,DEF,right,1
+4361,Javi Castellano,MID,right,1
+4362,Momo,MID,left,1
+4363,Vicente Gómez,MID,left,1
+4365,Roque Mesa,MID,right,1
+4366,Hernán,MID,right,1
+4371,Dani Castellano,DEF,left,1
+4375,Vitolo,MID,right,1
+4379,Jonathan Viera,MID,right,1
+4424,Jonny,DEF,right,1
+4440,Borja Valle,FWD,right,1
+4476,Iago Herrerín,GKP,right,1
+4488,Saúl,MID,left,1
+4498,Lucas Vázquez,FWD,right,1
+4501,Daniel Carvajal,DEF,right,1
+4511,Pedro Mosquera,MID,left,1
+4513,D. Cheryshev,MID,left,1
+4593,Sergio Mora,MID,right,1
+4683,A. Szymanowski,MID,left,1
+4780,David Juncà,DEF,left,1
+4789,Carles Planas,DEF,left,1
+4805,Arbilla,DEF,right,1
+4879,Carles Gil,MID,left,1
+4880,Robert Ibañez,MID,right,1
+4892,José Gayá,DEF,left,1
+4911,Jozabed,MID,right,1
+4936,David Simón,DEF,right,1
+4969,Tana,MID,right,1
+5147,Choco Lozano,FWD,right,1
+5195,Omar Ramos,MID,left,1
+5268,Sergio León,FWD,right,1
+5290,Mikel Rico,MID,right,1
+5327,Miguel Cifuentes,DEF,right,1
+5383,Toño,DEF,left,1
+5400,Gerard Moreno,FWD,left,1
+5472,Luis Hernández,DEF,right,1
+5481,Guerrero,FWD,right,1
+5542,Dani García,MID,right,1
+5653,M. Mantovani,DEF,right,1
+5677,Bruno,DEF,right,1
+5791,Juanpi,MID,left,1
+5907,Sergi Samper,MID,right,1
+5911,Sandro,FWD,right,1
+6165,F. Andone,FWD,right,1
+6210,Aday,DEF,right,1
+6281,Zaldúa,DEF,right,1
+6322,Ander Cantero,GKP,left,1
+6363,Serantes,GKP,right,1
+6365,Bustinza,DEF,right,1
+6370,Eraso,MID,right,1
+6513,Raúl García,DEF,left,1
+6577,Pedro López,GKP,right,1
+6684,Jony,MID,left,1
+6914,Álex Alegría,FWD,right,1
+6925,Héctor,DEF,left,1
+7302,Albentosa,DEF,right,1
+7585,Manu García,MID,left,1
+7623,Léo Baptistão,FWD,right,1
+7848,E. Martínez,GKP,right,1
+7857,Miquel,DEF,left,1
+7860,T. Vermaelen,DEF,left,1
+7864,F. Coquelin,MID,right,1
+7908,Fernando Torres,FWD,right,1
+7972,L. Suárez,FWD,right,1
+8200,S. N'Zonzi,MID,right,1
+8213,Rubén Rochina,MID,left,1
+8278,G. Bale,FWD,left,1
+8287,L. Modrić,MID,right,1
+8303,C. Pantilimon,GKP,right,1
+8311,S. Savić,DEF,right,1
+8323,Denis Suárez,MID,right,1
+14723,T. Kroos,MID,right,1
+14757,Z. Kuzmanović,MID,right,1
+14793,M. Langerak,GKP,right,1
+14836,T. Inui,MID,right,1
+14852,Sergio Escudero,DEF,left,1
+14866,Jurado,MID,right,1
+15008,M. ter Stegen,GKP,right,1
+15214,A. Rukavina,DEF,right,1
+15455,J. Geis,MID,right,1
+20393,D. Bonera,DEF,right,1
+20401,A. Aquilani,MID,right,1
+20406,M. Flamini,MID,right,1
+20410,S. Muntari,MID,left,1
+20433,S. Kjær,DEF,right,1
+20436,José Ángel,DEF,left,1
+20450,Bojan,FWD,right,1
+20536,G. Pazzini,FWD,right,1
+20623,R. Soriano,MID,right,1
+20764,L. Muriel,FWD,right,1
+20803,M. Aguirregaray,DEF,right,1
+20808,E. Muñoz,DEF,right,1
+20823,F. Vázquez,MID,left,1
+20922,Neto,GKP,right,1
+21894,Keko,MID,right,1
+22202,S. Zaza,FWD,left,1
+22578,N. Sansone,FWD,right,1
+25397,S. Umtiti,DEF,left,1
+25445,K. Gameiro,FWD,right,1
+25452,S. Corchia,DEF,right,1
+25461,R. Boudebouz,MID,left,1
+25472,C. Bakambu,FWD,right,1
+25577,L. Rémy,FWD,right,1
+25623,G. Kondogbia,MID,left,1
+25701,L. Digne,DEF,left,1
+25795,W. Ben Yedder,FWD,right,1
+25888,F. Fajr,MID,right,1
+26032,C. Doukouré,MID,right,1
+26038,J. Campbell,FWD,left,1
+26084,L. Carole,DEF,left,1
+26167,C. Beauvue,FWD,right,1
+26307,A. Mandi,DEF,right,1
+26332,P. Baysse,DEF,right,1
+26518,C. Sánchez,MID,right,1
+26652,D. Wass,MID,right,1
+29642,G. Peñalba,MID,right,1
+32574,C. Gönen,GKP,right,1
+32577,Sidnei,DEF,right,1
+32601,Bebé,MID,right,1
+32652,E. Çolak,MID,left,1
+32793,A. N'Diaye,MID,right,1
+32968,N. Amrabat,FWD,right,1
+37831,C. Bacca,FWD,right,1
+37836,M. Lestienne,MID,left,1
+38094,I. Ezekiel,FWD,right,1
+38436,C. Santos,FWD,left,1
+40550,Paulinho,MID,right,1
+40614,Guilherme,MID,right,1
+40756,Casemiro,MID,right,1
+40770,Willian José,FWD,right,1
+40800,Ganso,MID,left,1
+41124,Naldo,DEF,right,1
+41363,Gabriel,DEF,right,1
+43051,Gabriel,MID,left,1
+50102,F. Schär,DEF,right,1
+50272,O. Kayode,FWD,right,1
+50461,A. Sadiku,FWD,right,1
+51004,C. Borges,MID,right,1
+56009,R. Durmisi,DEF,left,1
+56025,M. Krohn-Dehli,MID,right,1
+69404,M. Kovačić,MID,right,1
+69409,Š. Vrsaljko,DEF,right,1
+70112,E. Garay,DEF,right,1
+70120,Javi García,MID,right,1
+70121,N. Gaitán,MID,left,1
+70125,Nolito,FWD,right,1
+70129,Rodrigo,FWD,left,1
+70140,Daniel Carriço,DEF,right,1
+70273,J. Oblak,GKP,right,1
+70451,Luisinho,DEF,left,1
+70507,Paulo Oliveira,DEF,right,1
+70956,Rúben Semedo,DEF,right,1
+85113,A. Toșca,DEF,left,1
+86183,F. Roncaglia,DEF,right,1
+86200,S. Araújo,FWD,right,1
+86212,G. Rulli,GKP,right,1
+86220,G. Mercado,DEF,right,1
+86307,L. Vietto,FWD,right,1
+86319,L. Chichizola,GKP,right,1
+86350,N. Champagne,GKP,right,1
+86623,A. Fernández,MID,right,1
+86716,M. Dos Santos,DEF,right,1
+86828,G. Pizarro,MID,right,1
+91064,D. Torres,MID,right,1
+91122,J. Narváez,MID,right,1
+91702,J. Mojica,DEF,left,1
+93000,Antunes,DEF,left,1
+93003,D. Siovas,DEF,left,1
+94828,G. Shibasaki,MID,right,1
+101649,N. Pareja,DEF,right,1
+105024,N. Gorosito,DEF,right,1
+105541,Lucas Pérez,FWD,left,1
+105587,M. Koval,GKP,right,1
+105616,B. Ideye,FWD,right,1
+112366,M. Layún,DEF,right,1
+114055,Óscar Romero,MID,left,1
+116283,D. Rolán,FWD,right,1
+120631,Y. Bounou,GKP,left,1
+122623,Fahad Al Muwallad,FWD,right,1
+122832,Salem Al Dawsari,MID,right,1
+125250,Ó. Duarte,DEF,right,1
+127719,A. Katai,MID,right,1
+127928,D. Brašanac,MID,right,1
+134174,Samu Castillejo,MID,left,1
+134249,Rubén Sobrino,FWD,right,1
+134502,A. Laporte,DEF,left,1
+134503,C. Lenglet,DEF,left,1
+134769,Y. Carrasco,FWD,right,1
+135113,A. Hjulsager,MID,right,1
+135903,João Cancelo,DEF,right,1
+140046,M. Dmitrović,GKP,left,1
+140125,N. Radoja,MID,right,1
+167104,Eloi Amagat,MID,right,1
+167117,Ager Aketxe,MID,left,1
+167118,Erik Morán,MID,right,1
+167119,Sabin Merino,FWD,right,1
+167641,S. Lobotka,MID,right,1
+169002,Diego Rico,DEF,left,1
+207001,J. Correa,MID,right,1
+208694,Rodrigo Ely,DEF,right,1
+209012,Kévin Rodrigues,DEF,left,1
+211853,Rúben Vezo,DEF,right,1
+211885,André Gomes,MID,right,1
+212644,G. Escalante,MID,right,1
+213124,Chema,DEF,left,1
+214062,Álex Granell,MID,left,1
+215265,Jaume,GKP,right,1
+217031,Thomas,MID,right,1
+217834,Luismi Quezada,DEF,left,1
+222324,A. Werner,GKP,right,1
+222770,Nélson Semedo,DEF,right,1
+224080,G. Maripán,DEF,right,1
+225022,Rubén Duarte,DEF,left,1
+225089,José Luis Morales,MID,right,1
+225946,A. Sanabria,FWD,right,1
+225948,Rubén Peña,MID,right,1
+225996,Diego Llorente,DEF,right,1
+226005,Burgui,MID,right,1
+227894,J. Giménez,DEF,right,1
+228902,J. Calleri,FWD,right,1
+230857,Yeray,DEF,right,1
+230862,Lekue,DEF,right,1
+230895,Pere Pons,MID,right,1
+230897,Fede Cartabia,MID,left,1
+234527,A. Halilović,MID,left,1
+237034,Gonçalo Guedes,FWD,right,1
+237269,S. Lukić,MID,right,1
+239843,Z. Bakkali,FWD,right,1
+240445,Andreas Pereira,MID,right,1
+240681,Roberto Olabe,MID,left,1
+241945,P. Sisto,MID,right,1
+247141,Iñaki Williams,FWD,right,1
+247150,One,DEF,left,1
+247169,Diego González,DEF,both,1
+247173,Andrés,GKP,right,1
+247206,Pau López,GKP,left,1
+247207,Joan Jordán,MID,right,1
+247212,Rafa Navarro,DEF,right,1
+247219,Víctor Camarasa,MID,right,1
+247220,Jason,MID,right,1
+247222,Medrán,MID,right,1
+250805,Djené,DEF,right,1
+250885,Santi Mina,FWD,right,1
+250899,Carlos Vigaray,DEF,right,1
+253551,W. Montoya,MID,right,1
+254188,Matías Nahuel,MID,right,1
+254189,Ivi,FWD,right,1
+254408,Á. Correa,FWD,right,1
+255738,J. Lerma,MID,right,1
+256634,Y. Mina,DEF,right,1
+256854,L. Suárez,MID,left,1
+257006,Mario González,FWD,right,1
+257752,M. Moreno,FWD,right,1
+258263,V. Jovanović,DEF,right,1
+259524,S. Moore,DEF,right,1
+259946,A. Peñaranda,FWD,right,1
+261127,A. Januzaj,MID,left,1
+263091,Gumbau,MID,left,1
+263092,Borja Lasso,MID,right,1
+263105,Pablo Maffeo,DEF,right,1
+264778,M. El Id,MID,right,1
+265807,José Naranjo,FWD,right,1
+265864,N. Maksimović,MID,right,1
+266312,E. Cecchini,MID,right,1
+266885,M. Olunga,FWD,left,1
+267134,R. Martínez,FWD,right,1
+269060,P. Hernández,MID,left,1
+274435,E. Ünal,FWD,right,1
+275293,Samu García,MID,right,1
+275296,David Costas,DEF,right,1
+275497,Gerard Valentín,DEF,right,1
+278007,F. Ricca,DEF,left,1
+278049,E. Cabaco,DEF,right,1
+278248,Quique Fornos,DEF,right,1
+278278,Munir,FWD,left,1
+278288,Aritz Elustondo,DEF,right,1
+278289,Odriozola,DEF,right,1
+278316,Koke,GKP,right,1
+278320,David Soria,GKP,right,1
+278324,Carlos Fernández,FWD,right,1
+278383,Álvaro Jiménez,MID,right,1
+279533,Mario Hermoso,DEF,left,1
+279538,Marcos Llorente,MID,right,1
+279541,E. Zidane,MID,right,1
+279545,L. Hernández,DEF,left,1
+279548,Sergi,DEF,left,1
+279555,Iván Alejo,MID,right,1
+279556,A. Sané,MID,right,1
+279560,Andoni Gorosabel,DEF,right,1
+279566,Jon Guridi,MID,left,1
+279570,Imanol Sarriegi,MID,right,1
+279571,Jon Bautista,FWD,right,1
+280383,E. Bardhi,MID,right,1
+281255,E. Mor,FWD,left,1
+282438,Aarón,DEF,left,1
+282441,Jesús Vallejo,DEF,right,1
+282442,Carles Aleñà,MID,left,1
+282445,R. Guerra,MID,right,1
+282448,Aleix García,MID,right,1
+282994,D. Dražić,MID,right,1
+285491,F. Uzoho,GKP,right,1
+285509,I. Success,FWD,right,1
+286030,K. Bare,MID,right,1
+286390,O. Dembélé,FWD,both,1
+286448,M. Arambarri,MID,right,1
+286963,Vesga,MID,left,1
+286974,Iván Villar,GKP,right,1
+286981,Antonio Sivera,GKP,right,1
+286994,Adrián Marín,DEF,left,1
+287003,Benito Ramírez,MID,left,1
+288091,Marco Asensio,MID,left,1
+292991,M. Lemos,DEF,right,1
+293856,Dani Molina,MID,left,1
+293857,Nano,FWD,right,1
+293862,Nacho Gil,FWD,right,1
+298385,Borja Herrera,DEF,left,1
+298776,,,,0
+302542,Nacho Vidal,DEF,right,1
+302547,Juan Soriano,GKP,left,1
+302548,Montoro,DEF,right,1
+302550,Brais Méndez,MID,left,1
+326523,Dani Ceballos,MID,right,1
+326535,Toni Lato,DEF,left,1
+329026,Carlos Calderón,MID,right,1
+334817,L. Boyé,FWD,right,1
+336371,Guilherme Arana,DEF,left,1
+338201,E. Boateng,FWD,right,1
+339857,José Arnáiz,FWD,right,1
+341751,Marc Navarro,DEF,right,1
+341752,Marc Roca,MID,left,1
+344046,Oriol Busquets,MID,right,1
+344056,Markel Areitio,GKP,right,1
+344059,Unai Simón,GKP,right,1
+344065,Andoni López,DEF,left,1
+344068,Unai Núñez,DEF,right,1
+344075,Iñigo Córdoba,MID,left,1
+344104,Álvaro Tejero,DEF,right,1
+344120,Borja Mayoral,FWD,right,1
+344122,Gabri Salazar,FWD,,1
+344132,T. Hernández,DEF,left,1
+344140,A. Ndiaye,FWD,right,1
+346195,Fabián,MID,left,1
+352328,E. Demirović,FWD,right,1
+352748,Iván Rodríguez,DEF,right,1
+352788,Manu Morlanes,MID,right,1
+352789,Óscar Rodríguez,MID,right,1
+352985,L. Zidane,GKP,right,1
+355599,Mikel Oyarzabal,MID,left,1
+357981,Gonzalo Villar,MID,right,1
+357992,Aitor Ruibal,FWD,right,1
+359844,Pastrana,MID,left,1
+359847,Alfonso Pedraza,MID,left,1
+363560,F. Manojlović,GKP,right,1
+364005,F. Valverde,MID,right,1
+364820,Loren Morón,FWD,right,1
+364844,Javi Jiménez,DEF,right,1
+364850,J. Firpo,DEF,left,1
+364860,Rodri,MID,right,1
+364870,Adrián Diéguez,DEF,left,1
+366374,K. Soni,MID,left,1
+367391,Toni Moya,MID,right,1
+372515,Alende,DEF,right,1
+372752,Carlos Soler,MID,right,1
+372753,Francis Guerrero,FWD,right,1
+373713,Christian Rivera,MID,right,1
+375771,M. Olivera,DEF,left,1
+376474,M. Ndockyt,MID,right,1
+376565,A. Abeid,DEF,left,1
+385273,Charles,FWD,right,1
+388832,Julio Gracia,MID,right,1
+390613,Xesc Regis,FWD,right,1
+393881,H. Toledo,FWD,right,1
+395114,Zubeldía,MID,right,1
+395636,Maxi Gómez,FWD,right,1
+396475,A. Hakimi,DEF,right,1
+396484,Carlos Isaac,DEF,right,1
+396513,Alex Pozo,MID,right,1
+396539,Jaime Sierra,MID,right,1
+397303,Ferrán Torres,MID,right,1
+399673,E. Rolón,MID,right,1
+399676,Pablo Fornals,MID,right,1
+400549,Pau Torres,DEF,left,1
+400558,Chuca,MID,right,1
+400564,Darío Poveda,FWD,right,1
+404285,Víctor López,DEF,right,1
+404333,P. Mbodji,MID,,1
+405969,Adrián López,GKP,right,1
+405972,Alex Robles,DEF,right,1
+405974,Juan Agüero,MID,left,1
+406460,Alberto Redondo,DEF,right,1
+408293,Javi Ontiveros,MID,right,1
+410055,Rober,DEF,right,1
+410869,Aritz	 Castro,GKP,right,1
+412897,Dani Raba,MID,left,1
+422521,Giovanni Navarro,FWD,left,1
+424431,Andoni Zubiaurre,GKP,left,1
+424624,O. Etebo,FWD,right,1
+443324,Douglas Luiz,MID,right,1
+447821,Y. En-Nesyri,FWD,left,1
+450650,Imanol García,MID,right,1
+450784,Óscar Melendo,MID,left,1
+461173,F. Feuillassier,MID,right,1
+462312,Ían Pino,DEF,right,1
+470756,Alberto López,DEF,,1
+471984,Alex Dos Santos,GKP,right,1
+472489,Lara,MID,right,1
+473326,Moha Ramos,GKP,right,1
+473386,Pampín,DEF,left,1
+476095,Jose Carlos,MID,right,1
+477352,Ander Guevara,MID,right,1
+484931,Leonardo Rocha,FWD,right,1
+485383,Álex Mula,MID,right,1
+485794,Sergio Arribas,MID,,1
+488750,Mozo,MID,,1
+489417,Erik Expósito,FWD,left,1
+489488,Martín,DEF,right,1
+499843,Edu Expósito,MID,right,1
+500200,Miguel,DEF,,1
+503366,,,,0
+508686,M. Lizak,GKP,,1
+516397,Mujaid Sadick,DEF,,1
+517435,San Bartolomé,MID,right,1
+519095,Redru,DEF,left,1
+519496,Fabio González,MID,right,1
+520163,Barri,MID,right,1
+523328,Ioritz Landeta,GKP,,1
+525104,Vivian,DEF,,1
+545811,Hugo Duro,FWD,left,1
+548764,Fran Vieites,GKP,,1
+551398,David Alba,DEF,,1
+552486,Rebollo,GKP,,1
+559187,William,MID,,1
+568583,Juan Cruz,FWD,null,1

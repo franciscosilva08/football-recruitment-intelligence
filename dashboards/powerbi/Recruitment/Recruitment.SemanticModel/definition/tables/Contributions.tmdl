@@ -1,0 +1,103 @@
+table Contributions
+
+	column 'Spell ID'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: spell_id
+		isHidden
+
+	column 'Feature'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: feature
+
+	column 'Value'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: value
+		formatString: 0.00
+
+	column 'Benchmark value'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: benchmark_value
+		formatString: 0.00
+
+	column 'Percentile'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: percentile
+		formatString: 0.00
+
+	column 'Benchmark percentile'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: benchmark_percentile
+		formatString: 0.00
+
+	column 'Percentile gap'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: percentile_gap
+		formatString: 0.00
+
+	column 'Weight'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: weight
+		formatString: 0.00
+
+	column 'Squared distance contribution'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: squared_distance_contribution
+		formatString: 0.00
+
+	column 'Run id'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: run_id
+		isHidden
+
+	column 'Feature label'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Feature label
+
+	column 'Short feature label'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Short feature label
+
+	measure 'Candidate percentile' = VAR _spell = [Selected spell] RETURN CALCULATE(SELECTEDVALUE('Contributions'[Percentile]), KEEPFILTERS('Contributions'[Spell ID] = _spell))
+		formatString: 0.00
+
+	measure 'Reference percentile' = VAR _spell = [Selected spell] RETURN CALCULATE(SELECTEDVALUE('Contributions'[Benchmark percentile]), KEEPFILTERS('Contributions'[Spell ID] = _spell))
+		formatString: 0.00
+
+	measure 'Candidate value' = VAR _spell = [Selected spell] RETURN CALCULATE(SELECTEDVALUE('Contributions'[Value]), KEEPFILTERS('Contributions'[Spell ID] = _spell))
+		formatString: 0.00
+
+	measure 'Reference value' = VAR _spell = [Selected spell] RETURN CALCULATE(SELECTEDVALUE('Contributions'[Benchmark value]), KEEPFILTERS('Contributions'[Spell ID] = _spell))
+		formatString: 0.00
+
+	measure 'Percentile difference' = VAR _spell = [Selected spell] RETURN CALCULATE(SELECTEDVALUE('Contributions'[Percentile gap]), KEEPFILTERS('Contributions'[Spell ID] = _spell))
+		formatString: 0.00
+
+	measure 'Feature contribution' = VAR _spell = [Selected spell] RETURN CALCULATE(SELECTEDVALUE('Contributions'[Squared distance contribution]), KEEPFILTERS('Contributions'[Spell ID] = _spell))
+		formatString: 0.00
+
+	measure 'Feature weight' = SELECTEDVALUE('Contributions'[Weight])
+		formatString: 0%
+
+	partition Contributions = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\contributions.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Headers, {{"spell_id", type text}, {"feature", type text}, {"value", type number}, {"benchmark_value", type number}, {"percentile", type number}, {"benchmark_percentile", type number}, {"percentile_gap", type number}, {"weight", type number}, {"squared_distance_contribution", type number}, {"run_id", type text}}, "en-US"),
+					Added1 = Table.AddColumn(Typed, "Feature label", each Record.FieldOrDefault([progressive_completed_passes_90="Progression proxy /90", chance_creating_actions_90="Chance creation /90", shots_90="Shots /90", interception_tags_90="Interception tags /90", ground_duel_win_pct="Ground duel win %"], [feature], Text.Replace([feature], "_", " ")), type text),
+					Added2 = Table.AddColumn(Added1, "Short feature label", each Record.FieldOrDefault([progressive_completed_passes_90="Progression", chance_creating_actions_90="Creation", shots_90="Shots", interception_tags_90="Interceptions", ground_duel_win_pct="Ground duels"], [feature], Text.Replace([feature], "_", " ")), type text)
+				in
+					Added2

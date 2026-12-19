@@ -1,0 +1,46 @@
+table RankChanges
+
+	column 'Scenario'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: scenario
+
+	column 'Spell ID'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: spell_id
+		isHidden
+
+	column 'Baseline rank'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: baseline_rank
+		formatString: #,0
+
+	column 'Alternative rank'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: alternative_rank
+		formatString: #,0
+
+	column 'Rank shift'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: rank_shift
+		formatString: #,0
+
+	column 'Run id'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: run_id
+		isHidden
+
+	partition RankChanges = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\sensitivity_ranks.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Headers, {{"scenario", type text}, {"spell_id", type text}, {"baseline_rank", Int64.Type}, {"alternative_rank", Int64.Type}, {"rank_shift", Int64.Type}, {"run_id", type text}}, "en-US")
+				in
+					Typed

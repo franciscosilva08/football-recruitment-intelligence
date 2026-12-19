@@ -1,0 +1,18 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	discourageImplicitMeasures
+
+ref table Profiles
+ref table MatchStats
+ref table Players
+ref table Clubs
+ref table Matches
+ref table Comparisons
+ref table Contributions
+ref table AnalysisRun
+ref table Sensitivity
+ref table RankChanges
+ref table Quality
+ref table ExposureIssues

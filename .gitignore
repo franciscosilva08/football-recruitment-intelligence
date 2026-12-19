@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+data/
+output/
+reports/generated/
+dashboards/exports/
+**/.pbi/
+*.pbix
+*.pbit
+*.part
+dashboards/powerbi/Recruitment/Recruitment.SemanticModel/definition/expressions.tmdl
+portfolio/v1.0/

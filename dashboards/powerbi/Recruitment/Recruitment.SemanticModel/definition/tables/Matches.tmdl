@@ -1,0 +1,44 @@
+table Matches
+
+	column 'Match id'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: match_id
+		formatString: 0
+		isHidden
+
+	column 'Competition id'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: competition_id
+		formatString: 0
+		isHidden
+
+	column 'Season id'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: season_id
+		formatString: 0
+		isHidden
+
+	column 'Match date utc'
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: match_date_utc
+		formatString: yyyy-MM-dd HH:mm
+
+	column 'Gameweek'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: gameweek
+		formatString: #,0
+
+	partition Matches = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\matches.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Headers, {{"match_id", Int64.Type}, {"competition_id", Int64.Type}, {"season_id", Int64.Type}, {"match_date_utc", type datetime}, {"gameweek", Int64.Type}}, "en-US")
+				in
+					Typed

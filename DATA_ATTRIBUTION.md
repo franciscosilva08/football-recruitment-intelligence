@@ -1,0 +1,7 @@
+﻿# Data attribution and licence scope
+
+The MIT licence applies to the project's original software, project-authored documentation and project-owned report definitions. Third-party material retains its applicable licence and rights.
+
+The data-bearing CSV demonstration tables, historical recruitment report, Power BI data model and visual exports use the Wyscout public soccer match event dataset. Credit: Pappalardo, Luca and Massucco, Emanuele (2019), *Soccer match event dataset*, Wyscout, [Figshare collection v5](https://doi.org/10.6084/m9.figshare.c.4415000.v5), [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). The original observations were extracted, relationally normalised, aggregated and scored for the historical Spanish La Liga 2017/18 case. Source version details, bytes, provider MD5 and acquisition evidence are in [the source card](docs/source-acceptance.md).
+
+Research references: [A public data set of spatio-temporal match events in soccer competitions, Scientific Data 6, 236 (2019)](https://doi.org/10.1038/s41597-019-0247-7) and [PlayeRank](https://doi.org/10.1145/3343172). The football observations are credited to the source, and the analytical transformations are the project's work. No official association or endorsement is claimed. Optional validation libraries retain their own licences. Power BI Desktop is Microsoft's product; the project distributes report artifacts and original definitions.

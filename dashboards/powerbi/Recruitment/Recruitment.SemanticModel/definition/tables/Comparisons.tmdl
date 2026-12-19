@@ -1,0 +1,136 @@
+table Comparisons
+
+	column 'Spell ID'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: spell_id
+		isHidden
+
+	column 'Player id'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: player_id
+		formatString: 0
+		isHidden
+
+	column 'Team id'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: team_id
+		formatString: 0
+		isHidden
+
+	column 'Player'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: player_name
+
+	column 'Club'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: team_name
+
+	column 'Age'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: age
+		formatString: #,0
+
+	column 'Minutes'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: minutes
+		formatString: #,0
+
+	column 'Position'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: position_group
+
+	column 'Similarity'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: similarity
+		formatString: 0.00
+
+	column 'Benchmark'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: benchmark
+
+	column 'Eligible'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: eligible
+
+	column 'Exclusion reasons'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: exclusion_reasons
+
+	column 'Rank'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: rank
+		formatString: #,0
+
+	column 'Run id'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: run_id
+		isHidden
+
+	column 'Player spell'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Player spell
+
+	column 'Chart label'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Chart label
+
+	measure 'Visible candidates' = COALESCE(CALCULATE(COUNTROWS('Comparisons'), 'Comparisons'[Eligible] = TRUE()), 0)
+		formatString: #,0
+
+	measure 'Visible profiles' = COALESCE(COUNTROWS('Comparisons'), 0)
+		formatString: #,0
+
+	measure 'Similarity score' = SELECTEDVALUE('Comparisons'[Similarity])
+		formatString: 0.00
+
+	measure 'Fixed rank' = SELECTEDVALUE('Comparisons'[Rank])
+		formatString: 0
+
+	measure 'Selected spell' = VAR chosen = SELECTEDVALUE('Comparisons'[Spell ID]) VAR best = TOPN(1, FILTER(ALLSELECTED('Comparisons'), 'Comparisons'[Eligible] = TRUE()), 'Comparisons'[Rank], ASC, 'Comparisons'[Spell ID], ASC) RETURN COALESCE(chosen, MINX(best, 'Comparisons'[Spell ID]))
+
+	measure 'Focus player' = VAR _spell = [Selected spell] RETURN CALCULATE(SELECTEDVALUE('Comparisons'[Player]), KEEPFILTERS('Comparisons'[Spell ID] = _spell))
+
+	measure 'Focus club' = VAR _spell = [Selected spell] RETURN CALCULATE(SELECTEDVALUE('Comparisons'[Club]), KEEPFILTERS('Comparisons'[Spell ID] = _spell))
+
+	measure 'Focus age' = VAR _spell = [Selected spell] RETURN CALCULATE(SELECTEDVALUE('Comparisons'[Age]), KEEPFILTERS('Comparisons'[Spell ID] = _spell))
+		formatString: 0
+
+	measure 'Focus minutes' = VAR _spell = [Selected spell] RETURN CALCULATE(SELECTEDVALUE('Comparisons'[Minutes]), KEEPFILTERS('Comparisons'[Spell ID] = _spell))
+		formatString: #,0
+
+	measure 'Focus similarity' = VAR _spell = [Selected spell] RETURN CALCULATE(SELECTEDVALUE('Comparisons'[Similarity]), KEEPFILTERS('Comparisons'[Spell ID] = _spell))
+		formatString: 0.00
+
+	measure 'Focus position' = VAR _spell = [Selected spell] RETURN CALCULATE(SELECTEDVALUE('Comparisons'[Position]), KEEPFILTERS('Comparisons'[Spell ID] = _spell))
+
+	measure 'Focus minutes display' = FORMAT([Focus minutes], "#,0", "en-US")
+
+	measure 'Focus similarity display' = FORMAT([Focus similarity], "0.00", "en-US")
+
+	partition Comparisons = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\comparisons.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Headers, {{"spell_id", type text}, {"player_id", Int64.Type}, {"team_id", Int64.Type}, {"player_name", type text}, {"team_name", type text}, {"age", Int64.Type}, {"minutes", Int64.Type}, {"position_group", type text}, {"similarity", type number}, {"benchmark", type logical}, {"eligible", type logical}, {"exclusion_reasons", type text}, {"rank", Int64.Type}, {"run_id", type text}}, "en-US"),
+					Added1 = Table.AddColumn(Typed, "Player spell", each [player_name] & " · " & [team_name] & " [" & Text.From([player_id]) & "]", type text),
+					Added2 = Table.AddColumn(Added1, "Chart label", each let n=[player_name] in if Table.RowCount(Table.SelectRows(Typed, each [player_name]=n))=1 then n else n & " · " & [team_name] & " [" & Text.From([player_id]) & "]", type text)
+				in
+					Added2

@@ -1,0 +1,377 @@
+table Profiles
+
+	column 'Competition id'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: competition_id
+		formatString: 0
+		isHidden
+
+	column 'Season id'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: season_id
+		formatString: 0
+		isHidden
+
+	column 'Team id'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: team_id
+		formatString: 0
+		isHidden
+
+	column 'Player id'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: player_id
+		formatString: 0
+		isHidden
+
+	column 'Appearances'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: appearances
+		formatString: #,0
+
+	column 'Minutes'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: minutes
+		formatString: #,0
+
+	column 'Goals'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: goals
+		formatString: #,0
+
+	column 'Assists'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: assists
+		formatString: #,0
+
+	column 'Shots'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: shots
+		formatString: #,0
+
+	column 'Shots known outcome'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: shots_known_outcome
+		formatString: #,0
+
+	column 'Accurate shots'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: accurate_shots
+		formatString: #,0
+
+	column 'Passes'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: passes
+		formatString: #,0
+
+	column 'Passes known outcome'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: passes_known_outcome
+		formatString: #,0
+
+	column 'Completed passes'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: completed_passes
+		formatString: #,0
+
+	column 'Forward passes'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: forward_passes
+		formatString: #,0
+
+	column 'Progressive completed passes'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: progressive_completed_passes
+		formatString: #,0
+
+	column 'Final third entries'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: final_third_entries
+		formatString: #,0
+
+	column 'Key passes'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: key_passes
+		formatString: #,0
+
+	column 'Chance creating actions'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: chance_creating_actions
+		formatString: #,0
+
+	column 'Interception tags'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: interception_tags
+		formatString: #,0
+
+	column 'Sliding tackle tags'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: sliding_tackle_tags
+		formatString: #,0
+
+	column 'Ground duels'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: ground_duels
+		formatString: #,0
+
+	column 'Ground duels known outcome'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: ground_duels_known_outcome
+		formatString: #,0
+
+	column 'Ground duels won'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: ground_duels_won
+		formatString: #,0
+
+	column 'Aerial duels'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: aerial_duels
+		formatString: #,0
+
+	column 'Aerial duels known outcome'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: aerial_duels_known_outcome
+		formatString: #,0
+
+	column 'Aerial duels won'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: aerial_duels_won
+		formatString: #,0
+
+	column 'Take on duels'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: take_on_duels
+		formatString: #,0
+
+	column 'Successful take on duels'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: successful_take_on_duels
+		formatString: #,0
+
+	column 'Player'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: player_name
+
+	column 'Club'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: team_name
+
+	column 'Position'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: position_group
+
+	column 'Preferred foot'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: preferred_foot
+
+	column 'Age'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: age
+		formatString: #,0
+
+	column 'Reference date'
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: reference_date
+		formatString: yyyy-MM-dd
+
+	column 'Goals /90'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: goals_90
+		formatString: 0.00
+
+	column 'Assists /90'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: assists_90
+		formatString: 0.00
+
+	column 'Shots /90'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: shots_90
+		formatString: 0.00
+
+	column 'Passes /90'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: passes_90
+		formatString: 0.00
+
+	column 'Forward passes /90'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: forward_passes_90
+		formatString: 0.00
+
+	column 'Progressive completed passes /90'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: progressive_completed_passes_90
+		formatString: 0.00
+
+	column 'Final third entries /90'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: final_third_entries_90
+		formatString: 0.00
+
+	column 'Key passes /90'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: key_passes_90
+		formatString: 0.00
+
+	column 'Chance creating actions /90'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: chance_creating_actions_90
+		formatString: 0.00
+
+	column 'Interception tags /90'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: interception_tags_90
+		formatString: 0.00
+
+	column 'Sliding tackle tags /90'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: sliding_tackle_tags_90
+		formatString: 0.00
+
+	column 'Ground duels /90'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: ground_duels_90
+		formatString: 0.00
+
+	column 'Aerial duels /90'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: aerial_duels_90
+		formatString: 0.00
+
+	column 'Successful take on duels /90'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: successful_take_on_duels_90
+		formatString: 0.00
+
+	column 'Shot accuracy %'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: shot_accuracy_pct
+		formatString: 0.00
+
+	column 'Pass accuracy %'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: pass_accuracy_pct
+		formatString: 0.00
+
+	column 'Ground duel win %'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: ground_duel_win_pct
+		formatString: 0.00
+
+	column 'Aerial duel win %'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: aerial_duel_win_pct
+		formatString: 0.00
+
+	column 'Spell ID'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: spell_id
+		isHidden
+
+	column 'Player spell'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Player spell
+
+	column 'Chart label'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Chart label
+
+	measure 'Profile count' = COALESCE(COUNTROWS('Profiles'), 0)
+		formatString: #,0
+
+	measure 'Nominal minutes' = SUM('Profiles'[Minutes])
+		formatString: #,0
+
+	measure 'Minutes display' = FORMAT([Nominal minutes], "#,0", "en-US")
+
+	measure 'Progression /90' = DIVIDE(90 * SUM('Profiles'[Progressive completed passes]), [Nominal minutes])
+		formatString: 0.00
+
+	measure 'Chance creation /90' = DIVIDE(90 * SUM('Profiles'[Chance creating actions]), [Nominal minutes])
+		formatString: 0.00
+
+	measure 'Pooled shots /90' = DIVIDE(90 * SUM('Profiles'[Shots]), [Nominal minutes])
+		formatString: 0.00
+
+	measure 'Pooled goals /90' = DIVIDE(90 * SUM('Profiles'[Goals]), [Nominal minutes])
+		formatString: 0.00
+
+	measure 'Pooled assists /90' = DIVIDE(90 * SUM('Profiles'[Assists]), [Nominal minutes])
+		formatString: 0.00
+
+	measure 'Progression /90 display' = FORMAT([Progression /90], "0.00", "en-US")
+
+	measure 'Chance creation /90 display' = FORMAT([Chance creation /90], "0.00", "en-US")
+
+	measure 'Pass accuracy' = DIVIDE(SUM('Profiles'[Completed passes]), SUM('Profiles'[Passes known outcome]))
+		formatString: 0.0%
+
+	partition Profiles = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\player_season_stats.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Headers, {{"competition_id", Int64.Type}, {"season_id", Int64.Type}, {"team_id", Int64.Type}, {"player_id", Int64.Type}, {"appearances", Int64.Type}, {"minutes", Int64.Type}, {"goals", Int64.Type}, {"assists", Int64.Type}, {"shots", Int64.Type}, {"shots_known_outcome", Int64.Type}, {"accurate_shots", Int64.Type}, {"passes", Int64.Type}, {"passes_known_outcome", Int64.Type}, {"completed_passes", Int64.Type}, {"forward_passes", Int64.Type}, {"progressive_completed_passes", Int64.Type}, {"final_third_entries", Int64.Type}, {"key_passes", Int64.Type}, {"chance_creating_actions", Int64.Type}, {"interception_tags", Int64.Type}, {"sliding_tackle_tags", Int64.Type}, {"ground_duels", Int64.Type}, {"ground_duels_known_outcome", Int64.Type}, {"ground_duels_won", Int64.Type}, {"aerial_duels", Int64.Type}, {"aerial_duels_known_outcome", Int64.Type}, {"aerial_duels_won", Int64.Type}, {"take_on_duels", Int64.Type}, {"successful_take_on_duels", Int64.Type}, {"player_name", type text}, {"team_name", type text}, {"position_group", type text}, {"preferred_foot", type text}, {"age", Int64.Type}, {"reference_date", type date}, {"goals_90", type number}, {"assists_90", type number}, {"shots_90", type number}, {"passes_90", type number}, {"forward_passes_90", type number}, {"progressive_completed_passes_90", type number}, {"final_third_entries_90", type number}, {"key_passes_90", type number}, {"chance_creating_actions_90", type number}, {"interception_tags_90", type number}, {"sliding_tackle_tags_90", type number}, {"ground_duels_90", type number}, {"aerial_duels_90", type number}, {"successful_take_on_duels_90", type number}, {"shot_accuracy_pct", type number}, {"pass_accuracy_pct", type number}, {"ground_duel_win_pct", type number}, {"aerial_duel_win_pct", type number}, {"spell_id", type text}}, "en-US"),
+					Added1 = Table.AddColumn(Typed, "Player spell", each [player_name] & " · " & [team_name] & " [" & Text.From([player_id]) & "]", type text),
+					Added2 = Table.AddColumn(Added1, "Chart label", each let n=[player_name] in if Table.RowCount(Table.SelectRows(Typed, each [player_name]=n))=1 then n else n & " · " & [team_name] & " [" & Text.From([player_id]) & "]", type text)
+				in
+					Added2

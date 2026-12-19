@@ -1,0 +1,72 @@
+{
+  "benchmark_spell_id": "795-181144-674-3286",
+  "cohort_size": 123,
+  "incomplete_feature_spells": 0,
+  "candidate_count": 27,
+  "minimum_minutes": 900,
+  "weights": {
+    "progressive_completed_passes_90": 0.3,
+    "chance_creating_actions_90": 0.25,
+    "shots_90": 0.15,
+    "interception_tags_90": 0.15,
+    "ground_duel_win_pct": 0.15
+  },
+  "run_id": "7c04ee831e1cc471f591",
+  "config": {
+    "position_group": "MID",
+    "benchmark_player_id": 3286,
+    "benchmark_team_id": 674,
+    "minimum_minutes": 900,
+    "minimum_age": 16,
+    "maximum_age": 23,
+    "exclude_benchmark_club": true,
+    "include_team_ids": [],
+    "exclude_team_ids": [],
+    "top_k": 10,
+    "alternative_minimum_minutes": [
+      600,
+      1200
+    ],
+    "weights": {
+      "progressive_completed_passes_90": 0.3,
+      "chance_creating_actions_90": 0.25,
+      "shots_90": 0.15,
+      "interception_tags_90": 0.15,
+      "ground_duel_win_pct": 0.15
+    }
+  },
+  "competition": {
+    "country": "Spain",
+    "name": "La Liga",
+    "season": "2017/18",
+    "competition_id": 795,
+    "season_id": 181144,
+    "teams": 20,
+    "matches": 380,
+    "matches_per_team": 38,
+    "age_reference_date": "2018-05-20"
+  },
+  "source_sha256": [
+    "877e015b716ffdeea18f04418e3f24fed307ed03c37ff305cabe1f47c4822a45",
+    "c8f92bb7533e5c127e043cee764c991b5c25b4f5e70a65be931baae0b1765ce9",
+    "877a111cb1005b73df5645e9338bd74fb4b496bace2fbc545a72abb3b73efa2e",
+    "9f7a4a3b3d92c0be33f40613ad6e6eb4316c3b9771ec74c61a22c9b8ece23a4d"
+  ],
+  "methodology_version": "1.1",
+  "exports_sha256": {
+    "analysis_run.csv": "b4b302bc781383166a041dade061a1fe28b42fb19d17e7ae455f4eefaa8e93a5",
+    "comparisons.csv": "74a180c576f44f052677be7006ef63f7a3be9dacd54f7350a07a2c5ab208fd4c",
+    "contributions.csv": "c9338636c01d703377454230db0785a7b403a9e38fbfb654a25d706258d02471",
+    "exposure_issues.csv": "9bed25f7c9f066913e6cc5b0144343d454ceb5a80f9374cf1376ef6d5e059fe6",
+    "matches.csv": "c36ee49ac97db48b08d44f771ccda6383855502978cebd5f126086a4c50b5b88",
+    "player_match_stats.csv": "23d1ecea02eac27594c93f7363f65d5c8d2db3aa60c11ca3d77951dcd611385e",
+    "player_season_stats.csv": "851eec7fe2a575f8f530c52f8c2f02c5e939b48b7bdc5d0a774570468c540e75",
+    "players.csv": "3aa8b0000fedd49aa98f0169857ca320b16d0eee902160e740e15ab61d3c1cad",
+    "quality.csv": "c9da29245ca39b1a1449b2325294f03c503d8d6991325a8cb77048c733f403b7",
+    "recruitment_report.md": "aa6ab2585a9a6a95da7105306c7022dec8c96fb621c9ffdbb48e563d99831e48",
+    "sensitivity_ranks.csv": "7c1dd12b91a030cd531d87b3377646a83e5bbd055e5875621d5119cbf2e920fe",
+    "sensitivity_summary.csv": "e38b3cbda8fca00c22c2b34c776dddd83e601ad135e72a85a4ade107af247cad",
+    "shortlist.csv": "c7425ade132331bbca54b2f894d2d430f020c73db0451edfb25012135833ee7e",
+    "teams.csv": "312b2ac1be28518d15f0bdf6a1624c85df51c837e8bbc479bd3a50055a8859ea"
+  }
+}

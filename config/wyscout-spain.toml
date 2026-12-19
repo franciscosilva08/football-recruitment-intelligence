@@ -1,0 +1,35 @@
+[competition]
+country = "Spain"
+name = "La Liga"
+season = "2017/18"
+competition_id = 795
+season_id = 181144
+teams = 20
+matches = 380
+matches_per_team = 38
+age_reference_date = "2018-05-20"
+
+[paths]
+raw = "data/raw/wyscout"
+database = "data/processed/wyscout-spain-2017-18.sqlite"
+exports = "data/processed/wyscout-spain-2017-18"
+
+[analysis]
+position_group = "MID"
+benchmark_player_id = 3286
+benchmark_team_id = 674
+minimum_minutes = 900
+minimum_age = 16
+maximum_age = 23
+exclude_benchmark_club = true
+include_team_ids = []
+exclude_team_ids = []
+top_k = 10
+alternative_minimum_minutes = [600, 1200]
+
+[analysis.weights]
+progressive_completed_passes_90 = 0.30
+chance_creating_actions_90 = 0.25
+shots_90 = 0.15
+interception_tags_90 = 0.15
+ground_duel_win_pct = 0.15
