@@ -1,0 +1,209 @@
+table PairScores
+
+	column 'Scenario key'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: scenario_key
+
+	column 'Reference spell id'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: reference_spell_id
+		isHidden
+
+	column 'Candidate spell id'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: candidate_spell_id
+		isHidden
+
+	column 'Candidate player id'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: candidate_player_id
+		formatString: 0
+		isHidden
+
+	column 'Candidate team id'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: candidate_team_id
+		formatString: 0
+		isHidden
+
+	column 'Candidate age'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: candidate_age
+		formatString: #,0
+
+	column 'Candidate minutes'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: candidate_minutes
+		formatString: #,0
+
+	column 'Similarity'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: similarity
+		formatString: 0.00
+
+	column 'Pair order'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: pair_order
+		formatString: #,0
+
+	measure 'Reference key' = IF(ISFILTERED(ReferenceSpells), SELECTEDVALUE(ReferenceSpells[Spell ID]), SELECTEDVALUE(AnalysisRun[Benchmark spell id]))
+
+	measure 'Reference player id' = VAR k = [Reference key] RETURN LOOKUPVALUE(ReferenceSpells[Player id], ReferenceSpells[Spell ID], k)
+
+	measure 'Reference team id' = VAR k = [Reference key] RETURN LOOKUPVALUE(ReferenceSpells[Team id], ReferenceSpells[Spell ID], k)
+
+	measure 'Reference position' = VAR k = [Reference key] RETURN LOOKUPVALUE(ReferenceSpells[Position], ReferenceSpells[Spell ID], k)
+
+	measure 'Reference name' = VAR k = [Reference key] RETURN LOOKUPVALUE(ReferenceSpells[Player], ReferenceSpells[Spell ID], k)
+
+	measure 'Reference club' = VAR k = [Reference key] RETURN LOOKUPVALUE(ReferenceSpells[Club], ReferenceSpells[Spell ID], k)
+
+	measure 'Reference minutes' = VAR k = [Reference key] RETURN LOOKUPVALUE(ReferenceSpells[Minutes], ReferenceSpells[Spell ID], k)
+
+	measure 'Selected cohort minimum' = SELECTEDVALUE('CohortMinimum'[Minimum], 900)
+
+	measure 'Selected minimum age' = SELECTEDVALUE('AgeMinimum'[Minimum], 16)
+
+	measure 'Selected maximum age' = SELECTEDVALUE('AgeMaximum'[Maximum], 23)
+
+	measure 'Selected candidate minimum' = SELECTEDVALUE('CandidateMinimum'[Minimum], 900)
+
+	measure 'Selected minimum score' = SELECTEDVALUE('ScoreMinimum'[Minimum], 0)
+
+	measure 'Selected top count' = SELECTEDVALUE('TopCount'[Count], 10)
+
+	measure 'Selected club policy' = SELECTEDVALUE('ClubPolicy'[Policy], "Exclude reference club")
+
+	measure 'Selected strategy' = VAR selected = SELECTEDVALUE(Strategies[Strategy], "Position default") RETURN IF(selected = "Position default", IF([Reference position] = "MID", "Original V1.0", "Balanced"), selected)
+
+	measure 'Cohort identifier' = [Reference position] & "|" & FORMAT([Selected cohort minimum],"0")
+
+	measure 'Strategy identifier' = [Reference position] & "|" & [Selected strategy]
+
+	measure 'Scenario identifier' = [Cohort identifier] & "|" & [Selected strategy]
+
+	measure 'Cohort size' = VAR k = [Cohort identifier] RETURN LOOKUPVALUE(Cohorts[Cohort size], Cohorts[Cohort key], k)
+		formatString: 0
+
+	measure 'Incomplete profiles' = VAR k = [Cohort identifier] RETURN LOOKUPVALUE(Cohorts[Incomplete spells], Cohorts[Cohort key], k)
+		formatString: 0
+
+	measure 'Valid scenario' = VAR r = [Reference key] VAR s = [Scenario identifier] RETURN IF(NOT ISBLANK(r), CALCULATE(COUNTROWS(PairScores), REMOVEFILTERS(Profiles), PairScores[Reference spell id] = r, PairScores[Scenario key] = s) > 0, FALSE())
+
+	measure 'Eligible candidates' = VAR r = [Reference key] VAR s = [Scenario identifier] VAR person = [Reference player id] VAR club = [Reference team id] VAR lo = [Selected minimum age] VAR hi = [Selected maximum age] VAR mins = [Selected candidate minimum] VAR threshold = [Selected minimum score] VAR allowClub = [Selected club policy] = "Include reference club" RETURN IF(lo <= hi, COALESCE(CALCULATE(COUNTROWS(PairScores), REMOVEFILTERS(Profiles), PairScores[Reference spell id] = r, PairScores[Scenario key] = s, PairScores[Candidate player id] <> person, PairScores[Candidate age] >= lo, PairScores[Candidate age] <= hi, PairScores[Candidate minutes] >= mins, PairScores[Similarity] >= threshold, FILTER(ALL(PairScores[Candidate team id]), allowClub || PairScores[Candidate team id] <> club), KEEPFILTERS(TREATAS(VALUES(CandidateClubs[Team id]), PairScores[Candidate team id]))), 0), 0)
+		formatString: 0
+
+	measure 'Scenario status' = SWITCH(TRUE(), ISBLANK([Reference key]), "Select one reference spell", NOT [Valid scenario], "Unavailable reference / cohort / strategy", [Selected minimum age] > [Selected maximum age], "Invalid age range", [Eligible candidates] = 0, "No eligible candidates", "Ready")
+
+	measure 'Active reference' = [Reference name] & " | " & [Reference club]
+
+	measure 'Active scenario' = [Reference position] & " | " & [Selected strategy] & " | " & FORMAT([Selected cohort minimum],"0") & " cohort min"
+
+	measure 'Active eligibility criteria' = FORMAT([Selected minimum age],"0") & "-" & FORMAT([Selected maximum age],"0") & " yrs | >=" & FORMAT([Selected candidate minimum],"0") & " min | >=" & FORMAT([Selected minimum score],"0") & " score | " & [Selected club policy]
+
+	measure 'Active criteria' = [Active eligibility criteria] & " | top " & FORMAT([Selected top count],"0")
+
+	measure 'Active clubs' = VAR n = COUNTROWS(VALUES(CandidateClubs[Team id])) VAR total = COUNTROWS(ALL(CandidateClubs)) RETURN SWITCH(TRUE(), n = total, "All clubs (reference-club policy applies)", n <= 3, CONCATENATEX(VALUES(CandidateClubs[Name]), CandidateClubs[Name], ", ", CandidateClubs[Name], ASC), FORMAT(n,"0") & " clubs selected (see club selector)")
+
+	measure 'Pair score' = VAR r = [Reference key] VAR s = [Scenario identifier] RETURN IF(HASONEVALUE(Profiles[Spell ID]), CALCULATE(SELECTEDVALUE(PairScores[Similarity]), PairScores[Reference spell id] = r, PairScores[Scenario key] = s))
+		formatString: 0.00
+
+	measure 'Candidate rank' = VAR r = [Reference key] VAR s = [Scenario identifier] VAR person = [Reference player id] VAR club = [Reference team id] VAR lo = [Selected minimum age] VAR hi = [Selected maximum age] VAR mins = [Selected candidate minimum] VAR threshold = [Selected minimum score] VAR allowClub = [Selected club policy] = "Include reference club" VAR k = SELECTEDVALUE(Profiles[Spell ID]) VAR ord = CALCULATE(SELECTEDVALUE(PairScores[Pair order]), REMOVEFILTERS(Profiles), PairScores[Reference spell id] = r, PairScores[Scenario key] = s, PairScores[Candidate player id] <> person, PairScores[Candidate age] >= lo, PairScores[Candidate age] <= hi, PairScores[Candidate minutes] >= mins, PairScores[Similarity] >= threshold, FILTER(ALL(PairScores[Candidate team id]), allowClub || PairScores[Candidate team id] <> club), KEEPFILTERS(TREATAS(VALUES(CandidateClubs[Team id]), PairScores[Candidate team id])), PairScores[Candidate spell id] = k) RETURN IF(NOT ISBLANK(k) && NOT ISBLANK(ord) && lo <= hi, CALCULATE(COUNTROWS(PairScores), REMOVEFILTERS(Profiles), PairScores[Reference spell id] = r, PairScores[Scenario key] = s, PairScores[Candidate player id] <> person, PairScores[Candidate age] >= lo, PairScores[Candidate age] <= hi, PairScores[Candidate minutes] >= mins, PairScores[Similarity] >= threshold, FILTER(ALL(PairScores[Candidate team id]), allowClub || PairScores[Candidate team id] <> club), KEEPFILTERS(TREATAS(VALUES(CandidateClubs[Team id]), PairScores[Candidate team id])), PairScores[Pair order] <= ord))
+		formatString: 0
+
+	measure 'Displayed rank' = VAR n = [Candidate rank] RETURN IF(NOT ISBLANK(n) && n <= [Selected top count], n)
+		formatString: 0
+
+	measure 'Displayed score' = IF(NOT ISBLANK([Displayed rank]), [Pair score])
+		formatString: 0.00
+
+	measure 'Eligible score' = IF(NOT ISBLANK([Candidate rank]), [Pair score])
+		formatString: 0.00
+
+	measure 'Historical age' = SELECTEDVALUE(Profiles[Age])
+		formatString: 0
+
+	measure 'Tooltip spell ID' = SELECTEDVALUE(Profiles[Spell ID])
+
+	measure 'Show eligible' = IF(NOT ISBLANK([Candidate rank]), 1, 0)
+		formatString: 0
+
+	measure 'Eligible age count' = VAR r = [Reference key] VAR s = [Scenario identifier] VAR person = [Reference player id] VAR club = [Reference team id] VAR lo = [Selected minimum age] VAR hi = [Selected maximum age] VAR mins = [Selected candidate minimum] VAR threshold = [Selected minimum score] VAR allowClub = [Selected club policy] = "Include reference club" RETURN IF(lo <= hi, CALCULATE(COUNTROWS(PairScores), PairScores[Reference spell id] = r, PairScores[Scenario key] = s, PairScores[Candidate player id] <> person, PairScores[Candidate age] >= lo, PairScores[Candidate age] <= hi, PairScores[Candidate minutes] >= mins, PairScores[Similarity] >= threshold, FILTER(ALL(PairScores[Candidate team id]), allowClub || PairScores[Candidate team id] <> club), KEEPFILTERS(TREATAS(VALUES(CandidateClubs[Team id]), PairScores[Candidate team id]))))
+		formatString: 0
+
+	measure 'Show candidate' = IF(NOT ISBLANK([Displayed rank]), 1, 0)
+		formatString: 0
+
+	measure 'Best eligible key' = VAR r = [Reference key] VAR s = [Scenario identifier] VAR person = [Reference player id] VAR club = [Reference team id] VAR lo = [Selected minimum age] VAR hi = [Selected maximum age] VAR mins = [Selected candidate minimum] VAR threshold = [Selected minimum score] VAR allowClub = [Selected club policy] = "Include reference club" VAR eligible = CALCULATETABLE(SELECTCOLUMNS(PairScores, "Spell", PairScores[Candidate spell id], "Order", PairScores[Pair order]), REMOVEFILTERS(Profiles), PairScores[Reference spell id] = r, PairScores[Scenario key] = s, PairScores[Candidate player id] <> person, PairScores[Candidate age] >= lo, PairScores[Candidate age] <= hi, PairScores[Candidate minutes] >= mins, PairScores[Similarity] >= threshold, FILTER(ALL(PairScores[Candidate team id]), allowClub || PairScores[Candidate team id] <> club), KEEPFILTERS(TREATAS(VALUES(CandidateClubs[Team id]), PairScores[Candidate team id]))) RETURN IF(lo <= hi, MINX(TOPN(1, eligible, [Order], ASC), [Spell]))
+
+	measure 'Peer key' = VAR k = IF(ISFILTERED(PeerSpells), SELECTEDVALUE(PeerSpells[Spell ID]), "__best__") RETURN IF(k = "__best__", [Best eligible key], k)
+
+	measure 'Peer name' = VAR k = [Peer key] RETURN LOOKUPVALUE(PeerSpells[Player], PeerSpells[Spell ID], k)
+
+	measure 'Peer club' = VAR k = [Peer key] RETURN LOOKUPVALUE(PeerSpells[Club], PeerSpells[Spell ID], k)
+
+	measure 'Peer age' = VAR k = [Peer key] RETURN LOOKUPVALUE(PeerSpells[Age], PeerSpells[Spell ID], k)
+		formatString: 0
+
+	measure 'Peer minutes' = VAR k = [Peer key] RETURN LOOKUPVALUE(PeerSpells[Minutes], PeerSpells[Spell ID], k)
+		formatString: 0
+
+	measure 'Peer position' = VAR k = [Peer key] RETURN LOOKUPVALUE(PeerSpells[Position], PeerSpells[Spell ID], k)
+
+	measure 'Peer score' = VAR r = [Reference key] VAR s = [Scenario identifier] VAR k = [Peer key] RETURN CALCULATE(SELECTEDVALUE(PairScores[Similarity]), REMOVEFILTERS(Profiles), PairScores[Reference spell id] = r, PairScores[Scenario key] = s, PairScores[Candidate spell id] = k)
+		formatString: 0.00
+
+	measure 'Peer rank' = VAR r = [Reference key] VAR s = [Scenario identifier] VAR person = [Reference player id] VAR club = [Reference team id] VAR lo = [Selected minimum age] VAR hi = [Selected maximum age] VAR mins = [Selected candidate minimum] VAR threshold = [Selected minimum score] VAR allowClub = [Selected club policy] = "Include reference club" VAR k = [Peer key] VAR ord = CALCULATE(SELECTEDVALUE(PairScores[Pair order]), REMOVEFILTERS(Profiles), PairScores[Reference spell id] = r, PairScores[Scenario key] = s, PairScores[Candidate player id] <> person, PairScores[Candidate age] >= lo, PairScores[Candidate age] <= hi, PairScores[Candidate minutes] >= mins, PairScores[Similarity] >= threshold, FILTER(ALL(PairScores[Candidate team id]), allowClub || PairScores[Candidate team id] <> club), KEEPFILTERS(TREATAS(VALUES(CandidateClubs[Team id]), PairScores[Candidate team id])), PairScores[Candidate spell id] = k) RETURN IF(NOT ISBLANK(ord) && lo <= hi, CALCULATE(COUNTROWS(PairScores), REMOVEFILTERS(Profiles), PairScores[Reference spell id] = r, PairScores[Scenario key] = s, PairScores[Candidate player id] <> person, PairScores[Candidate age] >= lo, PairScores[Candidate age] <= hi, PairScores[Candidate minutes] >= mins, PairScores[Similarity] >= threshold, FILTER(ALL(PairScores[Candidate team id]), allowClub || PairScores[Candidate team id] <> club), KEEPFILTERS(TREATAS(VALUES(CandidateClubs[Team id]), PairScores[Candidate team id])), PairScores[Pair order] <= ord))
+		formatString: 0
+
+	measure 'Peer eligibility' = SWITCH(TRUE(), ISBLANK([Peer key]), "Select a player spell", ISBLANK([Peer score]), "Outside active comparison cohort", ISBLANK([Peer rank]), "Comparable | fails recruitment criteria", "Eligible")
+
+	measure 'Active peer' = [Peer name] & " | " & [Peer club]
+
+	measure 'Feature weight' = VAR s = [Strategy identifier] VAR f = SELECTEDVALUE(Features[Feature]) RETURN CALCULATE(SELECTEDVALUE(Weights[Weight]), Weights[Strategy key] = s, Weights[Feature] = f)
+		formatString: 0%
+
+	measure 'Comparison available' = VAR r = [Reference key] VAR k = [Peer key] VAR c = [Cohort identifier] RETURN NOT ISBLANK(r) && NOT ISBLANK(k) && CALCULATE(COUNTROWS(FeatureValues), FeatureValues[Cohort key] = c, FeatureValues[Spell ID] = r) > 0 && CALCULATE(COUNTROWS(FeatureValues), FeatureValues[Cohort key] = c, FeatureValues[Spell ID] = k) > 0
+
+	measure 'Reference value' = VAR k = [Reference key] VAR c = [Cohort identifier] VAR f = SELECTEDVALUE(Features[Feature]) RETURN IF(NOT ISBLANK([Feature weight]) && [Comparison available], CALCULATE(SELECTEDVALUE(FeatureValues[Value]), FeatureValues[Cohort key] = c, FeatureValues[Spell ID] = k, FeatureValues[Feature] = f))
+		formatString: 0.00
+
+	measure 'Reference percentile' = VAR k = [Reference key] VAR c = [Cohort identifier] VAR f = SELECTEDVALUE(Features[Feature]) RETURN IF(NOT ISBLANK([Feature weight]) && [Comparison available], CALCULATE(SELECTEDVALUE(FeatureValues[Percentile]), FeatureValues[Cohort key] = c, FeatureValues[Spell ID] = k, FeatureValues[Feature] = f))
+		formatString: 0.00
+
+	measure 'Peer value' = VAR k = [Peer key] VAR c = [Cohort identifier] VAR f = SELECTEDVALUE(Features[Feature]) RETURN IF(NOT ISBLANK([Feature weight]) && [Comparison available], CALCULATE(SELECTEDVALUE(FeatureValues[Value]), FeatureValues[Cohort key] = c, FeatureValues[Spell ID] = k, FeatureValues[Feature] = f))
+		formatString: 0.00
+
+	measure 'Peer percentile' = VAR k = [Peer key] VAR c = [Cohort identifier] VAR f = SELECTEDVALUE(Features[Feature]) RETURN IF(NOT ISBLANK([Feature weight]) && [Comparison available], CALCULATE(SELECTEDVALUE(FeatureValues[Percentile]), FeatureValues[Cohort key] = c, FeatureValues[Spell ID] = k, FeatureValues[Feature] = f))
+		formatString: 0.00
+
+	measure 'Percentile gap' = VAR peer = [Peer percentile] VAR reference = [Reference percentile] RETURN IF(NOT ISBLANK(peer) && NOT ISBLANK(reference), peer - reference)
+		formatString: 0.00
+
+	measure 'Distance contribution' = VAR gap = [Percentile gap] VAR w = [Feature weight] RETURN IF(NOT ISBLANK(gap), w * gap * gap)
+		formatString: 0.00
+
+	measure 'Alternate score' = VAR r = [Reference key] VAR k = [Peer key] VAR s = [Cohort identifier] & "|" & SELECTEDVALUE(Alternatives[Strategy]) RETURN CALCULATE(SELECTEDVALUE(PairScores[Similarity]), REMOVEFILTERS(Profiles), PairScores[Reference spell id] = r, PairScores[Scenario key] = s, PairScores[Candidate spell id] = k)
+		formatString: 0.00
+
+	measure 'Alternate rank' = VAR r = [Reference key] VAR s = [Cohort identifier] & "|" & SELECTEDVALUE(Alternatives[Strategy]) VAR person = [Reference player id] VAR club = [Reference team id] VAR lo = [Selected minimum age] VAR hi = [Selected maximum age] VAR mins = [Selected candidate minimum] VAR threshold = [Selected minimum score] VAR allowClub = [Selected club policy] = "Include reference club" VAR k = [Peer key] VAR ord = CALCULATE(SELECTEDVALUE(PairScores[Pair order]), REMOVEFILTERS(Profiles), PairScores[Reference spell id] = r, PairScores[Scenario key] = s, PairScores[Candidate player id] <> person, PairScores[Candidate age] >= lo, PairScores[Candidate age] <= hi, PairScores[Candidate minutes] >= mins, PairScores[Similarity] >= threshold, FILTER(ALL(PairScores[Candidate team id]), allowClub || PairScores[Candidate team id] <> club), KEEPFILTERS(TREATAS(VALUES(CandidateClubs[Team id]), PairScores[Candidate team id])), PairScores[Candidate spell id] = k) RETURN IF(NOT ISBLANK(ord) && lo <= hi, CALCULATE(COUNTROWS(PairScores), REMOVEFILTERS(Profiles), PairScores[Reference spell id] = r, PairScores[Scenario key] = s, PairScores[Candidate player id] <> person, PairScores[Candidate age] >= lo, PairScores[Candidate age] <= hi, PairScores[Candidate minutes] >= mins, PairScores[Similarity] >= threshold, FILTER(ALL(PairScores[Candidate team id]), allowClub || PairScores[Candidate team id] <> club), KEEPFILTERS(TREATAS(VALUES(CandidateClubs[Team id]), PairScores[Candidate team id])), PairScores[Pair order] <= ord))
+		formatString: 0
+
+	partition PairScores = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\pair_scores.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Headers, {{"scenario_key", type text}, {"reference_spell_id", type text}, {"candidate_spell_id", type text}, {"candidate_player_id", Int64.Type}, {"candidate_team_id", Int64.Type}, {"candidate_age", Int64.Type}, {"candidate_minutes", Int64.Type}, {"similarity", type number}, {"pair_order", Int64.Type}}, "en-US")
+				in
+					Typed

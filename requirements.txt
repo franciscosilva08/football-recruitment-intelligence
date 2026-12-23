@@ -1,1 +1,1 @@
-# The analytical pipeline uses the Python 3.12+ standard library.
+# Python 3.12+ standard library; no mandatory packages.

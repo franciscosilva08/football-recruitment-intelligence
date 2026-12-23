@@ -1,4 +1,4 @@
-﻿# Power BI implementation and validation
+# Power BI implementation and validation
 
 Validated on 18 December 2026 using Power BI Desktop `2.154.956.0 (26.05)` on Windows. The native project uses PBIP, PBIR and TMDL. Its five pages were generated programmatically and opened, refreshed and inspected in Desktop. Interaction and changed-data refresh checks used a fresh, byte-equivalent copy to avoid recovery state from earlier editing attempts. The final project at `dashboards/powerbi/Recruitment/Recruitment.pbip` was subsequently opened directly, refreshed and passed the live semantic model verification script.
 

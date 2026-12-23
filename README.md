@@ -1,130 +1,90 @@
-﻿# Football Recruitment Intelligence
+# Football Recruitment Intelligence
 
-**V1.0 — Football Recruitment Analytics**
+**V1.1.0 | Dynamic Recruitment Intelligence**
 
-An independent football recruitment analytics project by Francisco Silva, combining Python, SQL, explainable player similarity models, reproducible data pipelines and interactive Power BI dashboards.
+An independent football data engineering and analytics project by Francisco Silva, using Python, SQLite and Power BI. Explore historical player profiles, choose a reference spell, screen candidates using recruitment criteria and explain statistical resemblance with weighted percentile gaps. The original Dani Parejo case remains a verified reproducibility benchmark.
 
-How can a recruitment analyst identify younger midfielders whose measured profiles resemble a reference player, and understand the reasons behind the shortlist? This historical case study uses Dani Parejo at Valencia in La Liga 2017/18. The platform takes licensed event data from acquisition through validation, SQL storage, metric construction, screening and interactive reporting.
+![V1.1 recruitment overview](dashboards/screenshots/v1.1/recruitment-overview.png)
 
-![Recruitment overview — high-resolution native Power BI report preview](dashboards/exports/dashboard-preview.png)
-
-**Explore the release:** [Power BI report (PBIX)](dashboards/exports/Recruitment.pbix) · [Five-page PDF](dashboards/exports/Recruitment.pdf) · [Historical case study](docs/recruitment-case-study.md) · [Technical validation](docs/v1-release-validation.md) · [Release downloads](https://github.com/franciscosilva08/football-recruitment-intelligence/releases/tag/v1.0.0)
+[Latest release and complete ZIP](https://github.com/franciscosilva08/football-recruitment-intelligence/releases/tag/v1.1.0) · [Standalone PBIX](dashboards/exports/v1.1/Recruitment.pbix) · [Five-page native PDF](dashboards/exports/v1.1/Recruitment.pdf) · [Methodology and user guide](docs/v1.1-dynamic-recruitment.md) · [Final validation](docs/v1.1-final-validation.md)
 
 ## Project at a glance
 
-| 380 matches | 628,659 events | 572 player/club season profiles | 123 reference profiles | 27 eligible candidates |
+| 380 matches | 628,659 events | 572 player/club spells | 54 scenarios | 633,362 ordered pairs |
 | ---: | ---: | ---: | ---: | ---: |
-| Full La Liga season | Validated event archive | 10,515 player-match appearances | At least 900 valid minutes | Historical age 16–23 |
+| La Liga 2017/18 | Licensed Wyscout data | 10,515 valid appearances | Position, exposure, preset | Exact scenario selection and eligibility |
 
-**Five Power BI pages:** [recruitment overview](dashboards/screenshots/recruitment-overview.png), [player profile](dashboards/screenshots/player-profile.png), [player comparison](dashboards/screenshots/player-comparison.png), [talent identification](dashboards/screenshots/talent-identification.png), and [methodology and data quality](dashboards/screenshots/methodology-data-quality.png).
+- **Data engineering:** verified source assets, SQLite constraints, reconstructed regulation-minute exposure, explicit quarantine rules and reproducible exports.
+- **Statistical analysis:** tied average-rank percentiles, normalized strategy weights, position-aware comparison cohorts, feature-level distance contributions and alternative-strategy sensitivity.
+- **Business intelligence:** five generated native Power BI pages. Saved defaults, independent searchable player choices, synchronized scenario controls, DAX eligibility and rank, and an exposure-versus-similarity talent view with age distribution.
+- **Software engineering:** modular Python standard-library pipeline, 44 automated tests, strict export inventories and checksums, regression-verified scoring order, generated PBIP/PBIR/TMDL source, and reproducible installation.
 
-## Engineering workflow
+## Interactive report
+
+1. [Recruitment Overview](dashboards/screenshots/v1.1/recruitment-overview.png) — shortlist with effective eligibility criteria and ranking.
+2. [Player Profile](dashboards/screenshots/v1.1/player-profile.png) — historical age, exposure and cohort percentiles.
+3. [Player Comparison](dashboards/screenshots/v1.1/player-comparison.png) — paired measures, gaps, weights and contributions.
+4. [Talent Identification](dashboards/screenshots/v1.1/talent-identification.png) — all eligible players' exposure and similarity, with age distribution.
+5. [Methodology & Data Quality](dashboards/screenshots/v1.1/methodology-data-quality.png) — cohort completeness, source coverage and scenario sensitivity.
+
+The report opens with Dani Parejo at Valencia, Original V1.0 weighting through the Position default preset, a 900-minute cohort, candidate age 16–23, minimum 900 minutes, score at least zero, top ten and reference club excluded. The initial result is 123 cohort spells and 27 eligible candidate spells. Search for another MID, DEF or FWD reference, adjust the recruitment filters, and inspect any valid same-position comparison spell. Candidate filters preserve cohort percentiles. The Talent page examines every eligible profile independently of the Overview top-k display limit.
+
+## Architecture
 
 ```mermaid
 flowchart LR
-    A[Pinned Wyscout research files] --> B[Python ingestion and validation]
-    B --> C[(SQLite relational warehouse)]
-    C --> D[Exposure and football metrics]
-    D --> E[Percentile similarity and sensitivity]
-    E --> F[CSV outputs and hashed manifest]
-    F --> G[Power BI semantic model and dashboards]
-    F --> H[Historical recruitment report]
+    A[Pinned licensed Wyscout assets] --> B[SQLite warehouse and football metrics]
+    B --> C[Verified V1.0 analytical exports]
+    C --> D[Dynamic scenario generator]
+    D --> E[Percentiles and ordered pairs]
+    D --> F[Controls, weights and provenance]
+    E --> G[Typed Power Query imports]
+    F --> G
+    G --> H[DAX selection, eligibility and rank]
+    H --> I[Five native report pages]
 ```
 
-- **Python 3.12+ and SQLite:** reproducible acquisition, integrity checks, relational constraints, deterministic metrics and explicit TOML configuration. The core workflow uses the Python standard library.
-- **Data engineering and SQL:** stable competition, season, team and player identifiers, match-level facts, season-spell aggregates and provenance records. Three inconsistent team-match exposures are quarantined. Valid match and season exposure totals reconcile to 747,989 nominal minutes.
-- **Explainable analytics:** configurable percentile-based screening, feature-level distance contributions, recruitment eligibility and sensitivity checks.
-- **Business intelligence:** five generated native Power BI pages with typed Power Query imports, 12 business tables, seven business relationships, DAX calculations and filters. Source definitions are PBIP/PBIR/TMDL.
-- **Software engineering:** modular Python, 33 automated tests, Git, documented input/output contracts and reproducible export hashes.
+Similarity is 100 minus the weighted root-mean-square percentile gap. The comparison population uses nominal position, selected cohort exposure and complete event features. Eligibility requires the selected age, exposure, club and score criteria, and excludes the reference person across all club spells. The strategy and pair scores are generated in Python. Power BI selects the imported scenario and applies DAX eligibility/rank and explanations. The stored ordered pairs reproduce the reviewed ranking across 54 scenarios. See the [methodology](docs/v1.1-dynamic-recruitment.md), [SQLite schema](docs/sqlite-schema.sql) and [historical case study](docs/recruitment-case-study.md).
 
-## Historical case study
+## Reproduce the project
 
-The model constructs a reference cohort from complete positively weighted features within the nominal midfield group. It computes average-rank percentiles, then subtracts the weighted root-mean-square percentile gap from 100. Eligibility filters are applied after scaling. Configured zero-weight features have no role in cohort selection, scoring or equal-weight sensitivity.
+### View immediately
 
-| Feature | Weight |
-| --- | ---: |
-| Completed forward-progression proxy passes per 90 | 30% |
-| Chance-creating actions per 90 | 25% |
-| Shots per 90 | 15% |
-| Interception-tagged events per 90 | 15% |
-| Ground duel win percentage | 15% |
+Download the standalone PBIX from the [release](https://github.com/franciscosilva08/football-recruitment-intelligence/releases/tag/v1.1.0) and open it in [Power BI Desktop](https://learn.microsoft.com/power-bi/fundamentals/desktop-get-the-desktop). It contains imported data. For an independent technical review, download the **complete ZIP**, including all licensed processed exports and the native project. The large pair-score export is included in the release archive and can be regenerated from the baseline exports included in a Git clone.
 
-| Leading historical profile | Club | Similarity (0–100) |
-| --- | --- | ---: |
-| Fabián | Real Betis | 69.61 |
-| Marco Asensio | Real Madrid | 69.31 |
-| Pablo Fornals | Villarreal | 63.04 |
+### Refresh or rebuild
 
-Fabián's result is a starting point for further video review. His measured progression and chance creation differ from Parejo's; the contribution table makes these gaps visible. Equal weighting retains nine of the top ten candidates, whereas omitting progression retains three. The weight-only scenarios preserve the complete-case cohort, and exposure-threshold scenarios recompute it using the same baseline features.
-
-![Explainable player comparison — native Power BI page render](dashboards/exports/pdf-page-3.png)
-
-The five features and weights were designed for this demonstrated midfield recruitment profile. Other positions require suitable feature choices and independent validation. The historical data covers one season, using nominal positions and regulation-minute exposure. Team style, possession, fine-grained tactical roles, transfer availability and future player performance require further evidence. Scores quantify statistical resemblance.
-
-## Run the project
-
-### View the report immediately
-
-Download the [standalone PBIX](dashboards/exports/Recruitment.pbix) and open it in [Power BI Desktop](https://learn.microsoft.com/power-bi/fundamentals/desktop-get-the-desktop). The file contains the imported historical data and can be explored offline. The PDF and five screenshots are available for an initial visual review.
-
-### Rebuild in Windows PowerShell
-
-Install [Python 3.12 or later](https://www.python.org/downloads/windows/) and verify `python --version`. Open PowerShell in the repository root. To acquire the four pinned Wyscout files and rebuild the relational database and all analytical outputs:
+Install Python 3.12+ and Power BI Desktop on Windows. The core workflow has no mandatory Python packages. In PowerShell, from the extracted archive or cloned repository root:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1
+# Archive with the supplied dynamic CSVs (verify hashes and set local PBIP path)
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run_dynamic.ps1 -ConfigureOnly
+
+# Rebuild the dynamic exports and native report from the included baseline CSVs
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run_dynamic.ps1
+
+# Complete verified source acquisition and rebuild (add -Offline for a verified cache)
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run_dynamic.ps1 -Rebuild
 ```
 
-The first run downloads about 80 MB. Cache contents are checked by size, MD5 and SHA-256. If a download is denied by the provider or execution environment, the [source card](docs/source-acceptance.md) lists the official component DOI pages, filenames and hashes. Download the pinned files from those pages to `data/raw/wyscout/`, then run:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1 -Offline
-```
-
-The released processed demonstration data lets a reviewer reproduce the Power BI model and inspect the analysis without access to the raw download service. Edit `config/wyscout-spain.toml` to change the benchmark, feature weights, eligibility filters or exposure. The analytical workflow has a single-writer assumption.
-
-### Open the editable PBIP project
-
-The repository includes the validated demonstration CSV tables and manifest. Close Power BI Desktop, configure the local data-folder parameter and open the project:
-
-```powershell
-python scripts/generate_powerbi.py --configure-only
-```
-
-Open `dashboards/powerbi/Recruitment/Recruitment.pbip` in Desktop and select **Home > Refresh**. The command checks all 12 table hashes and configures the folder on your computer. To generate the report/model definitions from scratch, run `python scripts/generate_powerbi.py` in a fresh copy. See [Power BI setup and refresh guidance](docs/power-bi-automation.md) for standalone PBIX refresh, native exports and live model verification.
-
-### Tests and verification
+Open `dashboards/powerbi/DynamicRecruitment/Recruitment.pbip` in Power BI Desktop and choose Home > Refresh. The script configures the local data-folder parameter. For standalone PBIX refresh, select Home > Transform data > Edit parameters > DataFolder and choose the dynamic export folder before applying changes. The first complete source acquisition uses the four pinned Wyscout assets. If an official download returns HTTP 403, see the [source card and verified offline procedure](docs/source-acceptance.md).
 
 ```powershell
 $env:PYTHONPATH = 'src'
 python -m unittest discover -s tests -v
-```
-
-Optional online validation of Power BI schema definitions:
-
-```powershell
+# Optional metadata validation (requires online schema access)
 python -m pip install -r requirements-powerbi.txt
-python scripts/validate_powerbi.py
+python scripts/validate_powerbi.py --project dashboards/powerbi/DynamicRecruitment
 ```
 
-The release includes a hashed analysis manifest. Repeat execution in relocated directories was verified. The independent technical review reconstructed every default similarity score, feature contribution and candidate rank; the final corrections retain those analytical results. See [release validation](docs/v1-release-validation.md) for the exact checks and remaining environment limitations.
+The [acceptance report](docs/v1.1-final-validation.md) records the independent review, final numerical delta, actual native Desktop scenarios, timing and relocated reproducibility checks. The [published V1.0.0 release](https://github.com/franciscosilva08/football-recruitment-intelligence/releases/tag/v1.0.0), original `run.ps1`, case-study outputs and report definitions remain available.
 
-## Documentation and future work
+## Limitations and roadmap
 
-- [Source acceptance, versions and attribution](docs/source-acceptance.md)
-- [Playing-time reconstruction](docs/playing-time.md) and [metric definitions](docs/metrics.md)
-- [Similarity algorithm and sensitivity methodology](docs/similarity.md)
-- [Historical recruitment case study](docs/recruitment-case-study.md)
-- [Power BI automation and live-model checks](docs/power-bi-automation.md)
-- [Technical review](docs/pre-release-audit.md) and [V1.0 release validation](docs/v1-release-validation.md)
-- [Roadmap](docs/roadmap.md) and [future advanced analytics and AI design](docs/advanced-analytics-ai.md)
+The data describe one historical season and broad recorded positions. The 600/900/1,200-minute comparison populations and curated presets are bounded; goalkeeper profiles and arbitrary weighting are outside this release. Team style, possession, fine tactical roles, contract information, tracking and future performance require further evidence. A statistical similarity score is one starting point for professional scouting and video assessment. Power BI Desktop is tested on Windows. Built-in regional labels and numerical display separators follow Desktop's language configuration. See the [roadmap](docs/roadmap.md) for future data integration, role profiling, spatial analytics and AI research.
 
-Proposed subsequent releases explore spatial event analysis, Expected Threat (xT), exploratory machine-learning player profiles and clustering, controlled analytical database access, an evaluated evidence-grounded LLM scouting assistant and an interactive web application. These capabilities are planned research.
+## Licence and source attribution
 
-## Licence and data attribution
-
-Original project software and project-owned report definitions are licensed under the [MIT License](LICENSE), copyright Francisco Silva (2026). Third-party data and data-bearing outputs retain their applicable source attribution and licence. See [DATA_ATTRIBUTION.md](DATA_ATTRIBUTION.md).
-
-Data collected by Wyscout and released by Luca Pappalardo and Emanuele Massucco (2019), [Soccer match event dataset, Figshare collection v5](https://doi.org/10.6084/m9.figshare.c.4415000.v5), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The project extracts, normalises, aggregates and analyses a historical subset. Cite [Scientific Data 6, 236](https://doi.org/10.1038/s41597-019-0247-7) and [PlayeRank](https://doi.org/10.1145/3343172).
+Original project software and project-owned report definitions are licensed under the [MIT License](LICENSE), copyright Francisco Silva (2026). Third-party data and data-bearing results preserve applicable source attribution and licence. Data collected by Wyscout and released by Luca Pappalardo and Emanuele Massucco (2019), [Soccer match event dataset, Figshare collection v5](https://doi.org/10.6084/m9.figshare.c.4415000.v5), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The project extracts, normalises, aggregates and analyses a historical subset. Cite [Scientific Data 6, 236](https://doi.org/10.1038/s41597-019-0247-7) and [PlayeRank](https://doi.org/10.1145/3343172). See [DATA_ATTRIBUTION.md](DATA_ATTRIBUTION.md).
 
 This independent research project has no official affiliation or endorsement from Estoril Praia, Wyscout or any football club.

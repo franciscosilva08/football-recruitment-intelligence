@@ -1,1 +1,1 @@
-expression DataFolder = "SET_DATA_FOLDER" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+expression DataFolder = "SELECT_LOCAL_EXPORT_FOLDER" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]

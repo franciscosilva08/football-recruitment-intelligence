@@ -1,0 +1,39 @@
+table FeatureValues
+
+	column 'Cohort key'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: cohort_key
+
+	column 'Spell ID'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: spell_id
+		isHidden
+
+	column 'Feature'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: feature
+
+	column 'Value'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: value
+		formatString: 0.00
+
+	column 'Percentile'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: percentile
+		formatString: 0.00
+
+	partition FeatureValues = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\feature_values.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Headers, {{"cohort_key", type text}, {"spell_id", type text}, {"feature", type text}, {"value", type number}, {"percentile", type number}}, "en-US")
+				in
+					Typed

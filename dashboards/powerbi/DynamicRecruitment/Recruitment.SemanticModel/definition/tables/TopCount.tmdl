@@ -1,0 +1,17 @@
+table TopCount
+
+	column 'Count'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: count
+		formatString: #,0
+
+	partition TopCount = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\top_count.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Headers, {{"count", Int64.Type}}, "en-US")
+				in
+					Typed

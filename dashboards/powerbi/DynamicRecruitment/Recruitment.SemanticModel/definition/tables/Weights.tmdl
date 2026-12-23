@@ -1,0 +1,27 @@
+table Weights
+
+	column 'Strategy key'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: strategy_key
+
+	column 'Feature'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: feature
+
+	column 'Weight'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: weight
+		formatString: 0%
+
+	partition Weights = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\weights.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Headers, {{"strategy_key", type text}, {"feature", type text}, {"weight", type number}}, "en-US")
+				in
+					Typed

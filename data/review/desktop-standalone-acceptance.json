@@ -1,0 +1,1723 @@
+﻿[
+    {
+        "Name":  "Dani Parejo | Original V1.0 | 900 | 16-23 | 900 | 0",
+        "Summary":  {
+                        "[Cohort]":  123,
+                        "[Eligible]":  27,
+                        "[Best]":  "795-181144-684-346195",
+                        "[Score]":  69.61480682459,
+                        "[Rank]":  1,
+                        "[Status]":  "Ready",
+                        "[Peer]":  "795-181144-684-346195",
+                        "[Clubs]":  "All clubs (reference-club policy applies)"
+                    },
+        "Ranking":  [
+                        {
+                            "Profiles[Spell ID]":  "795-181144-684-346195",
+                            "[Rank]":  1,
+                            "[Score]":  69.61480682459
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-675-288091",
+                            "[Rank]":  2,
+                            "[Score]":  69.305308996719
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-682-399676",
+                            "[Rank]":  3,
+                            "[Score]":  63.043883981083
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-679-4488",
+                            "[Rank]":  4,
+                            "[Score]":  61.478082445649
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-692-302550",
+                            "[Rank]":  5,
+                            "[Score]":  59.179218827209
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-695-280383",
+                            "[Rank]":  6,
+                            "[Score]":  58.02720035735
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-682-134174",
+                            "[Rank]":  7,
+                            "[Score]":  57.771681526619
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-687-395114",
+                            "[Rank]":  8,
+                            "[Score]":  55.625840491073
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-695-255738",
+                            "[Rank]":  9,
+                            "[Score]":  54.646824046097
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-701-247207",
+                            "[Rank]":  10,
+                            "[Score]":  53.424141494279
+                        }
+                    ],
+        "Details":  [
+                        {
+                            "Features[Feature]":  "progressive_completed_passes_90",
+                            "[Weight]":  0.3,
+                            "[Ref]":  98.3739837398374,
+                            "[Peer]":  83.739837398373979,
+                            "[Distance]":  64.247471743010152
+                        },
+                        {
+                            "Features[Feature]":  "chance_creating_actions_90",
+                            "[Weight]":  0.25,
+                            "[Ref]":  94.3089430894309,
+                            "[Peer]":  43.08943089430894,
+                            "[Distance]":  655.85960737656171
+                        },
+                        {
+                            "Features[Feature]":  "shots_90",
+                            "[Weight]":  0.15,
+                            "[Ref]":  62.601626016260163,
+                            "[Peer]":  63.414634146341463,
+                            "[Distance]":  0.099147332936743882
+                        },
+                        {
+                            "Features[Feature]":  "interception_tags_90",
+                            "[Weight]":  0.15,
+                            "[Ref]":  47.154471544715449,
+                            "[Peer]":  73.170731707317074,
+                            "[Distance]":  101.52686892722585
+                        },
+                        {
+                            "Features[Feature]":  "ground_duel_win_pct",
+                            "[Weight]":  0.15,
+                            "[Ref]":  84.552845528455279,
+                            "[Peer]":  58.536585365853661,
+                            "[Distance]":  101.52686892722579
+                        }
+                    ],
+        "Alternatives":  [
+                             {
+                                 "Alternatives[Strategy]":  "Balanced",
+                                 "[Similarity]":  72.208675390021,
+                                 "[Rank]":  2
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Progression",
+                                 "[Similarity]":  78.797003592742,
+                                 "[Rank]":  1
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Chance creation",
+                                 "[Similarity]":  60.711008838452,
+                                 "[Rank]":  7
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Defensive contribution",
+                                 "[Similarity]":  76.256543320773,
+                                 "[Rank]":  3
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Passing and distribution",
+                                 "[Similarity]":  80.557373341628,
+                                 "[Rank]":  1
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Goal threat",
+                                 "[Similarity]":  72.522008999487,
+                                 "[Rank]":  5
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Original V1.0",
+                                 "[Similarity]":  69.61480682459,
+                                 "[Rank]":  1
+                             }
+                         ],
+        "Ages":  [
+                     {
+                         "Profiles[Age]":  19,
+                         "[Count]":  1
+                     },
+                     {
+                         "Profiles[Age]":  21,
+                         "[Count]":  7
+                     },
+                     {
+                         "Profiles[Age]":  22,
+                         "[Count]":  7
+                     },
+                     {
+                         "Profiles[Age]":  23,
+                         "[Count]":  12
+                     }
+                 ],
+        "SummaryMs":  204.827,
+        "RankingMs":  74.7607,
+        "DetailsMs":  258.7049,
+        "AlternativesMs":  88.375
+    },
+    {
+        "Name":  "L. Modrić | Balanced | 900 | 18-30 | 1200 | 0",
+        "Summary":  {
+                        "[Cohort]":  123,
+                        "[Eligible]":  79,
+                        "[Best]":  "795-181144-680-3280",
+                        "[Score]":  88.309915573538,
+                        "[Rank]":  1,
+                        "[Status]":  "Ready",
+                        "[Peer]":  "795-181144-680-3280",
+                        "[Clubs]":  "All clubs (reference-club policy applies)"
+                    },
+        "Ranking":  [
+                        {
+                            "Profiles[Spell ID]":  "795-181144-680-3280",
+                            "[Rank]":  1,
+                            "[Score]":  88.309915573538
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-714-4379",
+                            "[Rank]":  2,
+                            "[Score]":  84.970340205418
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-674-3286",
+                            "[Rank]":  3,
+                            "[Score]":  83.938201834744
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-682-3542",
+                            "[Rank]":  4,
+                            "[Score]":  80.559073243416
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-676-3476",
+                            "[Rank]":  5,
+                            "[Score]":  75.691872651477
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-676-40550",
+                            "[Rank]":  6,
+                            "[Score]":  75.685075646801
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-687-3282",
+                            "[Rank]":  7,
+                            "[Score]":  75.22725405274
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-684-346195",
+                            "[Rank]":  8,
+                            "[Score]":  72.566546786599
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-677-32652",
+                            "[Rank]":  9,
+                            "[Score]":  72.30218396419
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-679-3443",
+                            "[Rank]":  10,
+                            "[Score]":  71.558075145467
+                        }
+                    ],
+        "Details":  [
+                        {
+                            "Features[Feature]":  "progressive_completed_passes_90",
+                            "[Weight]":  0.2,
+                            "[Ref]":  96.7479674796748,
+                            "[Peer]":  100,
+                            "[Distance]":  2.1151431026505363
+                        },
+                        {
+                            "Features[Feature]":  "chance_creating_actions_90",
+                            "[Weight]":  0.2,
+                            "[Ref]":  73.983739837398375,
+                            "[Peer]":  87.8048780487805,
+                            "[Distance]":  38.204772291625389
+                        },
+                        {
+                            "Features[Feature]":  "shots_90",
+                            "[Weight]":  0.1,
+                            "[Ref]":  82.113821138211378,
+                            "[Peer]":  66.666666666666671,
+                            "[Distance]":  23.861458126776366
+                        },
+                        {
+                            "Features[Feature]":  "interception_tags_90",
+                            "[Weight]":  0.15,
+                            "[Ref]":  19.512195121951219,
+                            "[Peer]":  30.894308943089431,
+                            "[Distance]":  19.432877255601824
+                        },
+                        {
+                            "Features[Feature]":  "ground_duel_win_pct",
+                            "[Weight]":  0.15,
+                            "[Ref]":  76.422764227642276,
+                            "[Peer]":  80.487804878048777,
+                            "[Distance]":  2.4786833234185974
+                        },
+                        {
+                            "Features[Feature]":  "passes_90",
+                            "[Weight]":  0.1,
+                            "[Ref]":  92.6829268292683,
+                            "[Peer]":  97.5609756097561,
+                            "[Distance]":  2.3795359904818536
+                        },
+                        {
+                            "Features[Feature]":  "pass_accuracy_pct",
+                            "[Weight]":  0.1,
+                            "[Ref]":  91.869918699187,
+                            "[Peer]":  69.918699186991873,
+                            "[Distance]":  48.185603807257593
+                        }
+                    ],
+        "Alternatives":  [
+                             {
+                                 "Alternatives[Strategy]":  "Balanced",
+                                 "[Similarity]":  88.309915573538,
+                                 "[Rank]":  1
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Progression",
+                                 "[Similarity]":  90.26764406397,
+                                 "[Rank]":  1
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Chance creation",
+                                 "[Similarity]":  87.229042217557,
+                                 "[Rank]":  1
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Defensive contribution",
+                                 "[Similarity]":  90.198277415898,
+                                 "[Rank]":  1
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Passing and distribution",
+                                 "[Similarity]":  86.575514826705,
+                                 "[Rank]":  5
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Goal threat",
+                                 "[Similarity]":  80.647673896581,
+                                 "[Rank]":  4
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Original V1.0",
+                                 "[Similarity]":  89.577311873241,
+                                 "[Rank]":  1
+                             }
+                         ],
+        "Ages":  [
+                     {
+                         "Profiles[Age]":  19,
+                         "[Count]":  1
+                     },
+                     {
+                         "Profiles[Age]":  21,
+                         "[Count]":  6
+                     },
+                     {
+                         "Profiles[Age]":  22,
+                         "[Count]":  5
+                     },
+                     {
+                         "Profiles[Age]":  23,
+                         "[Count]":  11
+                     },
+                     {
+                         "Profiles[Age]":  24,
+                         "[Count]":  4
+                     },
+                     {
+                         "Profiles[Age]":  25,
+                         "[Count]":  5
+                     },
+                     {
+                         "Profiles[Age]":  26,
+                         "[Count]":  6
+                     },
+                     {
+                         "Profiles[Age]":  27,
+                         "[Count]":  9
+                     },
+                     {
+                         "Profiles[Age]":  28,
+                         "[Count]":  9
+                     },
+                     {
+                         "Profiles[Age]":  29,
+                         "[Count]":  14
+                     },
+                     {
+                         "Profiles[Age]":  30,
+                         "[Count]":  9
+                     }
+                 ],
+        "SummaryMs":  207.4828,
+        "RankingMs":  77.432200000000009,
+        "DetailsMs":  246.1511,
+        "AlternativesMs":  85.591500000000011
+    },
+    {
+        "Name":  "Sergio Busquets | Defensive contribution | 900 | 16-23 | 900 | 0",
+        "Summary":  {
+                        "[Cohort]":  123,
+                        "[Eligible]":  29,
+                        "[Best]":  "795-181144-687-395114",
+                        "[Score]":  87.980945790586,
+                        "[Rank]":  1,
+                        "[Status]":  "Ready",
+                        "[Peer]":  "795-181144-687-395114",
+                        "[Clubs]":  "All clubs (reference-club policy applies)"
+                    },
+        "Ranking":  [
+                        {
+                            "Profiles[Spell ID]":  "795-181144-687-395114",
+                            "[Rank]":  1,
+                            "[Score]":  87.980945790586
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-684-346195",
+                            "[Rank]":  2,
+                            "[Score]":  87.445669661091
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-692-167641",
+                            "[Rank]":  3,
+                            "[Score]":  85.523660244478
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-682-364860",
+                            "[Rank]":  4,
+                            "[Score]":  76.506315689981
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-695-255738",
+                            "[Rank]":  5,
+                            "[Score]":  74.127684800796
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-682-134174",
+                            "[Rank]":  6,
+                            "[Score]":  70.036486373371
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-684-247219",
+                            "[Rank]":  7,
+                            "[Score]":  69.034634560024
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-679-4488",
+                            "[Rank]":  8,
+                            "[Score]":  68.972793330614
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-677-364005",
+                            "[Rank]":  9,
+                            "[Score]":  68.809718969279
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-701-247207",
+                            "[Rank]":  10,
+                            "[Score]":  67.308377971778
+                        }
+                    ],
+        "Details":  [
+                        {
+                            "Features[Feature]":  "progressive_completed_passes_90",
+                            "[Weight]":  0.1,
+                            "[Ref]":  95.9349593495935,
+                            "[Peer]":  73.983739837398375,
+                            "[Distance]":  48.185603807257593
+                        },
+                        {
+                            "Features[Feature]":  "interception_tags_90",
+                            "[Weight]":  0.5,
+                            "[Ref]":  60.162601626016261,
+                            "[Peer]":  63.414634146341463,
+                            "[Distance]":  5.2878577566263409
+                        },
+                        {
+                            "Features[Feature]":  "ground_duel_win_pct",
+                            "[Weight]":  0.3,
+                            "[Ref]":  46.341463414634148,
+                            "[Peer]":  60.975609756097562,
+                            "[Distance]":  64.2474717430101
+                        },
+                        {
+                            "Features[Feature]":  "passes_90",
+                            "[Weight]":  0.05,
+                            "[Ref]":  95.9349593495935,
+                            "[Peer]":  73.170731707317074,
+                            "[Distance]":  25.910503007469107
+                        },
+                        {
+                            "Features[Feature]":  "pass_accuracy_pct",
+                            "[Weight]":  0.05,
+                            "[Ref]":  96.7479674796748,
+                            "[Peer]":  92.6829268292683,
+                            "[Distance]":  0.82622777447286577
+                        }
+                    ],
+        "Alternatives":  [
+                             {
+                                 "Alternatives[Strategy]":  "Balanced",
+                                 "[Similarity]":  79.186356717009,
+                                 "[Rank]":  3
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Progression",
+                                 "[Similarity]":  78.679646522536,
+                                 "[Rank]":  4
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Chance creation",
+                                 "[Similarity]":  78.277311249365,
+                                 "[Rank]":  2
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Defensive contribution",
+                                 "[Similarity]":  87.980945790586,
+                                 "[Rank]":  1
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Passing and distribution",
+                                 "[Similarity]":  82.678919506376,
+                                 "[Rank]":  4
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Goal threat",
+                                 "[Similarity]":  71.973026033001,
+                                 "[Rank]":  4
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Original V1.0",
+                                 "[Similarity]":  76.832121128412,
+                                 "[Rank]":  3
+                             }
+                         ],
+        "Ages":  [
+                     {
+                         "Profiles[Age]":  19,
+                         "[Count]":  1
+                     },
+                     {
+                         "Profiles[Age]":  21,
+                         "[Count]":  8
+                     },
+                     {
+                         "Profiles[Age]":  22,
+                         "[Count]":  8
+                     },
+                     {
+                         "Profiles[Age]":  23,
+                         "[Count]":  12
+                     }
+                 ],
+        "SummaryMs":  194.63320000000002,
+        "RankingMs":  72.8163,
+        "DetailsMs":  263.1757,
+        "AlternativesMs":  87.4959
+    },
+    {
+        "Name":  "T. Kroos | Passing and distribution | 600 | 16-30 | 600 | 60",
+        "Summary":  {
+                        "[Cohort]":  138,
+                        "[Eligible]":  27,
+                        "[Best]":  "795-181144-674-3286",
+                        "[Score]":  86.690514395464,
+                        "[Rank]":  1,
+                        "[Status]":  "Ready",
+                        "[Peer]":  "795-181144-674-3286",
+                        "[Clubs]":  "All clubs (reference-club policy applies)"
+                    },
+        "Ranking":  [
+                        {
+                            "Profiles[Spell ID]":  "795-181144-674-3286",
+                            "[Rank]":  1,
+                            "[Score]":  86.690514395464
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-714-4379",
+                            "[Rank]":  2,
+                            "[Score]":  85.295031966845
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-680-3280",
+                            "[Rank]":  3,
+                            "[Score]":  83.458250104568
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-676-3476",
+                            "[Rank]":  4,
+                            "[Score]":  83.057574297054
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-682-3542",
+                            "[Rank]":  5,
+                            "[Score]":  81.552312875039
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-687-3676",
+                            "[Rank]":  6,
+                            "[Score]":  77.214206255753
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-676-3346",
+                            "[Rank]":  7,
+                            "[Score]":  74.634575759473
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-684-346195",
+                            "[Rank]":  8,
+                            "[Score]":  74.132870654201
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-679-3443",
+                            "[Rank]":  9,
+                            "[Score]":  72.208940373403
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-680-8200",
+                            "[Rank]":  10,
+                            "[Score]":  70.887055506664
+                        }
+                    ],
+        "Details":  [
+                        {
+                            "Features[Feature]":  "progressive_completed_passes_90",
+                            "[Weight]":  0.2,
+                            "[Ref]":  99.275362318840578,
+                            "[Peer]":  98.550724637681157,
+                            "[Distance]":  0.10501995379122074
+                        },
+                        {
+                            "Features[Feature]":  "chance_creating_actions_90",
+                            "[Weight]":  0.1,
+                            "[Ref]":  99.275362318840578,
+                            "[Peer]":  94.927536231884062,
+                            "[Distance]":  1.8903591682419614
+                        },
+                        {
+                            "Features[Feature]":  "interception_tags_90",
+                            "[Weight]":  0.05,
+                            "[Ref]":  10.144927536231885,
+                            "[Peer]":  47.826086956521742,
+                            "[Distance]":  70.99348876286497
+                        },
+                        {
+                            "Features[Feature]":  "ground_duel_win_pct",
+                            "[Weight]":  0.05,
+                            "[Ref]":  80.434782608695656,
+                            "[Peer]":  85.5072463768116,
+                            "[Distance]":  1.2864944339424469
+                        },
+                        {
+                            "Features[Feature]":  "passes_90",
+                            "[Weight]":  0.3,
+                            "[Ref]":  100,
+                            "[Peer]":  90.579710144927532,
+                            "[Distance]":  26.62255828607438
+                        },
+                        {
+                            "Features[Feature]":  "pass_accuracy_pct",
+                            "[Weight]":  0.3,
+                            "[Ref]":  98.550724637681157,
+                            "[Peer]":  82.6086956521739,
+                            "[Distance]":  76.244486452425988
+                        }
+                    ],
+        "Alternatives":  [
+                             {
+                                 "Alternatives[Strategy]":  "Balanced",
+                                 "[Similarity]":  83.711763193486,
+                                 "[Rank]":  3
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Progression",
+                                 "[Similarity]":  89.327880253362,
+                                 "[Rank]":  1
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Chance creation",
+                                 "[Similarity]":  89.50275338408,
+                                 "[Rank]":  1
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Defensive contribution",
+                                 "[Similarity]":  72.891867056811,
+                                 "[Rank]":  6
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Passing and distribution",
+                                 "[Similarity]":  86.690514395464,
+                                 "[Rank]":  1
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Goal threat",
+                                 "[Similarity]":  92.715679053404,
+                                 "[Rank]":  1
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Original V1.0",
+                                 "[Similarity]":  84.599957446519,
+                                 "[Rank]":  3
+                             }
+                         ],
+        "Ages":  [
+                     {
+                         "Profiles[Age]":  20,
+                         "[Count]":  1
+                     },
+                     {
+                         "Profiles[Age]":  21,
+                         "[Count]":  2
+                     },
+                     {
+                         "Profiles[Age]":  22,
+                         "[Count]":  1
+                     },
+                     {
+                         "Profiles[Age]":  23,
+                         "[Count]":  1
+                     },
+                     {
+                         "Profiles[Age]":  24,
+                         "[Count]":  2
+                     },
+                     {
+                         "Profiles[Age]":  25,
+                         "[Count]":  2
+                     },
+                     {
+                         "Profiles[Age]":  26,
+                         "[Count]":  2
+                     },
+                     {
+                         "Profiles[Age]":  27,
+                         "[Count]":  4
+                     },
+                     {
+                         "Profiles[Age]":  28,
+                         "[Count]":  3
+                     },
+                     {
+                         "Profiles[Age]":  29,
+                         "[Count]":  6
+                     },
+                     {
+                         "Profiles[Age]":  30,
+                         "[Count]":  3
+                     }
+                 ],
+        "SummaryMs":  199.8881,
+        "RankingMs":  70.6934,
+        "DetailsMs":  254.2332,
+        "AlternativesMs":  90.764800000000008
+    },
+    {
+        "Name":  "Montoya | Balanced | 900 | 16-30 | 900 | 0",
+        "Summary":  {
+                        "[Cohort]":  128,
+                        "[Eligible]":  100,
+                        "[Best]":  "795-181144-680-112366",
+                        "[Score]":  92.100098274939,
+                        "[Rank]":  1,
+                        "[Status]":  "Ready",
+                        "[Peer]":  "795-181144-680-112366",
+                        "[Clubs]":  "All clubs (reference-club policy applies)"
+                    },
+        "Ranking":  [
+                        {
+                            "Profiles[Spell ID]":  "795-181144-680-112366",
+                            "[Rank]":  1,
+                            "[Score]":  92.100098274939
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-683-254",
+                            "[Rank]":  2,
+                            "[Score]":  85.35390643753
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-678-3750",
+                            "[Rank]":  3,
+                            "[Score]":  84.911556315759
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-683-278007",
+                            "[Rank]":  4,
+                            "[Score]":  82.730133439554
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-687-209012",
+                            "[Rank]":  5,
+                            "[Score]":  81.578396683513
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-701-4094",
+                            "[Rank]":  6,
+                            "[Score]":  81.46114985109
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-712-6365",
+                            "[Rank]":  7,
+                            "[Score]":  81.353639294004
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-679-69409",
+                            "[Rank]":  8,
+                            "[Score]":  78.729760328028
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-692-3827",
+                            "[Rank]":  9,
+                            "[Score]":  78.689625060123
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-714-4371",
+                            "[Rank]":  10,
+                            "[Score]":  78.485816133958
+                        }
+                    ],
+        "Details":  [
+                        {
+                            "Features[Feature]":  "progressive_completed_passes_90",
+                            "[Weight]":  0.15,
+                            "[Ref]":  34.375,
+                            "[Peer]":  27.34375,
+                            "[Distance]":  7.415771484375
+                        },
+                        {
+                            "Features[Feature]":  "chance_creating_actions_90",
+                            "[Weight]":  0.05,
+                            "[Ref]":  75,
+                            "[Peer]":  92.1875,
+                            "[Distance]":  14.7705078125
+                        },
+                        {
+                            "Features[Feature]":  "interception_tags_90",
+                            "[Weight]":  0.3,
+                            "[Ref]":  49.21875,
+                            "[Peer]":  42.1875,
+                            "[Distance]":  14.83154296875
+                        },
+                        {
+                            "Features[Feature]":  "ground_duel_win_pct",
+                            "[Weight]":  0.25,
+                            "[Ref]":  8.59375,
+                            "[Peer]":  4.6875,
+                            "[Distance]":  3.814697265625
+                        },
+                        {
+                            "Features[Feature]":  "passes_90",
+                            "[Weight]":  0.1,
+                            "[Ref]":  53.125,
+                            "[Peer]":  50,
+                            "[Distance]":  0.9765625
+                        },
+                        {
+                            "Features[Feature]":  "pass_accuracy_pct",
+                            "[Weight]":  0.15,
+                            "[Ref]":  35.15625,
+                            "[Peer]":  23.4375,
+                            "[Distance]":  20.599365234375
+                        }
+                    ],
+        "Alternatives":  [
+                             {
+                                 "Alternatives[Strategy]":  "Balanced",
+                                 "[Similarity]":  92.100098274939,
+                                 "[Rank]":  1
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Progression",
+                                 "[Similarity]":  85.168590656145,
+                                 "[Rank]":  6
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Chance creation",
+                                 "[Similarity]":  78.295868228895,
+                                 "[Rank]":  26
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Defensive contribution",
+                                 "[Similarity]":  93.550545838261,
+                                 "[Rank]":  1
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Passing and distribution",
+                                 "[Similarity]":  90.683778008898,
+                                 "[Rank]":  2
+                             }
+                         ],
+        "Ages":  [
+                     {
+                         "Profiles[Age]":  20,
+                         "[Count]":  2
+                     },
+                     {
+                         "Profiles[Age]":  21,
+                         "[Count]":  3
+                     },
+                     {
+                         "Profiles[Age]":  22,
+                         "[Count]":  8
+                     },
+                     {
+                         "Profiles[Age]":  23,
+                         "[Count]":  6
+                     },
+                     {
+                         "Profiles[Age]":  24,
+                         "[Count]":  11
+                     },
+                     {
+                         "Profiles[Age]":  25,
+                         "[Count]":  7
+                     },
+                     {
+                         "Profiles[Age]":  26,
+                         "[Count]":  14
+                     },
+                     {
+                         "Profiles[Age]":  27,
+                         "[Count]":  9
+                     },
+                     {
+                         "Profiles[Age]":  28,
+                         "[Count]":  16
+                     },
+                     {
+                         "Profiles[Age]":  29,
+                         "[Count]":  14
+                     },
+                     {
+                         "Profiles[Age]":  30,
+                         "[Count]":  10
+                     }
+                 ],
+        "SummaryMs":  190.8796,
+        "RankingMs":  76.9199,
+        "DetailsMs":  254.45510000000002,
+        "AlternativesMs":  91.273800000000008
+    },
+    {
+        "Name":  "S. Zaza | Goal threat | 1200 | 16-30 | 1200 | 0",
+        "Summary":  {
+                        "[Cohort]":  52,
+                        "[Eligible]":  37,
+                        "[Best]":  "795-181144-684-5268",
+                        "[Score]":  85.485864368276,
+                        "[Rank]":  1,
+                        "[Status]":  "Ready",
+                        "[Peer]":  "795-181144-684-5268",
+                        "[Clubs]":  "All clubs (reference-club policy applies)"
+                    },
+        "Ranking":  [
+                        {
+                            "Profiles[Spell ID]":  "795-181144-684-5268",
+                            "[Rank]":  1,
+                            "[Score]":  85.485864368276
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-687-40770",
+                            "[Rank]":  2,
+                            "[Score]":  84.24132623548
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-680-20764",
+                            "[Rank]":  3,
+                            "[Score]":  81.599660731196
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-677-6165",
+                            "[Rank]":  4,
+                            "[Score]":  80.065751572858
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-695-338201",
+                            "[Rank]":  5,
+                            "[Score]":  77.972582979575
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-692-395636",
+                            "[Rank]":  6,
+                            "[Score]":  75.421451841376
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-691-5400",
+                            "[Rank]":  7,
+                            "[Score]":  75.323843048532
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-680-25795",
+                            "[Rank]":  8,
+                            "[Score]":  73.653144310303
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-687-3576",
+                            "[Rank]":  9,
+                            "[Score]":  70.809744675369
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-714-228902",
+                            "[Rank]":  10,
+                            "[Score]":  69.901388647889
+                        }
+                    ],
+        "Details":  [
+                        {
+                            "Features[Feature]":  "progressive_completed_passes_90",
+                            "[Weight]":  0.05,
+                            "[Ref]":  23.076923076923077,
+                            "[Peer]":  5.7692307692307692,
+                            "[Distance]":  14.977810650887573
+                        },
+                        {
+                            "Features[Feature]":  "chance_creating_actions_90",
+                            "[Weight]":  0.15,
+                            "[Ref]":  34.615384615384613,
+                            "[Peer]":  15.384615384615385,
+                            "[Distance]":  55.473372781065059
+                        },
+                        {
+                            "Features[Feature]":  "shots_90",
+                            "[Weight]":  0.35,
+                            "[Ref]":  86.538461538461533,
+                            "[Peer]":  84.615384615384613,
+                            "[Distance]":  1.2943786982248475
+                        },
+                        {
+                            "Features[Feature]":  "ground_duel_win_pct",
+                            "[Weight]":  0.05,
+                            "[Ref]":  7.6923076923076925,
+                            "[Peer]":  35.57692307692308,
+                            "[Distance]":  38.87758875739646
+                        },
+                        {
+                            "Features[Feature]":  "pass_accuracy_pct",
+                            "[Weight]":  0.05,
+                            "[Ref]":  51.92307692307692,
+                            "[Peer]":  19.23076923076923,
+                            "[Distance]":  53.439349112426044
+                        },
+                        {
+                            "Features[Feature]":  "goals_90",
+                            "[Weight]":  0.35,
+                            "[Ref]":  82.6923076923077,
+                            "[Peer]":  71.15384615384616,
+                            "[Distance]":  46.597633136094629
+                        }
+                    ],
+        "Alternatives":  [
+                             {
+                                 "Alternatives[Strategy]":  "Balanced",
+                                 "[Similarity]":  77.55059930163,
+                                 "[Rank]":  1
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Progression",
+                                 "[Similarity]":  75.696651739186,
+                                 "[Rank]":  13
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Chance creation",
+                                 "[Similarity]":  75.868449474407,
+                                 "[Rank]":  11
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Defensive contribution",
+                                 "[Similarity]":  47.896502916944,
+                                 "[Rank]":  30
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Passing and distribution",
+                                 "[Similarity]":  73.428636616255,
+                                 "[Rank]":  13
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Goal threat",
+                                 "[Similarity]":  85.485864368276,
+                                 "[Rank]":  1
+                             }
+                         ],
+        "Ages":  [
+                     {
+                         "Profiles[Age]":  20,
+                         "[Count]":  1
+                     },
+                     {
+                         "Profiles[Age]":  21,
+                         "[Count]":  3
+                     },
+                     {
+                         "Profiles[Age]":  22,
+                         "[Count]":  2
+                     },
+                     {
+                         "Profiles[Age]":  23,
+                         "[Count]":  3
+                     },
+                     {
+                         "Profiles[Age]":  24,
+                         "[Count]":  2
+                     },
+                     {
+                         "Profiles[Age]":  25,
+                         "[Count]":  4
+                     },
+                     {
+                         "Profiles[Age]":  26,
+                         "[Count]":  6
+                     },
+                     {
+                         "Profiles[Age]":  27,
+                         "[Count]":  5
+                     },
+                     {
+                         "Profiles[Age]":  28,
+                         "[Count]":  3
+                     },
+                     {
+                         "Profiles[Age]":  29,
+                         "[Count]":  3
+                     },
+                     {
+                         "Profiles[Age]":  30,
+                         "[Count]":  5
+                     }
+                 ],
+        "SummaryMs":  198.21130000000002,
+        "RankingMs":  77.501,
+        "DetailsMs":  256.0305,
+        "AlternativesMs":  103.2505
+    },
+    {
+        "Name":  "Dani Parejo | Original V1.0 | 900 | 16-23 | 3600 | 100",
+        "Summary":  {
+                        "[Cohort]":  123,
+                        "[Eligible]":  0,
+                        "[Best]":  null,
+                        "[Score]":  null,
+                        "[Rank]":  null,
+                        "[Status]":  "No eligible candidates",
+                        "[Peer]":  null,
+                        "[Clubs]":  "All clubs (reference-club policy applies)"
+                    },
+        "Ranking":  [
+
+                    ],
+        "Details":  [
+
+                    ],
+        "Alternatives":  [
+
+                         ],
+        "Ages":  [
+
+                 ],
+        "SummaryMs":  162.3983,
+        "RankingMs":  45.712900000000005,
+        "DetailsMs":  227.3599,
+        "AlternativesMs":  61.103100000000005
+    },
+    {
+        "Name":  "Dani Parejo | Balanced | 900 | 16-35 | 900 | 0",
+        "Summary":  {
+                        "[Cohort]":  123,
+                        "[Eligible]":  5,
+                        "[Best]":  "795-181144-684-3384",
+                        "[Score]":  79.815118525291,
+                        "[Rank]":  1,
+                        "[Status]":  "Ready",
+                        "[Peer]":  "795-181144-684-3384",
+                        "[Clubs]":  "Real Betis"
+                    },
+        "Ranking":  [
+                        {
+                            "Profiles[Spell ID]":  "795-181144-684-3384",
+                            "[Rank]":  1,
+                            "[Score]":  79.815118525291
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-684-346195",
+                            "[Rank]":  2,
+                            "[Score]":  72.208675390021
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-684-25461",
+                            "[Rank]":  3,
+                            "[Score]":  59.978028375603
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-684-247219",
+                            "[Rank]":  4,
+                            "[Score]":  58.028381464267
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-684-70120",
+                            "[Rank]":  5,
+                            "[Score]":  53.782793888107
+                        }
+                    ],
+        "Details":  [
+                        {
+                            "Features[Feature]":  "progressive_completed_passes_90",
+                            "[Weight]":  0.2,
+                            "[Ref]":  98.3739837398374,
+                            "[Peer]":  73.170731707317074,
+                            "[Distance]":  127.04078260294798
+                        },
+                        {
+                            "Features[Feature]":  "chance_creating_actions_90",
+                            "[Weight]":  0.2,
+                            "[Ref]":  94.3089430894309,
+                            "[Peer]":  89.4308943089431,
+                            "[Distance]":  4.7590719809637072
+                        },
+                        {
+                            "Features[Feature]":  "shots_90",
+                            "[Weight]":  0.1,
+                            "[Ref]":  62.601626016260163,
+                            "[Peer]":  56.91056910569106,
+                            "[Distance]":  3.2388128759336334
+                        },
+                        {
+                            "Features[Feature]":  "interception_tags_90",
+                            "[Weight]":  0.15,
+                            "[Ref]":  47.154471544715449,
+                            "[Peer]":  39.024390243902438,
+                            "[Distance]":  9.9147332936744057
+                        },
+                        {
+                            "Features[Feature]":  "ground_duel_win_pct",
+                            "[Weight]":  0.15,
+                            "[Ref]":  84.552845528455279,
+                            "[Peer]":  43.902439024390247,
+                            "[Distance]":  247.86833234185988
+                        },
+                        {
+                            "Features[Feature]":  "passes_90",
+                            "[Weight]":  0.1,
+                            "[Ref]":  89.4308943089431,
+                            "[Peer]":  80.487804878048777,
+                            "[Distance]":  7.9978848568973664
+                        },
+                        {
+                            "Features[Feature]":  "pass_accuracy_pct",
+                            "[Weight]":  0.1,
+                            "[Ref]":  81.300813008130078,
+                            "[Peer]":  73.170731707317074,
+                            "[Distance]":  6.6098221957829262
+                        }
+                    ],
+        "Alternatives":  [
+                             {
+                                 "Alternatives[Strategy]":  "Balanced",
+                                 "[Similarity]":  79.815118525291,
+                                 "[Rank]":  1
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Progression",
+                                 "[Similarity]":  78.695153363978,
+                                 "[Rank]":  2
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Chance creation",
+                                 "[Similarity]":  85.687823720785,
+                                 "[Rank]":  1
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Defensive contribution",
+                                 "[Similarity]":  75.513064289494,
+                                 "[Rank]":  3
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Passing and distribution",
+                                 "[Similarity]":  83.901207241018,
+                                 "[Rank]":  1
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Goal threat",
+                                 "[Similarity]":  75.057737370738,
+                                 "[Rank]":  1
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Original V1.0",
+                                 "[Similarity]":  78.572183992995,
+                                 "[Rank]":  1
+                             }
+                         ],
+        "Ages":  [
+                     {
+                         "Profiles[Age]":  22,
+                         "[Count]":  1
+                     },
+                     {
+                         "Profiles[Age]":  23,
+                         "[Count]":  1
+                     },
+                     {
+                         "Profiles[Age]":  28,
+                         "[Count]":  1
+                     },
+                     {
+                         "Profiles[Age]":  31,
+                         "[Count]":  2
+                     }
+                 ],
+        "SummaryMs":  234.7184,
+        "RankingMs":  77.27770000000001,
+        "DetailsMs":  254.0841,
+        "AlternativesMs":  87.8306
+    },
+    {
+        "Name":  "Dani Parejo | Original V1.0 | 900 | 16-23 | 900 | 0 | explicit peer 261127",
+        "Summary":  {
+                        "[Cohort]":  123,
+                        "[Eligible]":  27,
+                        "[Best]":  "795-181144-684-346195",
+                        "[Score]":  48.956296048056,
+                        "[Rank]":  17,
+                        "[Status]":  "Ready",
+                        "[Peer]":  "795-181144-687-261127",
+                        "[Clubs]":  "All clubs (reference-club policy applies)"
+                    },
+        "Ranking":  [
+                        {
+                            "Profiles[Spell ID]":  "795-181144-684-346195",
+                            "[Rank]":  1,
+                            "[Score]":  69.61480682459
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-675-288091",
+                            "[Rank]":  2,
+                            "[Score]":  69.305308996719
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-682-399676",
+                            "[Rank]":  3,
+                            "[Score]":  63.043883981083
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-679-4488",
+                            "[Rank]":  4,
+                            "[Score]":  61.478082445649
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-692-302550",
+                            "[Rank]":  5,
+                            "[Score]":  59.179218827209
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-695-280383",
+                            "[Rank]":  6,
+                            "[Score]":  58.02720035735
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-682-134174",
+                            "[Rank]":  7,
+                            "[Score]":  57.771681526619
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-687-395114",
+                            "[Rank]":  8,
+                            "[Score]":  55.625840491073
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-695-255738",
+                            "[Rank]":  9,
+                            "[Score]":  54.646824046097
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-701-247207",
+                            "[Rank]":  10,
+                            "[Score]":  53.424141494279
+                        }
+                    ],
+        "Details":  [
+                        {
+                            "Features[Feature]":  "progressive_completed_passes_90",
+                            "[Weight]":  0.3,
+                            "[Ref]":  98.3739837398374,
+                            "[Peer]":  13.821138211382113,
+                            "[Distance]":  2144.7551060876467
+                        },
+                        {
+                            "Features[Feature]":  "chance_creating_actions_90",
+                            "[Weight]":  0.25,
+                            "[Ref]":  94.3089430894309,
+                            "[Peer]":  91.0569105691057,
+                            "[Distance]":  2.6439288783131705
+                        },
+                        {
+                            "Features[Feature]":  "shots_90",
+                            "[Weight]":  0.15,
+                            "[Ref]":  62.601626016260163,
+                            "[Peer]":  100,
+                            "[Distance]":  209.79575649415028
+                        },
+                        {
+                            "Features[Feature]":  "interception_tags_90",
+                            "[Weight]":  0.15,
+                            "[Ref]":  47.154471544715449,
+                            "[Peer]":  6.5040650406504064,
+                            "[Distance]":  247.86833234186008
+                        },
+                        {
+                            "Features[Feature]":  "ground_duel_win_pct",
+                            "[Weight]":  0.15,
+                            "[Ref]":  84.552845528455279,
+                            "[Peer]":  86.17886178861788,
+                            "[Distance]":  0.39658933174697553
+                        }
+                    ],
+        "Alternatives":  [
+                             {
+                                 "Alternatives[Strategy]":  "Balanced",
+                                 "[Similarity]":  48.078115589166,
+                                 "[Rank]":  19
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Progression",
+                                 "[Similarity]":  29.561396003026,
+                                 "[Rank]":  22
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Chance creation",
+                                 "[Similarity]":  58.302113619505,
+                                 "[Rank]":  9
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Defensive contribution",
+                                 "[Similarity]":  55.504606504686,
+                                 "[Rank]":  17
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Passing and distribution",
+                                 "[Similarity]":  35.648981316082,
+                                 "[Rank]":  21
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Goal threat",
+                                 "[Similarity]":  67.849151736113,
+                                 "[Rank]":  9
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Original V1.0",
+                                 "[Similarity]":  48.956296048056,
+                                 "[Rank]":  17
+                             }
+                         ],
+        "Ages":  [
+                     {
+                         "Profiles[Age]":  19,
+                         "[Count]":  1
+                     },
+                     {
+                         "Profiles[Age]":  21,
+                         "[Count]":  7
+                     },
+                     {
+                         "Profiles[Age]":  22,
+                         "[Count]":  7
+                     },
+                     {
+                         "Profiles[Age]":  23,
+                         "[Count]":  12
+                     }
+                 ],
+        "SummaryMs":  138.5015,
+        "RankingMs":  70.7949,
+        "DetailsMs":  112.9813,
+        "AlternativesMs":  49.623000000000005
+    },
+    {
+        "Name":  "Dani Parejo | Original V1.0 | 900 | 16-23 | 900 | 0 | explicit peer 20922",
+        "Summary":  {
+                        "[Cohort]":  123,
+                        "[Eligible]":  27,
+                        "[Best]":  "795-181144-684-346195",
+                        "[Score]":  null,
+                        "[Rank]":  null,
+                        "[Status]":  "Ready",
+                        "[Peer]":  "795-181144-674-20922",
+                        "[Clubs]":  "All clubs (reference-club policy applies)"
+                    },
+        "Ranking":  [
+                        {
+                            "Profiles[Spell ID]":  "795-181144-684-346195",
+                            "[Rank]":  1,
+                            "[Score]":  69.61480682459
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-675-288091",
+                            "[Rank]":  2,
+                            "[Score]":  69.305308996719
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-682-399676",
+                            "[Rank]":  3,
+                            "[Score]":  63.043883981083
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-679-4488",
+                            "[Rank]":  4,
+                            "[Score]":  61.478082445649
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-692-302550",
+                            "[Rank]":  5,
+                            "[Score]":  59.179218827209
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-695-280383",
+                            "[Rank]":  6,
+                            "[Score]":  58.02720035735
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-682-134174",
+                            "[Rank]":  7,
+                            "[Score]":  57.771681526619
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-687-395114",
+                            "[Rank]":  8,
+                            "[Score]":  55.625840491073
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-695-255738",
+                            "[Rank]":  9,
+                            "[Score]":  54.646824046097
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-701-247207",
+                            "[Rank]":  10,
+                            "[Score]":  53.424141494279
+                        }
+                    ],
+        "Details":  [
+
+                    ],
+        "Alternatives":  [
+
+                         ],
+        "Ages":  [
+                     {
+                         "Profiles[Age]":  19,
+                         "[Count]":  1
+                     },
+                     {
+                         "Profiles[Age]":  21,
+                         "[Count]":  7
+                     },
+                     {
+                         "Profiles[Age]":  22,
+                         "[Count]":  7
+                     },
+                     {
+                         "Profiles[Age]":  23,
+                         "[Count]":  12
+                     }
+                 ],
+        "SummaryMs":  126.1028,
+        "RankingMs":  75.2218,
+        "DetailsMs":  107.9886,
+        "AlternativesMs":  38.1605
+    },
+    {
+        "Name":  "Dani Parejo | Original V1.0 | 900 | 16-23 | 900 | 0 | automatic controls",
+        "Summary":  {
+                        "[Cohort]":  123,
+                        "[Eligible]":  27,
+                        "[Best]":  "795-181144-684-346195",
+                        "[Score]":  69.61480682459,
+                        "[Rank]":  1,
+                        "[Status]":  "Ready",
+                        "[Peer]":  "795-181144-684-346195",
+                        "[Clubs]":  "All clubs (reference-club policy applies)"
+                    },
+        "Ranking":  [
+                        {
+                            "Profiles[Spell ID]":  "795-181144-684-346195",
+                            "[Rank]":  1,
+                            "[Score]":  69.61480682459
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-675-288091",
+                            "[Rank]":  2,
+                            "[Score]":  69.305308996719
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-682-399676",
+                            "[Rank]":  3,
+                            "[Score]":  63.043883981083
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-679-4488",
+                            "[Rank]":  4,
+                            "[Score]":  61.478082445649
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-692-302550",
+                            "[Rank]":  5,
+                            "[Score]":  59.179218827209
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-695-280383",
+                            "[Rank]":  6,
+                            "[Score]":  58.02720035735
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-682-134174",
+                            "[Rank]":  7,
+                            "[Score]":  57.771681526619
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-687-395114",
+                            "[Rank]":  8,
+                            "[Score]":  55.625840491073
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-695-255738",
+                            "[Rank]":  9,
+                            "[Score]":  54.646824046097
+                        },
+                        {
+                            "Profiles[Spell ID]":  "795-181144-701-247207",
+                            "[Rank]":  10,
+                            "[Score]":  53.424141494279
+                        }
+                    ],
+        "Details":  [
+                        {
+                            "Features[Feature]":  "progressive_completed_passes_90",
+                            "[Weight]":  0.3,
+                            "[Ref]":  98.3739837398374,
+                            "[Peer]":  83.739837398373979,
+                            "[Distance]":  64.247471743010152
+                        },
+                        {
+                            "Features[Feature]":  "chance_creating_actions_90",
+                            "[Weight]":  0.25,
+                            "[Ref]":  94.3089430894309,
+                            "[Peer]":  43.08943089430894,
+                            "[Distance]":  655.85960737656171
+                        },
+                        {
+                            "Features[Feature]":  "shots_90",
+                            "[Weight]":  0.15,
+                            "[Ref]":  62.601626016260163,
+                            "[Peer]":  63.414634146341463,
+                            "[Distance]":  0.099147332936743882
+                        },
+                        {
+                            "Features[Feature]":  "interception_tags_90",
+                            "[Weight]":  0.15,
+                            "[Ref]":  47.154471544715449,
+                            "[Peer]":  73.170731707317074,
+                            "[Distance]":  101.52686892722585
+                        },
+                        {
+                            "Features[Feature]":  "ground_duel_win_pct",
+                            "[Weight]":  0.15,
+                            "[Ref]":  84.552845528455279,
+                            "[Peer]":  58.536585365853661,
+                            "[Distance]":  101.52686892722579
+                        }
+                    ],
+        "Alternatives":  [
+                             {
+                                 "Alternatives[Strategy]":  "Balanced",
+                                 "[Similarity]":  72.208675390021,
+                                 "[Rank]":  2
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Progression",
+                                 "[Similarity]":  78.797003592742,
+                                 "[Rank]":  1
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Chance creation",
+                                 "[Similarity]":  60.711008838452,
+                                 "[Rank]":  7
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Defensive contribution",
+                                 "[Similarity]":  76.256543320773,
+                                 "[Rank]":  3
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Passing and distribution",
+                                 "[Similarity]":  80.557373341628,
+                                 "[Rank]":  1
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Goal threat",
+                                 "[Similarity]":  72.522008999487,
+                                 "[Rank]":  5
+                             },
+                             {
+                                 "Alternatives[Strategy]":  "Original V1.0",
+                                 "[Similarity]":  69.61480682459,
+                                 "[Rank]":  1
+                             }
+                         ],
+        "Ages":  [
+                     {
+                         "Profiles[Age]":  19,
+                         "[Count]":  1
+                     },
+                     {
+                         "Profiles[Age]":  21,
+                         "[Count]":  7
+                     },
+                     {
+                         "Profiles[Age]":  22,
+                         "[Count]":  7
+                     },
+                     {
+                         "Profiles[Age]":  23,
+                         "[Count]":  12
+                     }
+                 ],
+        "SummaryMs":  253.1894,
+        "RankingMs":  84.0074,
+        "DetailsMs":  405.6365,
+        "AlternativesMs":  135.6479
+    },
+    {
+        "Name":  "Montoya | Original V1.0 | 900 | 16-30 | 900 | 0",
+        "Summary":  {
+                        "[Cohort]":  128,
+                        "[Eligible]":  0,
+                        "[Best]":  null,
+                        "[Score]":  null,
+                        "[Rank]":  null,
+                        "[Status]":  "Unavailable reference / cohort / strategy",
+                        "[Peer]":  null,
+                        "[Clubs]":  "All clubs (reference-club policy applies)"
+                    },
+        "Ranking":  [
+
+                    ],
+        "Details":  [
+
+                    ],
+        "Alternatives":  [
+
+                         ],
+        "Ages":  [
+
+                 ],
+        "SummaryMs":  191.8896,
+        "RankingMs":  52.107200000000006,
+        "DetailsMs":  238.48450000000003,
+        "AlternativesMs":  62.216300000000004
+    }
+]

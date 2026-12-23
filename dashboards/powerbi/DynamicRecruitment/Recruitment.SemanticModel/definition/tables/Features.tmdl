@@ -1,0 +1,21 @@
+table Features
+
+	column 'Feature'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: feature
+
+	column 'Feature label'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: feature_label
+
+	partition Features = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\features.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Headers, {{"feature", type text}, {"feature_label", type text}}, "en-US")
+				in
+					Typed

@@ -1,0 +1,19 @@
+relationship c2f6a01c-9cb9-52b1-b59f-88a33813d549
+	fromColumn: Profiles.'Player id'
+	toColumn: Players.'Player id'
+
+relationship 56912dd8-159f-5648-b308-e9c580ae4c8f
+	fromColumn: Profiles.'Team id'
+	toColumn: Clubs.'Team id'
+
+relationship 8ab89885-c7e3-59c0-a1d9-74535edaf674
+	fromColumn: MatchStats.'Spell ID'
+	toColumn: Profiles.'Spell ID'
+
+relationship cc37ae22-0d63-52ce-8250-1438530e8aac
+	fromColumn: MatchStats.'Match id'
+	toColumn: Matches.'Match id'
+
+relationship 49144570-d983-500c-9697-096aac3c7dc0
+	fromColumn: PairScores.'Candidate spell id'
+	toColumn: Profiles.'Spell ID'

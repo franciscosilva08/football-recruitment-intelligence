@@ -1,0 +1,25 @@
+{
+  "name": "Recruitment | Field Notes",
+  "dataColors": [
+    "#087F72",
+    "#577A9A",
+    "#D9A441",
+    "#82938D",
+    "#B06D59"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#172D35",
+  "tableAccent": "#087F72",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 13,
+      "color": "#172D35"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 11,
+      "color": "#172D35"
+    }
+  }
+}

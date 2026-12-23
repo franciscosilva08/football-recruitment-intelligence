@@ -1,6 +1,6 @@
 # Development roadmap
 
-Updated: 19 December 2026. The owner approved the initial MVP and has described a long-term Football Intelligence platform. The priority remains the application-ready portfolio release. Advanced analytics and AI are proposed subsequent milestones with separate validation gates.
+Updated: 22 December 2026. The initial MVP has evolved into an interactive football recruitment intelligence portfolio project. Advanced analytics and AI are proposed subsequent milestones with separate validation gates.
 
 ## MVP scope and status
 
@@ -14,11 +14,11 @@ The football question is: which young players in a defined historical comparison
 | 3. Similarity and shortlist | Complete | Fixed-cohort percentiles, configurable weights, eligibility filters, feature explanations, alternate-weight and threshold sensitivity |
 | 4. Exports and Power BI | Complete | Stable CSV and run manifest, five native PBIP/PBIR/TMDL pages; actual Desktop opening, refresh, model checks, slicers, screenshots |
 | 5. Release rehearsal | Complete locally | Clean Git snapshot reproduced the default run and all 14 hashed analytical exports; 27 tests passed; all 91 portable report/model files matched and the local path was regenerated |
-| 6. V1.0 portfolio release | Approved for public release | Final corrections, 33 tests, native Power BI PBIX/PDF, licensed demonstration data, MIT software licence and verified release bundle |
+| 6. V1.0 portfolio release | Published | Final corrections, 33 tests, native Power BI PBIX/PDF, licensed demonstration data, MIT software licence and verified release bundle; public `v1.0.0` tag |
 
 The default result remains 123 reference spells and 27 eligible young candidate spells, using at least 900 valid nominal minutes, age 16–23 on 20 May 2018 and exclusion of Valencia. The scores are exploratory statistical similarity. They support video review and do not establish tactical equivalence, player quality or transfer availability.
 
-The local deliverable has passed its technical and reproducibility checks. Future phases will extend the validated historical case after release.
+The historical baseline is preserved. The next development release is proposed only after the V1.1 quality-assurance and publication gates.
 
 ## Current architecture
 
@@ -42,23 +42,22 @@ docs/                 # source, methodology, architecture and validation
 
 Keep the deterministic pipeline independent of presentation. Retain stable source IDs, player/club/competition/season spell keys, explicit definitions, versioned methodology and hashes. The present analysis manifest represents one run; a future multi-run data store needs explicit run-linked keys and versioned contracts before being exposed to AI or additional dashboards. Preserve existing behavior with tests whenever adding new capabilities. Do not introduce empty packages or speculative infrastructure.
 
-## Post-MVP milestones
+## Provisional post-MVP release roadmap
 
-The long-term objective is an independent AI-powered Football Intelligence platform that demonstrates software engineering, data engineering, analytics, BI, machine learning and modern AI application development. Each increment should answer a concrete football question, demonstrate measurable correctness and remain explainable during interviews.
-
-| Phase | Deliverable | Acceptance gate before advancing |
+| Version | Proposed deliverable | Acceptance gate |
 | --- | --- | --- |
-| 7. Spatial event foundations | Audited pitch orientation, coordinate/period rules, supported action definitions, spatial aggregations and pitch visualizations | Controlled coordinate/zone tests, coverage quality report, real event examples traceable by stable IDs; no unsupported tracking claims |
-| 8. Expected Threat (xT) | Reproducible, interpretable location-value model and per-action values for supported ball movements | Document possession and event-conversion assumptions; match-level split; finite convergent grid; outcome and coverage checks; held-out evaluation against simple baseline; versioned model and outputs. No adoption into default similarity until comparative evidence |
-| 9. Machine learning and tactical player-role exploration | Scaled role-related features, unsupervised player clustering and dimensionality reduction | Defined exposure and missingness policies; deterministic seed and preprocessing; internal validity, resampling stability and interpretable cluster summaries; scout review before any tactical-role assertion |
-| 10. Stable analytical service | Typed, read-only query interface and optionally constrained SQL against versioned analytical snapshots | ID/run provenance, correct joins/units, exact result checks against SQLite, rejection of out-of-scope writes and invalid queries, resource bounds |
-| 11. AI-powered scouting assistant | Natural-language questions, LLM tool calling with controlled database access, evidence-grounded automated scouting report generation and optional retrieval of documented definitions | Evaluate against a fixed question set and SQL ground truth; validate quoted numbers and evidence, refusal for unavailable facts, adversarial tool/query tests and repeatability; optional local/free runtime with verified model license |
-| 12. Integrated web application | Local web interface for player profiles, comparisons, shortlist, spatial insights and validated assistant responses | End-to-end tests, documented setup, clear data freshness and run context, query controls, accessible UI, and regression checks against the proven Python/Power BI baseline |
+| V1.1 | Dynamic recruitment intelligence | Reproduce V1.0, validate position-aware scenarios and actual report interactions; local review before publication |
+| V1.2 | Multi-league and multi-season integration | Accept each source's licence and provenance; check fixtures, schema keys, coverage and comparability. Prioritise suitable Portuguese data |
+| V1.3 | Machine learning player profiling | Deterministic scaling and clustering, interpretable clusters, dimensionality reduction, stability and independent tactical review |
+| V1.4 | Advanced football analytics | Audited spatial event foundations, validated coordinate/action conversion, xG and xT baselines, match-level held-out evaluation and uncertainty |
+| V1.5 | Full-stack scouting application, if justified | Reusable read-only analytical interface, controlled access, reproducing the Python/Power BI workflow, user-tested local interface |
+| V1.6 | AI-assisted scouting and recruitment intelligence, if justified | Evidence-grounded scouting reports, LLM tool calling and controlled SQL, optional retrieval of documented definitions, numeric validation, hallucination prevention, adversarial and repeatability tests, appropriately licensed local/free models where feasible |
 
-Work in order of dependency, not feature count. The analytical service can be developed on the existing validated snapshot without waiting for xT or clustering if a later roadmap decision justifies it. A retrieved source must pass the same rights/provenance checks before use. Additional seasons and competitions need their own coverage and comparability reviews; longitudinal forecasting requires temporal validation and a suitable target. Official OBV, tracking analysis, career projection and transfer-cost estimates remain outside scope unless appropriate source data and evaluation become available.
+Each version must answer a genuine football or user problem and preserve the deterministic baseline. No advanced feature is implemented in V1.1. Cross-league rankings, tactical roles, forecasts, event models and AI-generated reports require independent evidence and evaluation. See [advanced-analytics-ai.md](advanced-analytics-ai.md) for design boundaries and proposed research gates.
 
-See [advanced-analytics-ai.md](advanced-analytics-ai.md) for the detailed architecture boundaries, methodology research, technology evaluation criteria and proposed tests. This is a future design record, not a feature claim or approval to add paid dependencies.
+## Status ledger
 
-## V1.0 release
-
-The historical recruitment analytics release and subsequent advanced analytics roadmap are documented in [V1.0 validation](v1-release-validation.md).
+- V1.0 was published on 19 December 2026 after source, analytical, software and native Power BI validation. The verified historical run is `7c04ee831e1cc471f591`. See [V1.0 release validation](v1-release-validation.md).
+- V1.1 dynamic recruitment intelligence was implemented and independently reviewed on 22 December 2026. All 38 then-existing tests, 54 scenarios, 633,362 ordered pairs, 37 analytical export hashes and eight Python-to-DAX scenarios were independently checked. The independent reviewer found only negligible floating-point representation differences and no ranking changes.
+- The final release incorporates explicit report defaults, club context, clearer player labels, an all-eligible exposure and age exploration page, strict export provenance and inventory validation, canonical numeric output and optimized feature-contribution measures. See [V1.1.0 final release validation](v1.1-final-validation.md).
+- Next milestone: V1.2 source discovery and a data-model acceptance plan. Prioritise appropriate licensed Portuguese football event data, verify versioned source metadata and exact coverage, and reproduce the V1.1 workflow for each accepted competition-season before investigating cross-league comparability. No new source or advanced modelling is included in V1.1.

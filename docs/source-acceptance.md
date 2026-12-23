@@ -1,6 +1,6 @@
 # Accepted data source
 
-The historical MVP uses Wyscout public soccer match event data, Spanish La Liga 2017/18.
+The historical project uses Wyscout public soccer match event data, Spanish La Liga 2017/18.
 
 ## Accepted source card
 

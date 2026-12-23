@@ -1,0 +1,35 @@
+table ExposureIssues
+
+	column 'Match id'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: match_id
+		formatString: 0
+		isHidden
+
+	column 'Team id'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: team_id
+		formatString: 0
+		isHidden
+
+	column 'Reason'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: reason
+
+	column 'Detail'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: detail
+
+	partition ExposureIssues = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\exposure_issues.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Headers, {{"match_id", Int64.Type}, {"team_id", Int64.Type}, {"reason", type text}, {"detail", type text}}, "en-US")
+				in
+					Typed

@@ -1,0 +1,87 @@
+﻿[
+    {
+        "Operation":  "Standalone opening",
+        "FeedbackMs":  16145.5,
+        "StableCanvasMs":  19519.7,
+        "Expected":  [
+                         "^Active reference Dani Parejo",
+                         "^Selecione a Linha 1 .*69,61",
+                         "^Shortlist similarity / 100$"
+                     ],
+        "StableObserved":  true
+    },
+    {
+        "Operation":  "Reference change",
+        "FeedbackMs":  1084.7,
+        "StableCanvasMs":  4194.6,
+        "Expected":  [
+                         "^Eligible candidates 28\\.",
+                         "^Selecione a Linha 1 .*71,33"
+                     ],
+        "StableObserved":  true
+    },
+    {
+        "Operation":  "Strategy change",
+        "FeedbackMs":  980.5,
+        "StableCanvasMs":  3888.7,
+        "Expected":  [
+                         "^Eligible candidates 28\\.",
+                         "^Selecione a Linha 1 .*72,57"
+                     ],
+        "StableObserved":  true
+    },
+    {
+        "Operation":  "Age filter",
+        "FeedbackMs":  930.2,
+        "StableCanvasMs":  3824.4,
+        "Expected":  [
+                         "^Eligible candidates 27\\.",
+                         "^Selecione a Linha 1 .*72,57"
+                     ],
+        "StableObserved":  true
+    },
+    {
+        "Operation":  "Candidate minutes filter",
+        "FeedbackMs":  953.3,
+        "StableCanvasMs":  3931.7,
+        "Expected":  [
+                         "^Eligible candidates 25\\.",
+                         "^Selecione a Linha 1 .*72,57"
+                     ],
+        "StableObserved":  true
+    },
+    {
+        "Operation":  "Candidate club filter",
+        "FeedbackMs":  1060.7,
+        "StableCanvasMs":  3912.5,
+        "Expected":  [
+                         "^Eligible candidates 2\\.",
+                         "^Selecione a Linha 1 .*72,57"
+                     ],
+        "StableObserved":  true
+    },
+    {
+        "Operation":  "Comparison page",
+        "FeedbackMs":  1960.7,
+        "StableCanvasMs":  3986.1,
+        "Expected":  [
+                         "^Active reference .*Modri",
+                         "^Active clubs Real Betis",
+                         "^Peer score 72,57",
+                         "^Metric-level evidence$"
+                     ],
+        "StableObserved":  true
+    },
+    {
+        "Operation":  "Explicit comparison change",
+        "FeedbackMs":  966.4,
+        "StableCanvasMs":  3093.9,
+        "Expected":  [
+                         "^Peer score 49,45",
+                         "^Peer eligibility Comparable",
+                         "^Active clubs Real Betis",
+                         "^Metric-level evidence$"
+                     ],
+        "StableObserved":  true
+    }
+]

@@ -1,0 +1,49 @@
+table Quality
+
+	column 'Metric'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: metric
+
+	column 'Value'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: value
+
+	column 'Run id'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: run_id
+		isHidden
+
+	measure 'Source matches' = IFERROR(VALUE(CALCULATE(SELECTEDVALUE(Quality[Value]), Quality[Metric] = "matches")), BLANK())
+		formatString: #,0
+
+	measure 'Source events' = IFERROR(VALUE(CALCULATE(SELECTEDVALUE(Quality[Value]), Quality[Metric] = "events")), BLANK())
+		formatString: #,0
+
+	measure 'Valid team matches' = IFERROR(VALUE(CALCULATE(SELECTEDVALUE(Quality[Value]), Quality[Metric] = "team_matches_valid")), BLANK())
+		formatString: #,0
+
+	measure 'Quarantined team matches' = IFERROR(VALUE(CALCULATE(SELECTEDVALUE(Quality[Value]), Quality[Metric] = "team_matches_quarantined")), BLANK())
+		formatString: #,0
+
+	measure 'Unattributed events' = IFERROR(VALUE(CALCULATE(SELECTEDVALUE(Quality[Value]), Quality[Metric] = "events_without_player_id")), BLANK())
+		formatString: #,0
+
+	measure 'Valid minutes' = IFERROR(VALUE(CALCULATE(SELECTEDVALUE(Quality[Value]), Quality[Metric] = "valid_nominal_minutes")), BLANK())
+		formatString: #,0
+
+	measure 'Events display' = FORMAT([Source events], "#,0", "en-US")
+
+	measure 'Unattributed display' = FORMAT([Unattributed events], "#,0", "en-US")
+
+	partition Quality = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\quality.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Headers, {{"metric", type text}, {"value", type text}, {"run_id", type text}}, "en-US")
+				in
+					Typed

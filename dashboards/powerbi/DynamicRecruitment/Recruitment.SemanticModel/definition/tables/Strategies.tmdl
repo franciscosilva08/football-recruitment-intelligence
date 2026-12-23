@@ -1,0 +1,16 @@
+table Strategies
+
+	column 'Strategy'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: strategy
+
+	partition Strategies = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\strategies.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Headers, {{"strategy", type text}}, "en-US")
+				in
+					Typed

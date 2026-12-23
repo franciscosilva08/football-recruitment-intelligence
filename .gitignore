@@ -15,3 +15,6 @@ dashboards/exports/
 *.part
 dashboards/powerbi/Recruitment/Recruitment.SemanticModel/definition/expressions.tmdl
 portfolio/v1.0/
+
+**/Recruitment.SemanticModel/definition/expressions.tmdl
+portfolio/v1.1/

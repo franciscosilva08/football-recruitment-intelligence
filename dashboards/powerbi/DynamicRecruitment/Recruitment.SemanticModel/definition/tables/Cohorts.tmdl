@@ -1,0 +1,28 @@
+table Cohorts
+
+	column 'Cohort key'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: cohort_key
+
+	column 'Cohort size'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: cohort_size
+		formatString: #,0
+
+	column 'Incomplete spells'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: incomplete_spells
+		formatString: #,0
+
+	partition Cohorts = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\cohorts.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Headers, {{"cohort_key", type text}, {"cohort_size", Int64.Type}, {"incomplete_spells", Int64.Type}}, "en-US")
+				in
+					Typed

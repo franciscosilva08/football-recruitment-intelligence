@@ -1,0 +1,39 @@
+table Players
+
+	column 'Player id'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: player_id
+		formatString: 0
+		isHidden
+
+	column 'Name'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: name
+
+	column 'Position'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: position_group
+
+	column 'Preferred foot'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: preferred_foot
+
+	column 'Metadata available'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: metadata_available
+		formatString: #,0
+
+	partition Players = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\players.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Headers, {{"player_id", Int64.Type}, {"name", type text}, {"position_group", type text}, {"preferred_foot", type text}, {"metadata_available", Int64.Type}}, "en-US")
+				in
+					Typed

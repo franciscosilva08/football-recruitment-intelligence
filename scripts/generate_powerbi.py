@@ -6,9 +6,13 @@ import hashlib
 import json
 from pathlib import Path
 import tomllib
+import sys
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from football_recruitment.dynamic import verify
+
 PROJECT = ROOT / "dashboards/powerbi/Recruitment"
 NAME = "Recruitment"
 SCHEMA = "https://developer.microsoft.com/json-schemas/fabric/"
@@ -96,25 +100,29 @@ def model_measures():
     return result
 
 
-def generate_model(data):
-    folder = PROJECT / f"{NAME}.SemanticModel"
+def generate_model(data, project=PROJECT, tables=None, custom_measures=None, custom_relationships=None, column_type=dtype, plain_labels=False):
+    tables = TABLES if tables is None else tables
+    folder = project / f"{NAME}.SemanticModel"
     definition = folder / "definition"
     save(folder/"definition.pbism",{"$schema":SCHEMA+"item/semanticModel/definitionProperties/1.0.0/schema.json","version":"4.2","settings":{}})
     save(definition/"database.tmdl", "database\n\tcompatibilityLevel: 1600\n")
-    save(definition/"model.tmdl", "model Model\n\tculture: en-US\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n\tsourceQueryCulture: en-US\n\tdiscourageImplicitMeasures\n\n"+"\n".join("ref table "+table for table in TABLES)+"\n")
-    configure_data_folder(data)
-    measures = model_measures()
-    for table, filename in TABLES.items():
+    save(definition/"model.tmdl", "model Model\n\tculture: en-US\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n\tsourceQueryCulture: en-US\n\tdiscourageImplicitMeasures\n\n"+"\n".join("ref table "+table for table in tables)+"\n")
+    configure_data_folder(data, project)
+    measures = model_measures() if custom_measures is None else custom_measures
+    for table, filename in tables.items():
         with (data/f"{filename}.csv").open(encoding="utf-8-sig",newline="") as handle:
             columns=next(csv.reader(handle))
         lines=[f"table {table}"]
         for field in columns:
-            kind,_,fmt=dtype(table,field)
+            kind,_,fmt=column_type(table,field)
             lines += ["",f"\tcolumn {quote(label(field))}",f"\t\tdataType: {kind}","\t\tsummarizeBy: none",f"\t\tsourceColumn: {field}"]
             if fmt: lines.append(f"\t\tformatString: {fmt}")
             if field.endswith("_id") or field in ("spell_id","weights_json"): lines.append("\t\tisHidden")
         extra = []
-        if table in ("Profiles","Comparisons"):
+        if table == "Profiles" and plain_labels:
+            extra.append(("Player spell", 'each let n=[player_name], c=[team_name] in n & " | " & c & (if Table.RowCount(Table.SelectRows(Typed, each [player_name]=n and [team_name]=c)) > 1 then " [" & Text.From([player_id]) & "]" else "")'))
+            extra.append(("Chart label", 'each let n=[player_name] in if Table.RowCount(Table.SelectRows(Typed, each [player_name]=n))=1 then n else [Player spell]'))
+        elif table in ("Profiles","Comparisons"):
             extra.append(("Player spell",'each [player_name] & " · " & [team_name] & " [" & Text.From([player_id]) & "]"'))
             extra.append(("Chart label",'each let n=[player_name] in if Table.RowCount(Table.SelectRows(Typed, each [player_name]=n))=1 then n else n & " · " & [team_name] & " [" & Text.From([player_id]) & "]"'))
         if table == "Contributions":
@@ -132,7 +140,7 @@ def generate_model(data):
         for name,(expression,fmt) in measures[table].items():
             lines += ["",f"\tmeasure {quote(name)} = {expression}"]
             if fmt: lines.append(f"\t\tformatString: {fmt}")
-        types=", ".join('{"'+field+'", '+dtype(table,field)[1]+'}' for field in columns)
+        types=", ".join('{"'+field+'", '+column_type(table,field)[1]+'}' for field in columns)
         lines += ["",f"\tpartition {table} = m","\t\tmode: import","\t\tsource =", "\t\t\t\tlet",
             f'\t\t\t\t\tSource = Csv.Document(File.Contents(DataFolder & "\\{filename}.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),',
             '\t\t\t\t\tHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),',
@@ -144,6 +152,8 @@ def generate_model(data):
         lines += ["\t\t\t\tin",f"\t\t\t\t\t{step}",""]
         save(definition/"tables"/f"{table}.tmdl","\n".join(lines))
     relationships=[("Profiles","player_id","Players","player_id"),("Profiles","team_id","Clubs","team_id"),("MatchStats","spell_id","Profiles","spell_id"),("MatchStats","match_id","Matches","match_id"),("Comparisons","spell_id","Profiles","spell_id"),("Contributions","spell_id","Comparisons","spell_id"),("RankChanges","spell_id","Profiles","spell_id")]
+    if custom_relationships is not None:
+        relationships = custom_relationships
     lines=[]
     for i,(a,k,z,j) in enumerate(relationships):
         lines += [f"relationship {uuid.uuid5(uuid.NAMESPACE_URL, f'recruitment/{a}/{k}/{z}/{j}')}",f"\tfromColumn: {a}.{quote(label(k))}",f"\ttoColumn: {z}.{quote(label(j))}",""]
@@ -192,13 +202,15 @@ class Page:
         self.text(24,66,1392,32,subtitle,15,MUTED)
         self.text(24,782,1392,22,"Independent recruitment research  •  Wyscout / Pappalardo et al. (2019), Figshare v5, CC BY 4.0  •  Historical data",12,MUTED)
 
-    def visual(self, kind, x,y,w,h, roles=None,title=None,objects=None,container=None,sort=None,filter_config=None):
+    def visual(self, kind, x,y,w,h, roles=None,title=None,objects=None,container=None,sort=None,filter_config=None,sync_group=None,hidden=False):
         self.index+=1;vid=hashlib.sha1(f"{self.name}-{self.index}".encode()).hexdigest()[:20]
         v={"visualType":kind}
         if roles:
             v["query"]={"queryState":{k:{"projections":p} for k,p in roles.items()}}
             if sort: v["query"]["sortDefinition"]={"sort":[{"field":sort[0]["field"],"direction":sort[1]}],"isDefaultSort":True}
         if objects:v["objects"]=objects
+        if sync_group:
+            v["syncGroup"]={"groupName":sync_group,"fieldChanges":True,"filterChanges":True}
         vco={"background":[props(show=True,transparency=0)],"padding":[props(top=8,bottom=8,left=8,right=8)],"border":[props(show=False)]}
         if title:
             vco["title"]=[props(show=True,text=title,fontSize=13,bold=True)]
@@ -207,6 +219,7 @@ class Page:
         v["visualContainerObjects"]=vco
         obj={"$schema":REPORT_SCHEMA+"visualContainer/2.4.0/schema.json","name":vid,"position":{"x":x,"y":y,"z":self.index*100,"width":w,"height":h,"tabOrder":self.index*100},"visual":v}
         if filter_config:obj["filterConfig"]=filter_config
+        if hidden:obj["isHidden"]=True
         save(self.path/"visuals"/vid/"visual.json",obj)
 
     def text(self,x,y,w,h,text,size=16,color=INK,bold=False):
@@ -232,17 +245,22 @@ class Page:
         self.visual("clusteredBarChart",x,y,w,h,{"Category":[category],"Y":values},title,objects=objects,sort=sort,filter_config=filter_config)
 
 
-def generate_report():
-    report=PROJECT/f"{NAME}.Report"; definition=report/"definition";pages=definition/"pages"
-    save(PROJECT/f"{NAME}.pbip",{"$schema":SCHEMA+"pbip/pbipProperties/1.0.0/schema.json","version":"1.0","artifacts":[{"report":{"path":f"{NAME}.Report"}}],"settings":{"enableAutoRecovery":True}})
+def generate_report_shell(project=PROJECT):
+    report=project/f"{NAME}.Report"; definition=report/"definition";pages=definition/"pages"
+    save(project/f"{NAME}.pbip",{"$schema":SCHEMA+"pbip/pbipProperties/1.0.0/schema.json","version":"1.0","artifacts":[{"report":{"path":f"{NAME}.Report"}}],"settings":{"enableAutoRecovery":True}})
     save(report/"definition.pbir",{"$schema":SCHEMA+"item/report/definitionProperties/2.0.0/schema.json","version":"4.0","datasetReference":{"byPath":{"path":f"../{NAME}.SemanticModel"}}})
     save(definition/"version.json",{"$schema":REPORT_SCHEMA+"versionMetadata/1.0.0/schema.json","version":"2.0.0"})
     theme="RecruitmentTheme.json"
     save(report/"StaticResources/RegisteredResources"/theme,{"name":"Recruitment | Field Notes","dataColors":[GREEN,"#577A9A","#D9A441","#82938D","#B06D59"],"background":"#FFFFFF","foreground":INK,"tableAccent":GREEN,"textClasses":{"title":{"fontFace":"Segoe UI Semibold","fontSize":13,"color":INK},"label":{"fontFace":"Segoe UI","fontSize":11,"color":INK}}})
     save(definition/"report.json",{"$schema":REPORT_SCHEMA+"report/3.0.0/schema.json","themeCollection":{"customTheme":{"name":theme,"reportVersionAtImport":{"visual":"2.4.0","page":"2.0.0","report":"3.0.0"},"type":"RegisteredResources"}},"resourcePackages":[{"name":"RegisteredResources","type":"RegisteredResources","items":[{"name":theme,"path":theme,"type":"CustomTheme"}]}]})
-    c,r,p,f,s,q="Comparisons","AnalysisRun","Profiles","Contributions","Sensitivity","Quality"
     order=["overview","profile","comparison","talent","methodology"]
     save(pages/"pages.json",{"$schema":REPORT_SCHEMA+"pagesMetadata/1.0.0/schema.json","pageOrder":order,"activePageName":order[0]})
+    return pages
+
+
+def generate_report():
+    pages = generate_report_shell()
+    c,r,p,f,s,q="Comparisons","AnalysisRun","Profiles","Contributions","Sensitivity","Quality"
     pg=Page(pages,"overview","Recruitment overview","Explore eligible historical profiles. Filters change the view; edit the Python configuration to recalculate scores.",filter_values(c,"eligible",[True]))
     pg.cards(24,108,1392,104,measure(r,"Competition season"),measure(r,"Reference player"),measure(r,"Reference cohort"),measure(c,"Visible candidates"))
     pg.slicer(24,224,460,80,col(c,"team_name"),"Club")
@@ -283,8 +301,8 @@ def generate_report():
     pg.text(548,502,868,262,"Exposure: nominal regulation minutes from lineups, substitutions and dismissals; missing or inconsistent team-matches are quarantined.\nMetrics: counts per 90; pass and duel ratios use known outcomes. Progression is a completed-pass +10 pitch-unit proxy.\nSimilarity: weighted distance between fixed-cohort percentile profiles. Sensitivity shows how removing features or changing minimum minutes changes the shortlist.\nLimitations: nominal positions can conceal tactical role differences; team context and transfer constraints are unavailable. Historical ages and clubs only.\nSource: Pappalardo & Massucco (2019), doi.org/10.6084/m9.figshare.c.4415000.v5; CC BY 4.0. Scientific Data 6:236 and PlayeRank.",16,INK)
 
 
-def configure_data_folder(data):
-    definition = PROJECT / f"{NAME}.SemanticModel" / "definition"
+def configure_data_folder(data, project=PROJECT):
+    definition = project / f"{NAME}.SemanticModel" / "definition"
     # Keep the one machine-specific expression outside version control.
     value = str(data.absolute()).replace('"', '""')
     save(definition / "expressions.tmdl",
@@ -292,15 +310,7 @@ def configure_data_folder(data):
 
 
 def verify_exports(data):
-    manifest = json.loads((data / "analysis_manifest.json").read_text(encoding="utf-8"))
-    hashes = manifest["exports_sha256"]
-    required = {f"{filename}.csv" for filename in TABLES.values()}
-    if not required <= hashes.keys():
-        raise ValueError("Analysis manifest does not cover every Power BI table")
-    for name in required:
-        path = data / name
-        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != hashes[name]:
-            raise ValueError(f"Missing or inconsistent Power BI export: {name}. Rerun the analytical pipeline.")
+    verify(data)
 
 
 def main():

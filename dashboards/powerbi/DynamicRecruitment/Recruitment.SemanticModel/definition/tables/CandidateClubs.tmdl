@@ -1,0 +1,23 @@
+table CandidateClubs
+
+	column 'Team id'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: team_id
+		formatString: 0
+		isHidden
+
+	column 'Name'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: name
+
+	partition CandidateClubs = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\teams.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Headers, {{"team_id", Int64.Type}, {"name", type text}}, "en-US")
+				in
+					Typed

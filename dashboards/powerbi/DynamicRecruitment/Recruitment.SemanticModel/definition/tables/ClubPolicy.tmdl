@@ -1,0 +1,16 @@
+table ClubPolicy
+
+	column 'Policy'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: policy
+
+	partition ClubPolicy = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\club_policy.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Headers, {{"policy", type text}}, "en-US")
+				in
+					Typed

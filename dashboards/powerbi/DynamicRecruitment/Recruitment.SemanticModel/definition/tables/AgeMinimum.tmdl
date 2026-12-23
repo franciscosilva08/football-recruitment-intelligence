@@ -1,0 +1,17 @@
+table AgeMinimum
+
+	column 'Minimum'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: minimum
+		formatString: #,0
+
+	partition AgeMinimum = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\age_minimum.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Headers, {{"minimum", Int64.Type}}, "en-US")
+				in
+					Typed

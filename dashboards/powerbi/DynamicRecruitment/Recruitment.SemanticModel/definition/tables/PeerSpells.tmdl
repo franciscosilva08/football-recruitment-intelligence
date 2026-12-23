@@ -1,0 +1,68 @@
+table PeerSpells
+
+	column 'Spell ID'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: spell_id
+		isHidden
+
+	column 'Player id'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: player_id
+		formatString: 0
+		isHidden
+
+	column 'Team id'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: team_id
+		formatString: 0
+		isHidden
+
+	column 'Player'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: player_name
+
+	column 'Club'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: team_name
+
+	column 'Position'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: position_group
+
+	column 'Age'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: age
+		formatString: #,0
+
+	column 'Minutes'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: minutes
+		formatString: #,0
+
+	column 'Status'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	column 'Selector label'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: selector_label
+
+	partition PeerSpells = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\peer_selectors.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Headers, {{"spell_id", type text}, {"player_id", Int64.Type}, {"team_id", Int64.Type}, {"player_name", type text}, {"team_name", type text}, {"position_group", type text}, {"age", Int64.Type}, {"minutes", Int64.Type}, {"status", type text}, {"selector_label", type text}}, "en-US")
+				in
+					Typed

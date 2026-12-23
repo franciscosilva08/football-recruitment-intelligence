@@ -1,5 +1,6 @@
 """Validate generated PBIR/PBIP metadata against Microsoft published JSON schemas."""
 
+import argparse
 import json
 from pathlib import Path
 from urllib.error import HTTPError
@@ -11,7 +12,9 @@ from referencing.jsonschema import DRAFT7
 
 
 def main():
-    root = Path(__file__).resolve().parents[1] / "dashboards/powerbi/Recruitment"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--project", type=Path, default=Path(__file__).resolve().parents[1] / "dashboards/powerbi/Recruitment")
+    root = parser.parse_args().project
     cache = {}
 
     def get(uri):
