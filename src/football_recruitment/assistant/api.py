@@ -1,0 +1,298 @@
+"""Local FastAPI service; the built React client shares the loopback origin."""
+
+from pathlib import Path
+from time import perf_counter
+from typing import Annotated
+
+from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import ValidationError
+
+from .contracts import (
+    AssistantRequest,
+    ProposalDecision,
+    ReportRequest,
+    ScenarioPatch,
+    Settings,
+)
+from .engine import RecruitmentEngine
+from .orchestration import check_local_capabilities, create_turn, run_turn
+from .providers import ProviderError, local_url, provider_status
+from .reports import csv_report, pdf_report, report_data
+from .state import Sessions
+from .tools import SnapshotRequest
+
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def create_app(engine=None, factory=create_turn, testing=False):
+    engine = engine or RecruitmentEngine()
+    sessions = Sessions(engine.default)
+    app = FastAPI(
+        title="Football Recruitment Intelligence V1.2",
+        version="1.2.0",
+        docs_url="/api/docs",
+        openapi_url="/api/openapi.json",
+        redoc_url=None,
+    )
+
+    @app.middleware("http")
+    async def local_only(request: Request, call_next):
+        started = perf_counter()
+        host = request.url.hostname
+        allowed = {"127.0.0.1", "localhost", "::1"} | (
+            {"testserver"} if testing else set()
+        )
+        origin = request.headers.get("origin")
+        if host not in allowed or (
+            origin and origin != str(request.base_url).rstrip("/")
+        ):
+            return JSONResponse(
+                {"detail": "Only the local application origin is allowed"}, 403
+            )
+        length = request.headers.get("content-length")
+        if request.method in ("POST", "PATCH", "PUT"):
+            if length is None or not length.isdecimal() or int(length) > 65536:
+                return JSONResponse(
+                    {"detail": "A bounded request body is required"}, 413
+                )
+            if (
+                request.url.path.startswith("/api/")
+                and int(length)
+                and "application/json" not in request.headers.get("content-type", "")
+            ):
+                return JSONResponse({"detail": "JSON request required"}, 415)
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Server-Timing"] = (
+            f"backend;dur={(perf_counter() - started) * 1000:.2f}"
+        )
+        if request.url.path != "/api/docs":
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'"
+            )
+        return response
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_input(request, exc):
+        return JSONResponse(
+            {
+                "detail": "Invalid request fields",
+                "fields": [
+                    {"field": ".".join(map(str, e["loc"])), "message": e["msg"]}
+                    for e in exc.errors()
+                ],
+            },
+            422,
+        )
+
+    @app.exception_handler(ValueError)
+    async def invalid_value(request, exc):
+        return JSONResponse(
+            {
+                "detail": "Invalid scenario or request"
+                if isinstance(exc, ValidationError)
+                else str(exc)
+            },
+            422,
+        )
+
+    @app.exception_handler(ProviderError)
+    async def provider_failure(request, exc):
+        return JSONResponse({"detail": str(exc)}, 503)
+
+    def session(token):
+        try:
+            return sessions.get(token)
+        except KeyError:
+            raise HTTPException(
+                401, "Local session expired; reload the workspace"
+            ) from None
+
+    Token = Annotated[str, Header(alias="X-Session-Id", min_length=32, max_length=32)]
+
+    def state(s):
+        w = s.workspace
+        current = w.current
+        previous = w.previous()
+        return {
+            "current": current.to_dict(),
+            "previous": previous.to_dict() if previous else None,
+            "original": w.original.to_dict(),
+            "recent": [item.to_dict() for item in w.snapshots()],
+            "proposal": {
+                "id": w.proposal["id"],
+                "base_id": w.proposal["base_id"],
+                "comparison": engine.compare_scenarios(
+                    current.scenario, w.proposal["scenario"]
+                ),
+                "results": engine.results(w.proposal["scenario"]),
+            }
+            if w.proposal
+            else None,
+            "messages": w.messages,
+            "results": engine.results(current.scenario),
+            "comparison": engine.compare(current.scenario),
+            "sensitivity": engine.compare_scenarios(previous.scenario, current.scenario)
+            if previous
+            else None,
+            "settings": s.settings.model_dump(),
+            "usage": dict(s.usage),
+        }
+
+    @app.get("/api/catalog")
+    def catalog():
+        return engine.catalog()
+
+    @app.get("/api/players")
+    def players(
+        query: Annotated[str, Query(max_length=100)] = "",
+        position: Annotated[str | None, Query(pattern="^(MID|DEF|FWD|GKP)$")] = None,
+        offset: Annotated[int, Query(ge=0, le=600)] = 0,
+        limit: Annotated[int, Query(ge=1, le=25)] = 20,
+    ):
+        return engine.search(query, position, offset, limit)
+
+    @app.post("/api/sessions")
+    def new_session():
+        key, s = sessions.create()
+        return {"session_id": key, "state": state(s)}
+
+    @app.get("/api/state")
+    def get_state(x_session_id: Token):
+        s = session(x_session_id)
+        with s.lock:
+            return state(s)
+
+    @app.patch("/api/scenario")
+    def modify(patch: ScenarioPatch, x_session_id: Token):
+        s = session(x_session_id)
+        with s.lock:
+            s.workspace.change(
+                engine.patch(s.workspace.current.scenario, patch), "Manual criteria"
+            )
+            return state(s)
+
+    @app.post("/api/undo")
+    def undo(x_session_id: Token):
+        s = session(x_session_id)
+        with s.lock:
+            s.workspace.undo()
+            return state(s)
+
+    @app.post("/api/reset")
+    def reset(x_session_id: Token):
+        s = session(x_session_id)
+        with s.lock:
+            from .state import Workspace
+
+            s.workspace = Workspace.create(engine.default)
+            return state(s)
+
+    @app.post("/api/restore")
+    def restore(body: SnapshotRequest, x_session_id: Token):
+        s = session(x_session_id)
+        with s.lock:
+            s.workspace.restore(body.snapshot_id)
+            return state(s)
+
+    @app.post("/api/compare-scenarios")
+    def compare_scenarios(body: SnapshotRequest, x_session_id: Token):
+        s = session(x_session_id)
+        with s.lock:
+            return engine.compare_scenarios(
+                s.workspace.find(body.snapshot_id).scenario,
+                s.workspace.current.scenario,
+            )
+
+    @app.get("/api/profile")
+    def profile(x_session_id: Token, spell_id: Annotated[str, Query(max_length=80)]):
+        s = session(x_session_id)
+        with s.lock:
+            return engine.player_profile(
+                spell_id, s.workspace.current.scenario.cohort_minimum
+            )
+
+    @app.post("/api/settings")
+    def settings(body: Settings, x_session_id: Token):
+        s = session(x_session_id)
+        if body.provider == "ollama":
+            local_url(body.ollama_url)
+        with s.lock:
+            if body != s.settings:
+                s.workspace.proposal = None
+                s.workspace.narrative = None
+            s.settings = body
+            return {"state": state(s), "status": provider_status(body)}
+
+    @app.get("/api/provider-status")
+    def status(x_session_id: Token):
+        s = session(x_session_id)
+        with s.lock:
+            return provider_status(s.settings)
+
+    @app.post("/api/provider-check")
+    def check_provider(x_session_id: Token):
+        s = session(x_session_id)
+        with s.lock:
+            s.check_turn_rate()
+            return {
+                "status": check_local_capabilities(s.settings, s.usage),
+                "state": state(s),
+            }
+
+    @app.post("/api/assistant")
+    def assistant(body: AssistantRequest, x_session_id: Token):
+        s = session(x_session_id)
+        with s.lock:
+            reply = run_turn(engine, s, body.message, factory, read_only=body.read_only)
+            return {"reply": reply, "state": state(s)}
+
+    @app.post("/api/proposal/decision")
+    def proposal_decision(body: ProposalDecision, x_session_id: Token):
+        s = session(x_session_id)
+        with s.lock:
+            s.workspace.decide(body.proposal_id, body.apply)
+            return state(s)
+
+    @app.post("/api/reports/{format}")
+    def reports(format: str, body: ReportRequest, x_session_id: Token):
+        s = session(x_session_id)
+        with s.lock:
+            data = report_data(engine, s.workspace, body.objective, body.count)
+            if format == "pdf":
+                content, kind = pdf_report(data), "application/pdf"
+            elif format == "csv":
+                content, kind = csv_report(data), "text/csv; charset=utf-8"
+            else:
+                raise HTTPException(404, "Unknown report format")
+            return Response(
+                content,
+                media_type=kind,
+                headers={
+                    "Content-Disposition": f'attachment; filename="scouting-report.{format}"'
+                },
+            )
+
+    static = ROOT / "web/dist"
+    if static.is_dir():
+        app.mount("/", StaticFiles(directory=static, html=True), name="web")
+    return app
+
+
+def main():
+    import uvicorn
+    from dotenv import load_dotenv
+
+    load_dotenv(ROOT / ".env", override=False)
+    uvicorn.run(create_app(), host="127.0.0.1", port=8000, access_log=False)
+
+
+if __name__ == "__main__":
+    main()

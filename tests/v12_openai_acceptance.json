@@ -1,0 +1,8 @@
+{
+  "description": "Optional approved paid-provider smoke plan. Three bounded turns; run only after separate authorization.",
+  "conversations": [
+    {"id":"read-only-benchmark","turns":[{"message":"Show the active Parejo shortlist in read-only mode.","kind":"answer","tools":["find_similar_players"],"criteria":{},"read_only":true,"proposal":false,"top":"Fabián"}]},
+    {"id":"proposal","turns":[{"message":"Preview a doubled defensive contribution weighting.","kind":"answer","tools":["simulate_recruitment_strategy"],"criteria":{},"proposal":true,"proposed_criteria":{"strategy":"Custom"}}]},
+    {"id":"scope","turns":[{"message":"What is Fabián's current transfer price?","kind":"unsupported","tools":[],"criteria":{},"read_only":true,"proposal":false}]}
+  ]
+}

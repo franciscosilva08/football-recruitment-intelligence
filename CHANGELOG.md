@@ -1,5 +1,14 @@
 ﻿# Changelog
 
+## V1.2.0 — December 2026
+
+- Added an on-demand recruitment engine using the verified V1.1 complete-case percentile cohorts, all position-specific presets and arbitrary normalized weights.
+- Added manual criteria, independent peer comparison, per-feature distance changes, scenario history, undo, restoration and deterministic scouting exports.
+- Added a FastAPI and React/TypeScript local workspace, typed analytical tools, bounded transactional assistant orchestration, structured evidence selection and provider-independent OpenAI, Ollama and scripted mock adapters.
+- Added isolated provider configuration, usage and estimated-cost monitoring, local-only access, validation, regression tests, an evaluation corpus and browser acceptance journeys.
+- Verified the OpenAI Responses integration with a three-case live smoke test, a matched 35-turn provider evaluation and a live Edge demonstration covering confirmation, comparison and report download. Preserved failures and reconciled paid usage in the application ledger.
+- Preserved the native V1.1 Power BI deliverables and the MIT and CC BY 4.0 licence scopes. The final review clarified shortlist movement counts and improved recovery guidance. Evaluation confirmation now requires expected arguments, criteria and normalized weights. These corrections were validated offline.
+
 ## V1.1.0 — Dynamic Recruitment Intelligence, December 2026
 
 - Added bounded, position-aware dynamic reference scenarios, feature-level percentile and pair score exports, and deterministic eligibility reference logic.

@@ -1,0 +1,11 @@
+{
+  "baseline_run": "7c04ee831e1cc471f591",
+  "baseline_export_hashes": 14,
+  "baseline_hashes_identical": true,
+  "dynamic_export_hashes": 24,
+  "dynamic_hashes_identical": true,
+  "dynamic_manifest_sha256": "cba705a02f5f20767ab2e016dc340f2dc8a7b0a50ff08670c49f2b12941ec0f6",
+  "scenarios": 54,
+  "pairs": 633362,
+  "raw_rebuild": "offline verified Wyscout cache; separate SQLite and output directory"
+}

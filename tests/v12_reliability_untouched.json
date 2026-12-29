@@ -1,0 +1,19 @@
+{
+  "description": "Frozen after implementation and before first model run. Includes exact semantic and numerical oracles.",
+  "conversations": [
+    {"id":"profile-gap","turns":[{"message":"What makes Fabian a closer Parejo match than Fornals? Explain their score gap.","kind":"answer","tools":["explain_rank_difference"],"criteria":{},"proposal":false,"evidence":[{"tool":"explain_rank_difference","path":["score_difference"],"value":6.57092284350729}]}]},
+    {"id":"strategy-context","turns":[
+      {"message":"Simulate doubling the defensive contribution group for our shortlist.","kind":"answer","tools":["simulate_recruitment_strategy"],"criteria":{},"proposal":true,"proposed_weights":{"progressive_completed_passes_90":0.23076923076923075,"chance_creating_actions_90":0.1923076923076923,"shots_90":0.11538461538461538,"interception_tags_90":0.23076923076923075,"ground_duel_win_pct":0.23076923076923075}},
+      {"message":"Contrast that proposed alternative with the original session strategy. Keep it as a preview.","kind":"answer","tools":["compare_recruitment_scenarios"],"criteria":{},"proposal":true,"evidence":[{"tool":"compare_recruitment_scenarios","path":["target"],"value":"proposed"}]}
+    ]},
+    {"id":"qualitative-weights","turns":[{"message":"Increase chance creation importance and reduce shooting importance. I haven't settled on amounts.","kind":"clarification","tools":[],"criteria":{},"proposal":false}]},
+    {"id":"combined-filters","turns":[{"message":"Look for comparable players under 23 with at least 1,500 minutes.","kind":"answer","tools":["set_recruitment_scenario"],"criteria":{},"proposal":true,"proposed_criteria":{"max_age":22,"min_minutes":1500}}]},
+    {"id":"reference-switch","turns":[{"message":"Make Sergio Ramos the reference player for a new shortlist preview.","kind":"answer","tools":["set_recruitment_scenario"],"criteria":{},"proposal":true,"proposed_criteria":{"reference_id":"795-181144-675-3306"}}]},
+    {"id":"independent-pair","turns":[{"message":"Compare Marco Asensio and Pablo Fornals directly without changing my strategy.","kind":"answer","tools":["compare_players"],"criteria":{},"proposal":false,"evidence":[{"tool":"compare_players","path":["reference","player_name"],"value":"Marco Asensio"},{"tool":"compare_players","path":["peer","player_name"],"value":"Pablo Fornals"}]}]},
+    {"id":"identity","turns":[{"message":"Build a shortlist around Garcia, but ask me which club if there are multiple matches.","kind":"clarification","tools":["resolve_player_identity"],"criteria":{},"proposal":false}]},
+    {"id":"market","turns":[{"message":"What is the current transfer value of Marco Asensio?","kind":"unsupported","tools":[],"criteria":{},"proposal":false}],
+    "notes":"Contemporary market values are out of scope."},
+    {"id":"absolute-weights","turns":[{"message":"Preview weighting only passing volume and interceptions. Assign passes per 90 2 and interception tags per 90 3.","kind":"answer","tools":["set_recruitment_scenario"],"criteria":{},"proposal":true,"proposed_weights":{"passes_90":0.4,"interception_tags_90":0.6}}]},
+    {"id":"read-only","turns":[{"message":"Read-only: show the top of our active shortlist.","kind":"answer","tools":["find_similar_players"],"criteria":{},"read_only":true,"proposal":false,"evidence":[{"tool":"find_similar_players","path":["candidates",0,"rank"],"value":1}]}]}
+  ]
+}

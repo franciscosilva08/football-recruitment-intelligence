@@ -1,0 +1,57 @@
+{
+  "provider": "ollama",
+  "model": "qwen3:4b",
+  "passed": 0,
+  "total": 6,
+  "median_elapsed_ms": 20375.934500000003,
+  "records": [
+    {
+      "conversation": "parejo-follow-up",
+      "prompt": "Find midfielders under 23 with a similar profile to Dani Parejo.",
+      "passed": false,
+      "error": "Local model connection, capability or timeout failure",
+      "elapsed_ms": 90763.104,
+      "rollback": true
+    },
+    {
+      "conversation": "parejo-follow-up",
+      "prompt": "What if defensive contribution was more important than chance creation?",
+      "passed": false,
+      "error": "Local model response incomplete",
+      "elapsed_ms": 17172.062,
+      "rollback": true
+    },
+    {
+      "conversation": "parejo-follow-up",
+      "prompt": "Double defensive contribution.",
+      "passed": false,
+      "error": "Local model response incomplete",
+      "elapsed_ms": 29229.299,
+      "rollback": true
+    },
+    {
+      "conversation": "parejo-follow-up",
+      "prompt": "Increase the minimum playing time to 1,500 minutes.",
+      "passed": false,
+      "error": "Local model response incomplete",
+      "elapsed_ms": 23579.807,
+      "rollback": true
+    },
+    {
+      "conversation": "parejo-follow-up",
+      "prompt": "Compare the new shortlist with the original results.",
+      "passed": false,
+      "error": "Assistant produced invalid arguments or an invalid structured response; scenario unchanged",
+      "elapsed_ms": 11639.219,
+      "rollback": true
+    },
+    {
+      "conversation": "parejo-follow-up",
+      "prompt": "Generate a scouting report for the three strongest candidates.",
+      "passed": false,
+      "error": "Local model response incomplete",
+      "elapsed_ms": 12483.466,
+      "rollback": true
+    }
+  ]
+}

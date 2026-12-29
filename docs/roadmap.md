@@ -1,6 +1,6 @@
 # Development roadmap
 
-Updated: 22 December 2026. The initial MVP has evolved into an interactive football recruitment intelligence portfolio project. Advanced analytics and AI are proposed subsequent milestones with separate validation gates.
+Updated: 23 December 2026. The initial MVP has evolved into an interactive football recruitment intelligence portfolio project. Advanced analytics and AI are proposed subsequent milestones with separate validation gates.
 
 ## MVP scope and status
 
@@ -47,11 +47,11 @@ Keep the deterministic pipeline independent of presentation. Retain stable sourc
 | Version | Proposed deliverable | Acceptance gate |
 | --- | --- | --- |
 | V1.1 | Dynamic recruitment intelligence | Reproduce V1.0, validate position-aware scenarios and actual report interactions; local review before publication |
-| V1.2 | Multi-league and multi-season integration | Accept each source's licence and provenance; check fixtures, schema keys, coverage and comparability. Prioritise suitable Portuguese data |
-| V1.3 | Machine learning player profiling | Deterministic scaling and clustering, interpretable clusters, dimensionality reduction, stability and independent tactical review |
-| V1.4 | Advanced football analytics | Audited spatial event foundations, validated coordinate/action conversion, xG and xT baselines, match-level held-out evaluation and uncertainty |
-| V1.5 | Full-stack scouting application, if justified | Reusable read-only analytical interface, controlled access, reproducing the Python/Power BI workflow, user-tested local interface |
-| V1.6 | AI-assisted scouting and recruitment intelligence, if justified | Evidence-grounded scouting reports, LLM tool calling and controlled SQL, optional retrieval of documented definitions, numeric validation, hallucination prevention, adversarial and repeatability tests, appropriately licensed local/free models where feasible |
+| V1.2 | AI-assisted recruitment workspace | Local custom weights, typed tools, structured evidence, provider evaluation, browser validation, independent review |
+| V1.3 | Multi-league and multi-season integration | Accept each source's licence and provenance; check fixtures, schema keys, coverage and comparability. Prioritise suitable Portuguese data |
+| V1.4 | Machine learning player profiling | Deterministic scaling and clustering, interpretable clusters, dimensionality reduction, stability and independent tactical review |
+| V1.5 | Advanced football analytics | Audited spatial event foundations, validated coordinate/action conversion, xG and xT baselines, match-level held-out evaluation and uncertainty |
+| V1.6 | Expanded AI-assisted scouting and recruitment intelligence, if justified | Evidence-grounded scouting reports, LLM tool calling and controlled SQL, optional retrieval of documented definitions, numeric validation, hallucination prevention, adversarial and repeatability tests, appropriately licensed local/free models where feasible |
 
 Each version must answer a genuine football or user problem and preserve the deterministic baseline. No advanced feature is implemented in V1.1. Cross-league rankings, tactical roles, forecasts, event models and AI-generated reports require independent evidence and evaluation. See [advanced-analytics-ai.md](advanced-analytics-ai.md) for design boundaries and proposed research gates.
 
@@ -60,4 +60,15 @@ Each version must answer a genuine football or user problem and preserve the det
 - V1.0 was published on 19 December 2026 after source, analytical, software and native Power BI validation. The verified historical run is `7c04ee831e1cc471f591`. See [V1.0 release validation](v1-release-validation.md).
 - V1.1 dynamic recruitment intelligence was implemented and independently reviewed on 22 December 2026. All 38 then-existing tests, 54 scenarios, 633,362 ordered pairs, 37 analytical export hashes and eight Python-to-DAX scenarios were independently checked. The independent reviewer found only negligible floating-point representation differences and no ranking changes.
 - The final release incorporates explicit report defaults, club context, clearer player labels, an all-eligible exposure and age exploration page, strict export provenance and inventory validation, canonical numeric output and optimized feature-contribution measures. See [V1.1.0 final release validation](v1.1-final-validation.md).
-- Next milestone: V1.2 source discovery and a data-model acceptance plan. Prioritise appropriate licensed Portuguese football event data, verify versioned source metadata and exact coverage, and reproduce the V1.1 workflow for each accepted competition-season before investigating cross-league comparability. No new source or advanced modelling is included in V1.1.
+- Originally proposed after V1.1: multi-league source discovery and a data-model acceptance plan (now postponed to V1.3). Prioritise appropriate licensed Portuguese football event data, verify versioned source metadata and exact coverage, and reproduce the V1.1 workflow for each accepted competition-season before investigating cross-league comparability. No new source or advanced modelling is included in V1.1.
+
+- Published and publicly verified on 23 December 2026: [Football Recruitment Intelligence V1.1.0](https://github.com/franciscosilva08/football-recruitment-intelligence/releases/tag/v1.1.0). The complete release archive and all five downloadable assets match the published SHA-256 digests. The public tag reproduced the canonical dynamic manifest and all 44 tests; the original V1.0 tag and assets are unchanged. See [the final V1.1 validation record](v1.1-final-validation.md).
+
+## V1.2 revised priority — AI-assisted recruitment application
+
+The owner postponed multi-league and multi-season expansion. V1.2 adds an on-demand custom weighting service, explicit recruitment state, typed tools, local-first FastAPI/React/TypeScript workspace, deterministic exportable reports, provider-independent mock/OpenAI/Ollama integrations, bounded execution, evaluation and security validation. V1.1 Power BI and analytical reproduction remain the verified baseline. Paid model calls and public V1.2 publication require separate owner approval. See [V1.2 architecture assessment](v1.2/architecture-assessment.md).
+
+- V1.2 implementation: local feature branch; on-demand engine, typed API, deterministic reports and React workspace implemented. All 78 Python tests, three browser acceptance journeys, 9/9 scripted cases and 13/13 final real local Qwen3 Instruct development acceptance cases passed. The full V1.1 source pipeline was regenerated with all 38 export hashes identical. See [the final V1.2 review](v1.2/final-review.md). Independent review, paid OpenAI validation and publication require separate acceptance or owner approval.
+
+- Independent-review corrections: exact server-owned proposals require explicit application, read-only controls are available, report commentary is context-bound, and the original session scenario is pinned. Local verification passed 85 Python tests, three browser journeys, nine scripted and thirteen local development cases. The separate twice-run held-out corpus achieved 12/32 strict semantic successes with 32/32 active-scenario preservation before confirmation or on failure. See [the correction report](v1.2/correction-report.md). The corrected package remains local; stronger-model evaluation and live OpenAI acceptance are separate gates.
+- Release candidate: matched real-provider evaluation completed on 35 frozen turns. GPT-5.4 mini passed 32 and Ollama passed 25, with scenario integrity in every turn on both. The live Edge conversation and downloaded report were captured. The owner approved publication after independent review and final offline corrections. [Evaluation and failures](v1.2/extended-provider-evaluation.md) · [Release validation](v1.2/release-candidate-validation.md)

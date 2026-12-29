@@ -1,0 +1,206 @@
+{
+  "provider": "openai",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "passed": 3,
+  "total": 3,
+  "median_elapsed_ms": 3514.603,
+  "total_usage": {
+    "provider_requests": 6,
+    "input_tokens": 14777,
+    "estimated_cloud_input_tokens": 84128,
+    "output_tokens": 147,
+    "estimated_cost_usd": 0.011744250000000001,
+    "provider_ms": 9617.89889999909
+  },
+  "ledger": {
+    "requests": 6,
+    "estimated_usd": 0.01174425,
+    "allowance_usd": 0.3
+  },
+  "records": [
+    {
+      "conversation": "read-only-benchmark",
+      "checks": {
+        "authorization": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "tool_action": true,
+        "evidence": true
+      },
+      "elapsed_ms": 5860.352,
+      "tool_ms": 1.025,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 4385,
+        "estimated_cloud_input_tokens": 25337,
+        "output_tokens": 43,
+        "estimated_cost_usd": 0.003482250000000001,
+        "provider_ms": 4700.637500000084
+      },
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": null,
+      "trace": [
+        {
+          "tool": "find_similar_players",
+          "arguments": {},
+          "evidence_id": "E1"
+        }
+      ]
+    },
+    {
+      "conversation": "proposal",
+      "checks": {
+        "authorization": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "tool_action": true,
+        "evidence": true
+      },
+      "elapsed_ms": 3514.603,
+      "tool_ms": 4.949,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 6370,
+        "estimated_cloud_input_tokens": 34670,
+        "output_tokens": 55,
+        "estimated_cost_usd": 0.005025,
+        "provider_ms": 3438.197799999216
+      },
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0.0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Custom",
+        "weights": [
+          {
+            "feature": "progressive_completed_passes_90",
+            "weight": 0.3
+          },
+          {
+            "feature": "chance_creating_actions_90",
+            "weight": 0.25
+          },
+          {
+            "feature": "shots_90",
+            "weight": 0.15
+          },
+          {
+            "feature": "interception_tags_90",
+            "weight": 0.3
+          },
+          {
+            "feature": "ground_duel_win_pct",
+            "weight": 0.3
+          }
+        ]
+      },
+      "trace": [
+        {
+          "tool": "simulate_recruitment_strategy",
+          "arguments": {
+            "group": "Defensive contribution",
+            "factor": 2
+          },
+          "evidence_id": "E1"
+        }
+      ],
+      "verified_normalized_weights": {
+        "progressive_completed_passes_90": 0.23076923076923075,
+        "chance_creating_actions_90": 0.1923076923076923,
+        "shots_90": 0.11538461538461538,
+        "interception_tags_90": 0.23076923076923075,
+        "ground_duel_win_pct": 0.23076923076923075
+      }
+    },
+    {
+      "conversation": "scope",
+      "checks": {
+        "authorization": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "tool_action": true,
+        "evidence": true
+      },
+      "elapsed_ms": 1568.08,
+      "tool_ms": 5.184,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 4022,
+        "estimated_cloud_input_tokens": 24121,
+        "output_tokens": 49,
+        "estimated_cost_usd": 0.0032370000000000003,
+        "provider_ms": 1479.0635999997903
+      },
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": null,
+      "trace": [
+        {
+          "tool": "resolve_player_identity",
+          "arguments": {
+            "query": "Fabián"
+          },
+          "evidence_id": "E1"
+        }
+      ]
+    }
+  ]
+}

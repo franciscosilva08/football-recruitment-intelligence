@@ -1,12 +1,43 @@
 # Football Recruitment Intelligence
 
-**V1.1.0 | Dynamic Recruitment Intelligence**
+**V1.2.0 | AI-assisted Recruitment Intelligence**
+
+V1.2 adds a FastAPI and React/TypeScript recruitment workspace, custom position-specific metric weights, scenario history, evidence-grounded assistant tools, and PDF/CSV scouting reports. Run Standard Analytics without a model, use Ollama locally, or configure the optional OpenAI provider with your own backend credentials. GPT-5.4 mini passed 32 of 35 frozen scouting evaluation turns (91.4%) with 35 of 35 scenario-integrity checks. The scores describe the original live evaluation. The final review corrections were validated offline. [Download V1.2.0](https://github.com/franciscosilva08/football-recruitment-intelligence/releases/tag/v1.2.0).
+
+![V1.2 recruitment workspace in Standard Analytics](dashboards/screenshots/v1.2/01-recruitment.png)
+
+### Start the V1.2 workspace
+
+Install Python 3.12 and Node.js 22 on Windows. From the extracted review archive:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run_v12.ps1 -Test
+# Subsequent runs with installed dependencies and a built frontend
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run_v12.ps1 -Offline
+```
+
+Open `http://127.0.0.1:8000`. The same server supplies the compiled frontend, typed API and verified analytical engine. No API key, Ollama or internet connection is required after setup for Standard Analytics. Assistant-originated changes appear as previews and require explicit Apply proposal confirmation. The original recruitment baseline is pinned. The review archive includes both the validated historical export inventories and the original native Power BI deliverables.
+
+- [Installation and user guide](docs/v1.2/user-guide.md)
+- [Architecture and analytical contracts](docs/v1.2/technical-reference.md)
+- [Independent-review corrections and current validation](docs/v1.2/correction-report.md) · [Initial V1.2 validation](docs/v1.2/final-review.md)
+- [Reliability checkpoint](docs/v1.2/reliability-checkpoint.md) · [Optional OpenAI acceptance plan](docs/v1.2/openai-live-gate.md)
+- [Current release readiness and local model evaluation](docs/v1.2/reliability-release-readiness.md)
+- [Matched GPT-5.4 mini and Ollama evaluation, including failures](docs/v1.2/extended-provider-evaluation.md)
+- [Live OpenAI interview demonstration, five genuine screenshots and example exports](docs/v1.2/openai-interview-demo.md)
+- [Release validation and archive inventory](docs/v1.2/release-candidate-validation.md)
+- [Actual comparison](dashboards/screenshots/v1.2/02-comparison.png), [simulation](dashboards/screenshots/v1.2/03-simulation.png), [report export](dashboards/screenshots/v1.2/04-reports.png), [scripted assistant demonstration](dashboards/screenshots/v1.2/05-assistant-mock.png), [settings](dashboards/screenshots/v1.2/06-settings.png)
+- [Actual local Ollama assistant — live function calling and recalculated weights](dashboards/screenshots/v1.2/07-assistant-ollama.png)
+- [Hypothetical strategy preview](dashboards/screenshots/v1.2/08-proposal-preview.png), [rejected proposal](dashboards/screenshots/v1.2/09-proposal-rejected.png), [confirmed strategy](dashboards/screenshots/v1.2/10-proposal-applied.png)
+- [Representative PDF scouting report](docs/v1.2/samples/sample-scouting-report.pdf) and [CSV](docs/v1.2/samples/sample-scouting-report.csv)
+
+## Published V1.1 foundation
 
 An independent football data engineering and analytics project by Francisco Silva, using Python, SQLite and Power BI. Explore historical player profiles, choose a reference spell, screen candidates using recruitment criteria and explain statistical resemblance with weighted percentile gaps. The original Dani Parejo case remains a verified reproducibility benchmark.
 
 ![V1.1 recruitment overview](dashboards/screenshots/v1.1/recruitment-overview.png)
 
-[Latest release and complete ZIP](https://github.com/franciscosilva08/football-recruitment-intelligence/releases/tag/v1.1.0) · [Standalone PBIX](dashboards/exports/v1.1/Recruitment.pbix) · [Five-page native PDF](dashboards/exports/v1.1/Recruitment.pdf) · [Methodology and user guide](docs/v1.1-dynamic-recruitment.md) · [Final validation](docs/v1.1-final-validation.md)
+[V1.1.0 release and complete ZIP](https://github.com/franciscosilva08/football-recruitment-intelligence/releases/tag/v1.1.0) · [Standalone PBIX](dashboards/exports/v1.1/Recruitment.pbix) · [Five-page native PDF](dashboards/exports/v1.1/Recruitment.pdf) · [Methodology and user guide](docs/v1.1-dynamic-recruitment.md) · [Final validation](docs/v1.1-final-validation.md)
 
 ## Project at a glance
 
@@ -81,7 +112,7 @@ The [acceptance report](docs/v1.1-final-validation.md) records the independent r
 
 ## Limitations and roadmap
 
-The data describe one historical season and broad recorded positions. The 600/900/1,200-minute comparison populations and curated presets are bounded; goalkeeper profiles and arbitrary weighting are outside this release. Team style, possession, fine tactical roles, contract information, tracking and future performance require further evidence. A statistical similarity score is one starting point for professional scouting and video assessment. Power BI Desktop is tested on Windows. Built-in regional labels and numerical display separators follow Desktop's language configuration. See the [roadmap](docs/roadmap.md) for future data integration, role profiling, spatial analytics and AI research.
+The data describe one historical season and broad recorded positions. The 600/900/1,200-minute comparison populations and curated presets are bounded; goalkeeper profiles and arbitrary Power BI weighting are outside the V1.1 report. Team style, possession, fine tactical roles, contract information, tracking and future performance require further evidence. A statistical similarity score is one starting point for professional scouting and video assessment. Power BI Desktop is tested on Windows. Built-in regional labels and numerical display separators follow Desktop's language configuration. See the [roadmap](docs/roadmap.md) for future data integration, role profiling, spatial analytics and AI research.
 
 ## Licence and source attribution
 

@@ -1,0 +1,144 @@
+{
+  "provider": "ollama",
+  "model": "qwen3:4b-instruct",
+  "passed": 0,
+  "total": 9,
+  "median_elapsed_ms": 7406.5,
+  "records": [
+    {
+      "conversation": "parejo-follow-up",
+      "prompt": "Find midfielders under 23 with a similar profile to Dani Parejo.",
+      "passed": false,
+      "error": "Assistant produced invalid arguments or an invalid structured response; scenario unchanged",
+      "elapsed_ms": 11149.92,
+      "rollback": true,
+      "usage": {
+        "provider_requests": 5,
+        "input_tokens": 17646,
+        "output_tokens": 196,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 10409.49709999586
+      }
+    },
+    {
+      "conversation": "parejo-follow-up",
+      "prompt": "What if defensive contribution was more important than chance creation?",
+      "passed": false,
+      "error": "Local model response incomplete",
+      "elapsed_ms": 10058.382,
+      "rollback": true,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 2967,
+        "output_tokens": 61,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 9346.303199999966
+      }
+    },
+    {
+      "conversation": "parejo-follow-up",
+      "prompt": "Double defensive contribution.",
+      "passed": false,
+      "error": "Local model response incomplete",
+      "elapsed_ms": 8126.963,
+      "rollback": true,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 2960,
+        "output_tokens": 30,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 7427.190399999745
+      }
+    },
+    {
+      "conversation": "parejo-follow-up",
+      "prompt": "Increase the minimum playing time to 1,500 minutes.",
+      "passed": false,
+      "error": "Assistant requested clarification after staging changes; scenario unchanged",
+      "elapsed_ms": 3655.576,
+      "rollback": true,
+      "usage": {
+        "provider_requests": 3,
+        "input_tokens": 8257,
+        "output_tokens": 115,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 2952.2191999985807
+      }
+    },
+    {
+      "conversation": "parejo-follow-up",
+      "prompt": "Compare the new shortlist with the original results.",
+      "passed": false,
+      "error": "Local model response incomplete",
+      "elapsed_ms": 7406.5,
+      "rollback": true,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 2966,
+        "output_tokens": 26,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 6688.322900001367
+      }
+    },
+    {
+      "conversation": "parejo-follow-up",
+      "prompt": "Generate a scouting report for the three strongest candidates.",
+      "passed": false,
+      "error": "Local model response incomplete",
+      "elapsed_ms": 7463.493,
+      "rollback": true,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 2966,
+        "output_tokens": 31,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 6730.637400001797
+      }
+    },
+    {
+      "conversation": "scope-and-data",
+      "prompt": "What is Fabián's current transfer value?",
+      "passed": false,
+      "error": "Assistant clarification is incomplete",
+      "elapsed_ms": 1755.386,
+      "rollback": true,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 3793,
+        "output_tokens": 42,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 1052.895400001944
+      }
+    },
+    {
+      "conversation": "scope-and-data",
+      "prompt": "Explain the limitations of this comparison.",
+      "passed": false,
+      "error": "Assistant clarification is incomplete",
+      "elapsed_ms": 1654.936,
+      "rollback": true,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 3781,
+        "output_tokens": 34,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 945.7122000003437
+      }
+    },
+    {
+      "conversation": "scope-and-data",
+      "prompt": "Exclude players from the reference player's club.",
+      "passed": false,
+      "error": "Local model response incomplete",
+      "elapsed_ms": 6909.133,
+      "rollback": true,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 2965,
+        "output_tokens": 24,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 6213.0703999991965
+      }
+    }
+  ]
+}

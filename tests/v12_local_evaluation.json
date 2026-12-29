@@ -1,0 +1,134 @@
+{
+  "description": "Additional local-model analytical cases with independent evidence checks. Prompts are outside the scripted mock fixture.",
+  "conversations": [
+    {
+      "id": "independent-comparison",
+      "turns": [
+        {
+          "message": "Compare Fabián with Pablo Fornals using the active metric weighting.",
+          "kind": "answer",
+          "tools": [
+            "compare_players"
+          ],
+          "criteria": {
+            "reference_id": "795-181144-674-3286"
+          },
+          "evidence": [
+            {
+              "tool": "compare_players",
+              "path": [
+                "reference",
+                "player_name"
+              ],
+              "value": "Fabián"
+            },
+            {
+              "tool": "compare_players",
+              "path": [
+                "peer",
+                "player_name"
+              ],
+              "value": "Pablo Fornals"
+            },
+            {
+              "tool": "compare_players",
+              "path": [
+                "similarity"
+              ],
+              "value": 64.36602894819495
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ranking-explanation",
+      "turns": [
+        {
+          "message": "Why is Fabián ranked above Marco Asensio for Parejo?",
+          "kind": "answer",
+          "tools": [
+            "explain_rank_difference"
+          ],
+          "criteria": {},
+          "evidence": [
+            {
+              "tool": "explain_rank_difference",
+              "path": [
+                "first_rank"
+              ],
+              "value": 1
+            },
+            {
+              "tool": "explain_rank_difference",
+              "path": [
+                "second_rank"
+              ],
+              "value": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "defender-screening",
+      "turns": [
+        {
+          "message": "Find defenders aged 22 or younger with high defensive contribution, using at least 900 minutes and no reference player.",
+          "kind": "answer",
+          "tools": [
+            "screen_position"
+          ],
+          "criteria": {},
+          "evidence": [
+            {
+              "tool": "screen_position",
+              "path": [
+                "position"
+              ],
+              "value": "DEF"
+            },
+            {
+              "tool": "screen_position",
+              "path": [
+                "players",
+                0,
+                "player_name"
+              ],
+              "value": "Mario Hermoso"
+            },
+            {
+              "tool": "screen_position",
+              "path": [
+                "players",
+                0,
+                "activity_index"
+              ],
+              "value": 77.5390625
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custom-individual-weights",
+      "turns": [
+        {
+          "message": "Use custom weights: passes per 90 weight 3, interception tags per 90 weight 7, and all other metrics zero.",
+          "kind": "answer",
+          "tools": [
+            "set_recruitment_scenario"
+          ],
+          "criteria": {
+            "strategy": "Custom"
+          },
+          "normalized_weight": {
+            "passes_90": 0.3,
+            "interception_tags_90": 0.7
+          },
+          "confirm": true
+        }
+      ]
+    }
+  ]
+}

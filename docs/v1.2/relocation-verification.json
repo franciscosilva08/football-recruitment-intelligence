@@ -1,0 +1,19 @@
+{
+  "relocation_path_contains_spaces": true,
+  "fresh_python_environment": true,
+  "npm_ci": true,
+  "typescript_and_vite_build": true,
+  "pip_check": true,
+  "tests_passed": 78,
+  "verified_source_run": "7c04ee831e1cc471f591",
+  "standard_mode": true,
+  "static_frontend_http": 200,
+  "default_cohort": 123,
+  "default_eligible": 27,
+  "custom_weights": {
+    "interception_tags_90": 0.7,
+    "passes_90": 0.3
+  },
+  "pdf_response": 200,
+  "relocation_scope": "Different directory on the same Windows computer; no second physical computer claimed"
+}

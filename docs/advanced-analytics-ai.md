@@ -1,6 +1,6 @@
 # Advanced analytics and AI expansion
 
-Status: proposed after the MVP release. The current implemented product is the validated historical Python/SQLite recruitment pipeline and five-page Power BI report. No xT model, tactical-role model, LLM, RAG system, AI tool executor or web application has been built. The roadmap prioritizes these capabilities only when they address a useful football problem and can be evaluated.
+Status: the published V1.1 product is the validated historical Python/SQLite recruitment pipeline and five-page Power BI report. V1.2 adds a local web workspace, deterministic custom-weight analysis and bounded LLM tool orchestration under independent review. Expected Threat, spatial action modelling, tactical-role clustering, multi-season integration and retrieval-augmented generation remain proposed. The roadmap prioritizes these capabilities when they address a useful football problem and can be evaluated. See [V1.2 architecture](v1.2/architecture-assessment.md) and [technical reference](v1.2/technical-reference.md).
 
 ## Architecture direction
 

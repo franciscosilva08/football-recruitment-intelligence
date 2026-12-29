@@ -18,3 +18,9 @@ portfolio/v1.0/
 
 **/Recruitment.SemanticModel/definition/expressions.tmdl
 portfolio/v1.1/
+.venv-v12/
+web/node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
+portfolio/v1.2/

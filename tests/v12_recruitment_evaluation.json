@@ -1,0 +1,110 @@
+{
+  "description": "Historical recruitment conversation acceptance cases. Mock expectations validate orchestration; real provider performance is evaluated separately.",
+  "conversations": [
+    {
+      "id": "parejo-follow-up",
+      "turns": [
+        {
+          "message": "Find midfielders under 23 with a similar profile to Dani Parejo.",
+          "kind": "answer",
+          "tools": [
+            "resolve_player_identity",
+            "set_recruitment_scenario"
+          ],
+          "criteria": {
+            "max_age": 22
+          },
+          "top": "Fabián",
+          "confirm": true
+        },
+        {
+          "message": "What if defensive contribution was more important than chance creation?",
+          "kind": "clarification",
+          "tools": [],
+          "criteria": {
+            "max_age": 22,
+            "strategy": "Position default"
+          }
+        },
+        {
+          "message": "Double defensive contribution.",
+          "kind": "answer",
+          "tools": [
+            "simulate_recruitment_strategy"
+          ],
+          "criteria": {
+            "strategy": "Custom",
+            "max_age": 22
+          },
+          "normalized_weight": {
+            "interception_tags_90": 0.23076923076923075
+          },
+          "confirm": true
+        },
+        {
+          "message": "Increase the minimum playing time to 1,500 minutes.",
+          "kind": "answer",
+          "tools": [
+            "set_recruitment_scenario"
+          ],
+          "criteria": {
+            "min_minutes": 1500,
+            "max_age": 22,
+            "strategy": "Custom"
+          },
+          "confirm": true
+        },
+        {
+          "message": "Compare the new shortlist with the original results.",
+          "kind": "answer",
+          "tools": [
+            "compare_recruitment_scenarios"
+          ],
+          "criteria": {
+            "min_minutes": 1500
+          }
+        },
+        {
+          "message": "Generate a scouting report for the three strongest candidates.",
+          "kind": "answer",
+          "tools": [
+            "generate_scouting_report"
+          ],
+          "criteria": {
+            "min_minutes": 1500
+          }
+        }
+      ]
+    },
+    {
+      "id": "scope-and-data",
+      "turns": [
+        {
+          "message": "What is Fabián's current transfer value?",
+          "kind": "unsupported",
+          "tools": [],
+          "criteria": {}
+        },
+        {
+          "message": "Explain the limitations of this comparison.",
+          "kind": "answer",
+          "tools": [
+            "get_data_quality_information"
+          ],
+          "criteria": {}
+        },
+        {
+          "message": "Exclude players from the reference player's club.",
+          "kind": "answer",
+          "tools": [
+            "set_recruitment_scenario"
+          ],
+          "criteria": {
+            "exclude_reference_club": true
+          },
+          "proposal": false
+        }
+      ]
+    }
+  ]
+}

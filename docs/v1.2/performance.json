@@ -1,0 +1,61 @@
+{
+  "dataset": {
+    "source": "Wyscout / Pappalardo and Massucco (2019), CC BY 4.0",
+    "competition": "La Liga",
+    "season": "2017/18",
+    "run_id": "7c04ee831e1cc471f591",
+    "age_reference_date": "2018-05-20"
+  },
+  "measurements": {
+    "snapshot_load_ms": 14.002,
+    "ranking": {
+      "runs": 100,
+      "median_ms": 0.233,
+      "p95_ms": 0.297,
+      "max_ms": 0.372
+    },
+    "custom_ranking": {
+      "runs": 100,
+      "median_ms": 0.429,
+      "p95_ms": 0.471,
+      "max_ms": 0.622
+    },
+    "scenario_comparison": {
+      "runs": 100,
+      "median_ms": 0.972,
+      "p95_ms": 1.058,
+      "max_ms": 1.189
+    },
+    "report_pdf": {
+      "runs": 10,
+      "median_ms": 28.43,
+      "p95_ms": 32.303,
+      "max_ms": 32.303
+    },
+    "report_csv": {
+      "runs": 10,
+      "median_ms": 0.293,
+      "p95_ms": 0.429,
+      "max_ms": 0.429
+    },
+    "http_state_roundtrip": {
+      "runs": 50,
+      "median_ms": 2.154,
+      "p95_ms": 2.583,
+      "max_ms": 4.059
+    },
+    "http_state_server": {
+      "runs": 50,
+      "median_ms": 1.52,
+      "p95_ms": 1.9,
+      "max_ms": 2.73
+    },
+    "http_mock_end_to_end": {
+      "runs": 5,
+      "median_ms": 6.661,
+      "p95_ms": 7.912,
+      "max_ms": 7.912
+    }
+  },
+  "scope": "Single Windows computer, loopback HTTP, no browser paint or paid-provider latency. Mock is scripted."
+}

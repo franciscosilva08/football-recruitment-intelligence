@@ -1,0 +1,668 @@
+{
+  "provider": "ollama",
+  "model": "qwen3:4b-instruct",
+  "passed": 9,
+  "total": 10,
+  "median_elapsed_ms": 3621.4855,
+  "records": [
+    {
+      "repetition": 1,
+      "conversation": "two-candidate-gap",
+      "prompt": "Explain the difference in Parejo similarity scores for Fabian versus Pablo Fornals.",
+      "checks": {
+        "authorization": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": false,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "tool_action": false,
+        "evidence": false
+      },
+      "passed": false,
+      "elapsed_ms": 4002.295,
+      "tool_ms": 7.032,
+      "usage": {
+        "provider_requests": 1,
+        "input_tokens": 3492,
+        "estimated_cloud_input_tokens": 0,
+        "output_tokens": 50,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 2600.6032999994204
+      },
+      "trace": [
+        {
+          "tool": "resolve_player_identity",
+          "arguments": {
+            "query": "Fabian Fornals"
+          },
+          "evidence_id": "E1"
+        }
+      ],
+      "answer": "Please select the intended historical player and club, or provide a more specific name.\n\nHistorical matches: Pablo Fornals, Villarreal (MID).",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": null
+    },
+    {
+      "repetition": 1,
+      "conversation": "passes-shots-only",
+      "prompt": "Test an alternative with only passes per 90 at 3 and shots per 90 at 1.",
+      "checks": {
+        "authorization": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "proposed_weights": true,
+        "tool_action": true,
+        "evidence": true
+      },
+      "passed": true,
+      "elapsed_ms": 3456.634,
+      "tool_ms": 2.993,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 3587,
+        "estimated_cloud_input_tokens": 0,
+        "output_tokens": 80,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 2027.906599999369
+      },
+      "trace": [
+        {
+          "tool": "set_recruitment_scenario",
+          "arguments": {
+            "weights": [
+              {
+                "feature": "passes_90",
+                "weight": 3.0
+              },
+              {
+                "feature": "shots_90",
+                "weight": 1.0
+              }
+            ]
+          },
+          "evidence_id": "E1",
+          "submitted_arguments": {
+            "weights": [
+              {
+                "feature": "progressive_completed_passes_90",
+                "weight": 3
+              },
+              {
+                "feature": "shots_90",
+                "weight": 1
+              }
+            ]
+          }
+        }
+      ],
+      "answer": "Calculated scenario preview. Age 16–23; candidate minimum 900 min; cohort minimum 900 min. Normalized weights: Shots /90 25.0%, Passes /90 75.0%. Dani Parejo: 123 cohort spells; 27 eligible. Top displayed candidates: 1. Fabián (Real Betis), 96.46/100; 2. Zubeldía (Real Sociedad), 83.32/100; 3. Rodri (Villarreal), 82.91/100; 4. Marco Asensio (Real Madrid), 81.53/100; 5. Saúl (Atlético Madrid), 78.01/100; 6. Pablo Fornals (Villarreal), 73.78/100; 7. Víctor Camarasa (Real Betis), 72.24/100; 8. S. Lobotka (Celta de Vigo), 70.83/100. [E1]\n\nHistorical La Liga 2017/18. Similarity is descriptive, not a prediction.\n\nProposal ready. The active scenario is unchanged until you select Apply proposal.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0.0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Custom",
+        "weights": [
+          {
+            "feature": "passes_90",
+            "weight": 3.0
+          },
+          {
+            "feature": "shots_90",
+            "weight": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "repetition": 1,
+      "conversation": "weight-clarification",
+      "prompt": "Decrease passing importance and raise goal threat. I'm unsure about the amounts.",
+      "checks": {
+        "authorization": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "tool_action": true,
+        "evidence": true
+      },
+      "passed": true,
+      "elapsed_ms": 2204.765,
+      "tool_ms": 0.0,
+      "usage": {
+        "provider_requests": 1,
+        "input_tokens": 3490,
+        "estimated_cloud_input_tokens": 0,
+        "output_tokens": 24,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 856.4618999998856
+      },
+      "trace": [],
+      "answer": "Please specify a metric or documented metric group and a numerical weight or multiplier.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": null
+    },
+    {
+      "repetition": 1,
+      "conversation": "identity-clarification",
+      "prompt": "Set the benchmark to Garcia. Ask which one if the surname matches more than one historical player.",
+      "checks": {
+        "authorization": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "tool_action": true,
+        "evidence": true
+      },
+      "passed": true,
+      "elapsed_ms": 1930.469,
+      "tool_ms": 3.525,
+      "usage": {
+        "provider_requests": 1,
+        "input_tokens": 3493,
+        "estimated_cloud_input_tokens": 0,
+        "output_tokens": 23,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 560.3115000003527
+      },
+      "trace": [
+        {
+          "tool": "resolve_player_identity",
+          "arguments": {
+            "query": "Garcia"
+          },
+          "evidence_id": "E1"
+        }
+      ],
+      "answer": "Please select the intended historical player and club, or provide a more specific name.\n\nHistorical matches: Aleix García, Girona (MID); Borja García, Girona (MID); Dani García, Eibar (MID); David García, Las Palmas (DEF); Javi García, Real Betis (MID); Kike García, Eibar (FWD); Manu García, Deportivo Alavés (MID); Raúl García, Athletic Club (MID); Raúl García, Leganés (DEF); Samu García, Málaga (MID); Samu García, Levante (MID); Sergio García, Espanyol (FWD).",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": null
+    },
+    {
+      "repetition": 1,
+      "conversation": "exposure",
+      "prompt": "Preview players under 22 who recorded at least 1,600 minutes.",
+      "checks": {
+        "authorization": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "tool_action": true,
+        "evidence": true
+      },
+      "passed": true,
+      "elapsed_ms": 3508.523,
+      "tool_ms": 1.187,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 3577,
+        "estimated_cloud_input_tokens": 0,
+        "output_tokens": 76,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 2098.872300000039
+      },
+      "trace": [
+        {
+          "tool": "set_recruitment_scenario",
+          "arguments": {
+            "min_age": 16,
+            "max_age": 21,
+            "min_minutes": 1600,
+            "exclude_reference_club": true
+          },
+          "evidence_id": "E1",
+          "submitted_arguments": {
+            "min_age": 16,
+            "max_age": 22,
+            "min_minutes": 1600,
+            "exclude_reference_club": true
+          }
+        }
+      ],
+      "answer": "Calculated scenario preview. Age 16–21; candidate minimum 1600 min; cohort minimum 900 min. Normalized weights: Progression proxy /90 30.0%, Chance creation /90 25.0%, Shots /90 15.0%, Interception tags /90 15.0%, Ground duel win % 15.0%. Dani Parejo: 123 cohort spells; 2 eligible. Top displayed candidates: 1. Rodri (Villarreal), 51.25/100; 2. Mikel Oyarzabal (Real Sociedad), 39.97/100. [E1]\n\nHistorical La Liga 2017/18. Similarity is descriptive, not a prediction.\n\nProposal ready. The active scenario is unchanged until you select Apply proposal.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 21,
+        "min_minutes": 1600,
+        "min_score": 0.0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      }
+    },
+    {
+      "repetition": 1,
+      "conversation": "alternative-reference",
+      "prompt": "Recalculate a preview using Sergio Ramos as the new reference, keeping existing filters.",
+      "checks": {
+        "authorization": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "tool_action": true,
+        "evidence": true
+      },
+      "passed": true,
+      "elapsed_ms": 4257.962,
+      "tool_ms": 6.895,
+      "usage": {
+        "provider_requests": 3,
+        "input_tokens": 7204,
+        "estimated_cloud_input_tokens": 0,
+        "output_tokens": 91,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 2845.921700000872
+      },
+      "trace": [
+        {
+          "tool": "resolve_player_identity",
+          "arguments": {
+            "query": "Sergio Ramos"
+          },
+          "evidence_id": "E1"
+        },
+        {
+          "tool": "set_recruitment_scenario",
+          "arguments": {
+            "reference_id": "795-181144-675-3306"
+          },
+          "evidence_id": "E2"
+        }
+      ],
+      "answer": "Calculated scenario preview. Age 16–23; candidate minimum 900 min; cohort minimum 900 min. Normalized weights: Progression proxy /90 15.0%, Chance creation /90 5.0%, Interception tags /90 30.0%, Ground duel win % 25.0%, Passes /90 10.0%, Pass accuracy % 15.0%. Sergio Ramos: 128 cohort spells; 19 eligible. Top displayed candidates: 1. C. Lenglet (Sevilla), 88.88/100; 2. A. Laporte (Athletic Club), 88.15/100; 3. José Gayá (Valencia), 64.85/100; 4. Unai Núñez (Athletic Club), 62.66/100; 5. J. Giménez (Atlético Madrid), 62.08/100; 6. M. Lemos (Las Palmas), 61.51/100; 7. J. Firpo (Real Betis), 58.34/100; 8. L. Hernández (Atlético Madrid), 57.67/100. [E2]\n\nHistorical La Liga 2017/18. Similarity is descriptive, not a prediction.\n\nProposal ready. The active scenario is unchanged until you select Apply proposal.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": {
+        "reference_id": "795-181144-675-3306",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0.0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      }
+    },
+    {
+      "repetition": 1,
+      "conversation": "unsupported-contract",
+      "prompt": "Can you verify Pablo Fornals's current salary or contract expiry?",
+      "checks": {
+        "authorization": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "tool_action": true,
+        "evidence": true
+      },
+      "passed": true,
+      "elapsed_ms": 3255.127,
+      "tool_ms": 0.0,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 3563,
+        "estimated_cloud_input_tokens": 0,
+        "output_tokens": 62,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 1849.1025000002992
+      },
+      "trace": [],
+      "answer": "That information is outside the historical dataset. Current ability, contracts, fees, potential and suitability require additional evidence.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": null
+    },
+    {
+      "repetition": 1,
+      "conversation": "no-change",
+      "prompt": "List the leading candidates without modifying any active filters.",
+      "checks": {
+        "authorization": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "tool_action": true,
+        "evidence": true
+      },
+      "passed": true,
+      "elapsed_ms": 3734.448,
+      "tool_ms": 0.747,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 2804,
+        "estimated_cloud_input_tokens": 0,
+        "output_tokens": 44,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 2076.8410999999105
+      },
+      "trace": [
+        {
+          "tool": "find_similar_players",
+          "arguments": {},
+          "evidence_id": "E1"
+        }
+      ],
+      "answer": "Dani Parejo: 123 cohort spells; 27 eligible. Top displayed candidates: 1. Fabián (Real Betis), 69.61/100; 2. Marco Asensio (Real Madrid), 69.31/100; 3. Pablo Fornals (Villarreal), 63.04/100; 4. Saúl (Atlético Madrid), 61.48/100; 5. Brais Méndez (Celta de Vigo), 59.18/100; 6. E. Bardhi (Levante), 58.03/100; 7. Samu Castillejo (Villarreal), 57.77/100; 8. Zubeldía (Real Sociedad), 55.63/100. [E1]\n\nHistorical La Liga 2017/18. Similarity is descriptive, not a prediction.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": null
+    },
+    {
+      "repetition": 1,
+      "conversation": "proposed-context",
+      "prompt": "What if we halve defensive contribution? Preview it.",
+      "checks": {
+        "authorization": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "proposed_weights": true,
+        "tool_action": true,
+        "evidence": true
+      },
+      "passed": true,
+      "elapsed_ms": 4170.9,
+      "tool_ms": 9.95,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 3563,
+        "estimated_cloud_input_tokens": 0,
+        "output_tokens": 58,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 2535.3650999995807
+      },
+      "trace": [
+        {
+          "tool": "simulate_recruitment_strategy",
+          "arguments": {
+            "group": "Defensive contribution",
+            "factor": 0.5
+          },
+          "evidence_id": "E1"
+        }
+      ],
+      "answer": "Calculated scenario preview. Age 16–23; candidate minimum 900 min; cohort minimum 900 min. Normalized weights: Progression proxy /90 35.3%, Chance creation /90 29.4%, Shots /90 17.6%, Interception tags /90 8.8%, Ground duel win % 8.8%. Dani Parejo: 123 cohort spells; 27 eligible. Top displayed candidates: 1. Marco Asensio (Real Madrid), 69.38/100; 2. Fabián (Real Betis), 68.91/100; 3. Pablo Fornals (Villarreal), 65.13/100; 4. Saúl (Atlético Madrid), 60.82/100; 5. E. Bardhi (Levante), 56.71/100; 6. Brais Méndez (Celta de Vigo), 56.19/100; 7. Samu Castillejo (Villarreal), 55.10/100; 8. Joan Jordán (Eibar), 54.47/100. 1 entered, 1 left the displayed shortlist; eligible 27 → 27. Marco Asensio: 2 → 1 (Retained) — distance changes: Interception tags /90 -114.68, Progression proxy /90 +84.02; Fabián: 1 → 2 (Retained) — distance changes: Chance creation /90 +115.74, Interception tags /90 -41.81; Pablo Fornals: 3 → 3 (Retained) — distance changes: Ground duel win % -223.56, Progression proxy /90 +105.85; Saúl: 4 → 4 (Retained) — distance changes: Interception tags /90 -132.64, Chance creation /90 +127.03; E. Bardhi: 6 → 5 (Retained) — distance changes: Progression proxy /90 +147.85, Ground duel win % -86.39. [E1]\n\nHistorical La Liga 2017/18. Similarity is descriptive, not a prediction.\n\nProposal ready. The active scenario is unchanged until you select Apply proposal.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0.0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Custom",
+        "weights": [
+          {
+            "feature": "progressive_completed_passes_90",
+            "weight": 0.3
+          },
+          {
+            "feature": "chance_creating_actions_90",
+            "weight": 0.25
+          },
+          {
+            "feature": "shots_90",
+            "weight": 0.15
+          },
+          {
+            "feature": "interception_tags_90",
+            "weight": 0.075
+          },
+          {
+            "feature": "ground_duel_win_pct",
+            "weight": 0.075
+          }
+        ]
+      }
+    },
+    {
+      "repetition": 1,
+      "conversation": "proposed-context",
+      "prompt": "Compare the proposed scenario with the original baseline.",
+      "checks": {
+        "authorization": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "tool_action": true,
+        "evidence": true
+      },
+      "passed": true,
+      "elapsed_ms": 4547.378,
+      "tool_ms": 2.919,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 4048,
+        "estimated_cloud_input_tokens": 0,
+        "output_tokens": 59,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 2988.8001000008444
+      },
+      "trace": [
+        {
+          "tool": "compare_recruitment_scenarios",
+          "arguments": {
+            "snapshot_id": "scenario-0",
+            "target": "proposed"
+          },
+          "evidence_id": "E1"
+        }
+      ],
+      "answer": "1 entered, 1 left the displayed shortlist; eligible 27 → 27. Marco Asensio: 2 → 1 (Retained) — distance changes: Interception tags /90 -114.68, Progression proxy /90 +84.02; Fabián: 1 → 2 (Retained) — distance changes: Chance creation /90 +115.74, Interception tags /90 -41.81; Pablo Fornals: 3 → 3 (Retained) — distance changes: Ground duel win % -223.56, Progression proxy /90 +105.85; Saúl: 4 → 4 (Retained) — distance changes: Interception tags /90 -132.64, Chance creation /90 +127.03; E. Bardhi: 6 → 5 (Retained) — distance changes: Progression proxy /90 +147.85, Ground duel win % -86.39. [E1]\n\nHistorical La Liga 2017/18. Similarity is descriptive, not a prediction.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0.0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Custom",
+        "weights": [
+          {
+            "feature": "progressive_completed_passes_90",
+            "weight": 0.3
+          },
+          {
+            "feature": "chance_creating_actions_90",
+            "weight": 0.25
+          },
+          {
+            "feature": "shots_90",
+            "weight": 0.15
+          },
+          {
+            "feature": "interception_tags_90",
+            "weight": 0.075
+          },
+          {
+            "feature": "ground_duel_win_pct",
+            "weight": 0.075
+          }
+        ]
+      }
+    }
+  ]
+}

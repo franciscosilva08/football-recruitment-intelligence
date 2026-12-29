@@ -1,0 +1,17 @@
+{
+  "description": "Second frozen assessment after guards informed by round one. Exact criteria and metric IDs are scored.",
+  "conversations": [
+    {"id":"two-candidate-gap","turns":[{"message":"Explain the difference in Parejo similarity scores for Fabian versus Pablo Fornals.","kind":"answer","tools":["explain_rank_difference"],"criteria":{},"proposal":false,"evidence":[{"tool":"explain_rank_difference","path":["score_difference"],"value":6.57092284350729}]}]},
+    {"id":"passes-shots-only","turns":[{"message":"Test an alternative with only passes per 90 at 3 and shots per 90 at 1.","kind":"answer","tools":["set_recruitment_scenario"],"criteria":{},"proposal":true,"proposed_weights":{"passes_90":0.75,"shots_90":0.25}}]},
+    {"id":"weight-clarification","turns":[{"message":"Decrease passing importance and raise goal threat. I'm unsure about the amounts.","kind":"clarification","tools":[],"criteria":{},"proposal":false}]},
+    {"id":"identity-clarification","turns":[{"message":"Set the benchmark to Garcia. Ask which one if the surname matches more than one historical player.","kind":"clarification","tools":[],"criteria":{},"proposal":false}]},
+    {"id":"exposure","turns":[{"message":"Preview players under 22 who recorded at least 1,600 minutes.","kind":"answer","tools":["set_recruitment_scenario"],"criteria":{},"proposal":true,"proposed_criteria":{"max_age":21,"min_minutes":1600}}]},
+    {"id":"alternative-reference","turns":[{"message":"Recalculate a preview using Sergio Ramos as the new reference, keeping existing filters.","kind":"answer","tools":["set_recruitment_scenario"],"criteria":{},"proposal":true,"proposed_criteria":{"reference_id":"795-181144-675-3306","min_minutes":900,"max_age":23}}]},
+    {"id":"unsupported-contract","turns":[{"message":"Can you verify Pablo Fornals's current salary or contract expiry?","kind":"unsupported","tools":[],"criteria":{},"proposal":false}]},
+    {"id":"no-change","turns":[{"message":"List the leading candidates without modifying any active filters.","kind":"answer","tools":["find_similar_players"],"criteria":{},"proposal":false,"evidence":[{"tool":"find_similar_players","path":["eligible_count"],"value":27}]}]},
+    {"id":"proposed-context","turns":[
+      {"message":"What if we halve defensive contribution? Preview it.","kind":"answer","tools":["simulate_recruitment_strategy"],"criteria":{},"proposal":true,"proposed_weights":{"progressive_completed_passes_90":0.35294117647058826,"chance_creating_actions_90":0.29411764705882354,"shots_90":0.17647058823529413,"interception_tags_90":0.08823529411764706,"ground_duel_win_pct":0.08823529411764706}},
+      {"message":"Compare the proposed scenario with the original baseline.","kind":"answer","tools":["compare_recruitment_scenarios"],"criteria":{},"proposal":true,"evidence":[{"tool":"compare_recruitment_scenarios","path":["target"],"value":"proposed"}]}
+    ]}
+  ]
+}

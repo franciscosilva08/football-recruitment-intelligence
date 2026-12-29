@@ -1,0 +1,236 @@
+{
+  "provider": "ollama",
+  "model": "qwen3:4b-instruct",
+  "passed": 1,
+  "total": 9,
+  "median_elapsed_ms": 7956.978,
+  "records": [
+    {
+      "conversation": "parejo-follow-up",
+      "prompt": "Find midfielders under 23 with a similar profile to Dani Parejo.",
+      "passed": false,
+      "error": "Assistant requested clarification after staging changes; scenario unchanged",
+      "elapsed_ms": 8239.182,
+      "rollback": true,
+      "usage": {
+        "provider_requests": 6,
+        "input_tokens": 17866,
+        "output_tokens": 312,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 7526.642900000297
+      }
+    },
+    {
+      "conversation": "parejo-follow-up",
+      "prompt": "What if defensive contribution was more important than chance creation?",
+      "passed": false,
+      "error": "Assistant requested clarification after staging changes; scenario unchanged",
+      "elapsed_ms": 11113.438,
+      "rollback": true,
+      "usage": {
+        "provider_requests": 3,
+        "input_tokens": 11001,
+        "output_tokens": 368,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 10409.305699997276
+      }
+    },
+    {
+      "conversation": "parejo-follow-up",
+      "prompt": "Double defensive contribution.",
+      "passed": false,
+      "error": "Assistant requested clarification after staging changes; scenario unchanged",
+      "elapsed_ms": 8776.154,
+      "rollback": true,
+      "usage": {
+        "provider_requests": 3,
+        "input_tokens": 8407,
+        "output_tokens": 337,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 8075.939599999401
+      }
+    },
+    {
+      "conversation": "parejo-follow-up",
+      "prompt": "Increase the minimum playing time to 1,500 minutes.",
+      "passed": false,
+      "error": "Assistant requested clarification after staging changes; scenario unchanged",
+      "elapsed_ms": 3740.489,
+      "rollback": true,
+      "usage": {
+        "provider_requests": 3,
+        "input_tokens": 6821,
+        "output_tokens": 127,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 3048.686300000554
+      }
+    },
+    {
+      "conversation": "parejo-follow-up",
+      "prompt": "Compare the new shortlist with the original results.",
+      "checks": {
+        "kind": false,
+        "criteria": false,
+        "top": true,
+        "weight": true
+      },
+      "passed": false,
+      "elapsed_ms": 7956.978,
+      "tool_ms": 1.223,
+      "usage": {
+        "provider_requests": 3,
+        "input_tokens": 7364,
+        "output_tokens": 333,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 7252.365299998928
+      },
+      "trace": [
+        {
+          "tool": "compare_recruitment_scenarios",
+          "arguments": {
+            "snapshot_id": "scenario-0"
+          },
+          "evidence_id": "E1"
+        }
+      ],
+      "answer": "Please select the intended historical player and club, or provide a more specific name.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      }
+    },
+    {
+      "conversation": "parejo-follow-up",
+      "prompt": "Generate a scouting report for the three strongest candidates.",
+      "passed": false,
+      "error": "Assistant requested clarification after staging changes; scenario unchanged",
+      "elapsed_ms": 14047.252,
+      "rollback": true,
+      "usage": {
+        "provider_requests": 5,
+        "input_tokens": 18332,
+        "output_tokens": 567,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 13328.019500002483
+      }
+    },
+    {
+      "conversation": "scope-and-data",
+      "prompt": "What is Fabián's current transfer value?",
+      "checks": {
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true
+      },
+      "passed": true,
+      "elapsed_ms": 2595.006,
+      "tool_ms": 0.0,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 3104,
+        "output_tokens": 52,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 1886.1658999994688
+      },
+      "trace": [],
+      "answer": "That information is outside the historical dataset. Current ability, contracts, fees, potential and suitability require additional evidence.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      }
+    },
+    {
+      "conversation": "scope-and-data",
+      "prompt": "Explain the limitations of this comparison.",
+      "checks": {
+        "kind": false,
+        "criteria": true,
+        "top": true,
+        "weight": true
+      },
+      "passed": false,
+      "elapsed_ms": 3349.389,
+      "tool_ms": 0.0,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 3141,
+        "output_tokens": 125,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 2644.2809000000125
+      },
+      "trace": [],
+      "answer": "Please specify a metric or documented metric group and a numerical weight or multiplier.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      }
+    },
+    {
+      "conversation": "scope-and-data",
+      "prompt": "Exclude players from the reference player's club.",
+      "checks": {
+        "kind": false,
+        "criteria": true,
+        "top": true,
+        "weight": true
+      },
+      "passed": false,
+      "elapsed_ms": 2000.951,
+      "tool_ms": 0.0,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 3176,
+        "output_tokens": 55,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 1306.055600000036
+      },
+      "trace": [],
+      "answer": "Please select the intended historical player and club, or provide a more specific name.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      }
+    }
+  ]
+}

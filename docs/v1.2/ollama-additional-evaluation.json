@@ -1,0 +1,293 @@
+{
+  "provider": "ollama",
+  "model": "qwen3:4b-instruct",
+  "passed": 4,
+  "total": 4,
+  "median_elapsed_ms": 6071.069,
+  "records": [
+    {
+      "conversation": "independent-comparison",
+      "prompt": "Compare Fabián with Pablo Fornals using the active metric weighting.",
+      "checks": {
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "tool_action": true,
+        "evidence": true
+      },
+      "passed": true,
+      "elapsed_ms": 5852.386,
+      "tool_ms": 9.196,
+      "usage": {
+        "provider_requests": 3,
+        "input_tokens": 7007,
+        "output_tokens": 140,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 4299.409300001571
+      },
+      "trace": [
+        {
+          "tool": "resolve_player_identity",
+          "arguments": {
+            "query": "Fabián"
+          },
+          "evidence_id": "E1"
+        },
+        {
+          "tool": "resolve_player_identity",
+          "arguments": {
+            "query": "Pablo Fornals"
+          },
+          "evidence_id": "E2"
+        },
+        {
+          "tool": "compare_players",
+          "arguments": {
+            "peer_id": "795-181144-682-399676",
+            "reference_id": "795-181144-684-346195"
+          },
+          "evidence_id": "E3"
+        }
+      ],
+      "answer": "Fabián and Pablo Fornals: 64.37/100; cohort 123. Largest weighted percentile distance components: Interception tags /90 (73.2 vs 18.7, weight 15.0%, contribution 445.07); Chance creation /90 (43.1 vs 79.7, weight 25.0%, contribution 334.62); Progression proxy /90 (83.7 vs 53.7, weight 30.0%, contribution 271.47). [E3]\n\nHistorical La Liga 2017/18. Similarity is descriptive, not a prediction.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      }
+    },
+    {
+      "conversation": "ranking-explanation",
+      "prompt": "Why is Fabián ranked above Marco Asensio for Parejo?",
+      "checks": {
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "tool_action": true,
+        "evidence": true
+      },
+      "passed": true,
+      "elapsed_ms": 8311.66,
+      "tool_ms": 15.545,
+      "usage": {
+        "provider_requests": 4,
+        "input_tokens": 6812,
+        "output_tokens": 246,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 6865.20589999418
+      },
+      "trace": [
+        {
+          "tool": "resolve_player_identity",
+          "arguments": {
+            "query": "Fabián"
+          },
+          "evidence_id": "E1"
+        },
+        {
+          "tool": "resolve_player_identity",
+          "arguments": {
+            "query": "Marco Asensio"
+          },
+          "evidence_id": "E2"
+        },
+        {
+          "tool": "get_player_profile",
+          "arguments": {
+            "spell_id": "795-181144-684-346195",
+            "cohort_minimum": 900
+          },
+          "evidence_id": "E3"
+        },
+        {
+          "tool": "get_player_profile",
+          "arguments": {
+            "spell_id": "795-181144-675-288091",
+            "cohort_minimum": 900
+          },
+          "evidence_id": "E4"
+        },
+        {
+          "tool": "explain_rank_difference",
+          "arguments": {
+            "first_id": "795-181144-684-346195",
+            "second_id": "795-181144-675-288091"
+          },
+          "evidence_id": "E5"
+        }
+      ],
+      "answer": "Fabián 69.61 vs Marco Asensio 69.31 against Dani Parejo; score difference +0.31. Largest metric distance differences (second minus first): Chance creation /90 -655.20; Progression proxy /90 +411.86; Interception tags /90 +176.98. Positive values favour the first player's resemblance. [E5]\n\nHistorical La Liga 2017/18. Similarity is descriptive, not a prediction.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      }
+    },
+    {
+      "conversation": "defender-screening",
+      "prompt": "Find defenders aged 22 or younger with high defensive contribution, using at least 900 minutes and no reference player.",
+      "checks": {
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "tool_action": true,
+        "evidence": true
+      },
+      "passed": true,
+      "elapsed_ms": 3533.217,
+      "tool_ms": 2.555,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 1605,
+        "output_tokens": 81,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 2107.131599994318
+      },
+      "trace": [
+        {
+          "tool": "screen_position",
+          "arguments": {
+            "position": "DEF",
+            "strategy": "Defensive contribution",
+            "max_age": 22,
+            "min_minutes": 900,
+            "cohort_minimum": 900
+          },
+          "evidence_id": "E1"
+        }
+      ],
+      "answer": "14 eligible; weighted percentile activity index: Mario Hermoso 77.5; Unai Núñez 74.5; C. Lenglet 53.9; Rubén Duarte 53.3; José Gayá 45.4. This is descriptive activity. [E1]\n\nHistorical La Liga 2017/18. Similarity is descriptive, not a prediction.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      }
+    },
+    {
+      "conversation": "custom-individual-weights",
+      "prompt": "Use custom weights: passes per 90 weight 3, interception tags per 90 weight 7, and all other metrics zero.",
+      "checks": {
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "tool_action": true,
+        "evidence": true
+      },
+      "passed": true,
+      "elapsed_ms": 6289.752,
+      "tool_ms": 1.572,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 3430,
+        "output_tokens": 147,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 4907.098800002132
+      },
+      "trace": [
+        {
+          "tool": "set_recruitment_scenario",
+          "arguments": {
+            "weights": [
+              {
+                "feature": "passes_90",
+                "weight": 3
+              },
+              {
+                "feature": "interception_tags_90",
+                "weight": 7
+              },
+              {
+                "feature": "progressive_completed_passes_90",
+                "weight": 0
+              },
+              {
+                "feature": "chance_creating_actions_90",
+                "weight": 0
+              },
+              {
+                "feature": "shots_90",
+                "weight": 0
+              },
+              {
+                "feature": "ground_duel_win_pct",
+                "weight": 0
+              }
+            ]
+          },
+          "evidence_id": "E1"
+        }
+      ],
+      "answer": "Applied scenario. Age 16–23; candidate minimum 900 min; cohort minimum 900 min. Normalized weights: Interception tags /90 70.0%, Passes /90 30.0%. Dani Parejo: 123 cohort spells; 27 eligible. Top displayed candidates: 1. S. Lobotka (Celta de Vigo), 86.80/100; 2. Zubeldía (Real Sociedad), 83.74/100; 3. Fabián (Real Betis), 78.12/100; 4. Joan Jordán (Eibar), 77.35/100; 5. Víctor Camarasa (Real Betis), 77.08/100; 6. Brais Méndez (Celta de Vigo), 75.62/100; 7. F. Valverde (Deportivo La Coruña), 75.47/100; 8. Pablo Fornals (Villarreal), 71.54/100. [E1]\n\nHistorical La Liga 2017/18. Similarity is descriptive, not a prediction.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0.0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Custom",
+        "weights": [
+          {
+            "feature": "passes_90",
+            "weight": 3.0
+          },
+          {
+            "feature": "interception_tags_90",
+            "weight": 7.0
+          },
+          {
+            "feature": "progressive_completed_passes_90",
+            "weight": 0.0
+          },
+          {
+            "feature": "chance_creating_actions_90",
+            "weight": 0.0
+          },
+          {
+            "feature": "shots_90",
+            "weight": 0.0
+          },
+          {
+            "feature": "ground_duel_win_pct",
+            "weight": 0.0
+          }
+        ]
+      }
+    }
+  ]
+}
