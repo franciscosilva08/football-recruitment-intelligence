@@ -66,6 +66,8 @@ Each version must answer a genuine football or user problem and preserve the det
 
 ## V1.2 revised priority — AI-assisted recruitment application
 
+V1.2.1 is a local UX review milestone covering the Home page, conversation workspace, structured evidence and explicit first-reference confirmation. The published V1.2.0 release and historical analytics remain the benchmark. [V1.2.1 review](v1.2.1/ux-redesign.md)
+
 The owner postponed multi-league and multi-season expansion. V1.2 adds an on-demand custom weighting service, explicit recruitment state, typed tools, local-first FastAPI/React/TypeScript workspace, deterministic exportable reports, provider-independent mock/OpenAI/Ollama integrations, bounded execution, evaluation and security validation. V1.1 Power BI and analytical reproduction remain the verified baseline. Paid model calls and public V1.2 publication require separate owner approval. See [V1.2 architecture assessment](v1.2/architecture-assessment.md).
 
 - V1.2 implementation: local feature branch; on-demand engine, typed API, deterministic reports and React workspace implemented. All 78 Python tests, three browser acceptance journeys, 9/9 scripted cases and 13/13 final real local Qwen3 Instruct development acceptance cases passed. The full V1.1 source pipeline was regenerated with all 38 export hashes identical. See [the final V1.2 review](v1.2/final-review.md). Independent review, paid OpenAI validation and publication require separate acceptance or owner approval.

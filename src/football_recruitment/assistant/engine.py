@@ -89,6 +89,10 @@ def resolved_weights(group, scenario):
     return name, {f: norm[f] for f in FEATURES if f in norm}
 
 
+class ReferenceRequired(ValueError):
+    """This analytical operation needs a reference player."""
+
+
 class RecruitmentEngine:
     def __init__(self, source=DEFAULT_SOURCE):
         self.source = Path(source)
@@ -186,6 +190,12 @@ class RecruitmentEngine:
         return resolved_weights(group, scenario)
 
     def patch(self, current, patch: ScenarioPatch):
+        if current is None:
+            if not patch.reference_id:
+                raise ReferenceRequired(
+                    "Select a reference player to start this analysis."
+                )
+            current = Scenario(reference_id=patch.reference_id)
         data = current.model_dump()
         updates = patch.model_dump(exclude_unset=True)
         explicit_peer = "peer_id" in patch.model_fields_set
@@ -221,6 +231,10 @@ class RecruitmentEngine:
         return result
 
     def adjust(self, scenario, adjustment: GroupAdjustment):
+        if scenario is None:
+            raise ReferenceRequired(
+                "Select a reference player before changing weights."
+            )
         _, weights = self.validate(scenario)
         selected = set(METRIC_GROUPS[adjustment.group]) & weights.keys()
         if not selected:
@@ -236,6 +250,8 @@ class RecruitmentEngine:
         return self.patch(scenario, ScenarioPatch(weights=revised))
 
     def _ranking(self, scenario):
+        if scenario is None:
+            raise ReferenceRequired("Select a reference player to start this analysis.")
         name, weights = self.validate(scenario)
         reference = self.profiles[scenario.reference_id]
         by_id, ranks, incomplete = self.population(
@@ -342,6 +358,9 @@ class RecruitmentEngine:
         }
 
     def compare_scenarios(self, before, after):
+        if before is None or after is None:
+            raise ReferenceRequired("Select two recruitment scenarios to compare.")
+
         def indexed(scenario):
             *_, ordered, eligible = self._ranking(scenario)
             return (

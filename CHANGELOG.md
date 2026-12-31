@@ -1,5 +1,10 @@
 ﻿# Changelog
 
+## V1.2.1 local review
+
+- Added an empty Home experience, an explicit Parejo demonstration, and a dedicated assistant with structured analytical evidence and confirmation.
+- Preserved the historical analytical baseline, offline manual workflow and provider safeguards. Captured desktop and mobile regression evidence.
+
 ## V1.2.0 — December 2026
 
 - Added an on-demand recruitment engine using the verified V1.1 complete-case percentile cohorts, all position-specific presets and arbitrary normalized weights.

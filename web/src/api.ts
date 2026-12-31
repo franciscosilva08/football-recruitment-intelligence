@@ -1,11 +1,17 @@
 export class Api {
   session = "";
-  async request<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  async request<T>(
+    path: string,
+    method = "GET",
+    body?: unknown,
+    headers?: Record<string, string>,
+  ): Promise<T> {
     const response = await fetch("/api" + path, {
       method,
       headers: {
         "Content-Type": "application/json",
         ...(this.session ? { "X-Session-Id": this.session } : {}),
+        ...headers,
       },
       ...(method !== "GET" ? { body: JSON.stringify(body ?? {}) } : {}),
     });

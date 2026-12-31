@@ -31,7 +31,7 @@ export interface Scenario {
 }
 export interface Snapshot {
   id: string;
-  scenario: Scenario;
+  scenario: Scenario | null;
   label: string;
 }
 export interface Dataset {
@@ -132,24 +132,35 @@ export interface State {
   proposal: {
     id: string;
     base_id: string;
-    comparison: Sensitivity;
+    scenario: Scenario;
+    peer: Player | null;
+    comparison: Sensitivity | null;
     results: Results;
   } | null;
   previous: Snapshot | null;
   recent: Snapshot[];
-  results: Results;
+  results: Results | null;
   comparison: Comparison | null;
   sensitivity: Sensitivity | null;
   settings: Settings;
+  provider_preferences?: Partial<Record<Provider, Settings>>;
+  openai_totals?: { requests: number; estimated_cost_usd: number } | null;
   usage: Usage;
   messages: {
+    id: string;
     role: string;
     content: string;
+    kind?: Reply["kind"];
+    snapshot_id?: string;
     provider?: Provider;
     evidence?: Reply["evidence"];
     trace?: Reply["trace"];
   }[];
 }
+export type ActiveState = State & {
+  current: Snapshot & { scenario: Scenario };
+  results: Results;
+};
 export interface Reply {
   kind: string;
   message: string;

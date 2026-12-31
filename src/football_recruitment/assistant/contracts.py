@@ -85,6 +85,7 @@ class Settings(Contract):
 class AssistantRequest(Contract):
     message: Annotated[str, Field(min_length=1, max_length=1500)]
     read_only: bool = False
+    view: Literal["assistant", "recruitment", "comparison", "simulation"] | None = None
 
 
 class ProposalDecision(Contract):

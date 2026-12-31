@@ -24,7 +24,9 @@ def report_data(engine, workspace, objective, count):
     comparisons = [engine.compare(scenario, p["spell_id"]) for p in candidates]
     previous = workspace.previous()
     sensitivity = (
-        engine.compare_scenarios(previous.scenario, scenario) if previous else None
+        engine.compare_scenarios(previous.scenario, scenario)
+        if previous and previous.scenario
+        else None
     )
     if sensitivity is None:
         # A clearly labeled equal-weight comparison, computed from the same cohort and filters.

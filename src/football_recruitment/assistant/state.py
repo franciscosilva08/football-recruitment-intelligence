@@ -1,5 +1,6 @@
 """Bounded, server-owned local sessions and transactional scenario changes."""
 
+import json
 from copy import deepcopy
 from dataclasses import dataclass, field
 from threading import RLock
@@ -12,16 +13,58 @@ MAX_RECENT = 8
 MAX_CHAT = 12
 
 
+class LocalPreferences:
+    """Persist only provider settings in the ignored local data directory."""
+
+    def __init__(self, path, default):
+        self.path = path
+        self.default = default
+        self.lock = RLock()
+
+    def load(self):
+        with self.lock:
+            try:
+                data = json.loads(self.path.read_text(encoding="utf-8"))
+                settings = {
+                    key: Settings.model_validate(value)
+                    for key, value in data["providers"].items()
+                }
+                if any(key != value.provider for key, value in settings.items()):
+                    raise ValueError("Invalid saved providers")
+                return settings[data["selected"]], settings
+            except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                return self.default, {self.default.provider: self.default}
+
+    def save(self, settings):
+        with self.lock:
+            _, previous = self.load()
+            previous[settings.provider] = settings
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            temporary = self.path.with_suffix(".tmp")
+            temporary.write_text(
+                json.dumps(
+                    {
+                        "selected": settings.provider,
+                        "providers": {
+                            key: value.model_dump() for key, value in previous.items()
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            temporary.replace(self.path)
+
+
 @dataclass
 class Snapshot:
     id: str
-    scenario: Scenario
+    scenario: Scenario | None
     label: str
 
     def to_dict(self):
         return {
             "id": self.id,
-            "scenario": self.scenario.model_dump(),
+            "scenario": self.scenario.model_dump() if self.scenario else None,
             "label": self.label,
         }
 
@@ -40,7 +83,9 @@ class Workspace:
     @classmethod
     def create(cls, scenario):
         snap = Snapshot(
-            "scenario-0", scenario.model_copy(deep=True), "Original demonstration"
+            "scenario-0",
+            scenario.model_copy(deep=True) if scenario else None,
+            "Original demonstration" if scenario else "Empty workspace",
         )
         return cls(snap, snap, [snap])
 
@@ -55,6 +100,8 @@ class Workspace:
         self.undo_stack = (self.undo_stack + [self.current])[-MAX_RECENT:]
         self.revision += 1
         self.current = Snapshot(f"scenario-{self.revision}", scenario, label)
+        if scenario is not None and self.original.scenario is None:
+            self.original = self.current
         self.recent = (self.recent + [self.current])[-MAX_RECENT:]
         return self.current
 
@@ -67,7 +114,10 @@ class Workspace:
         return self.current
 
     def snapshots(self):
-        return [self.original] + [s for s in self.recent if s.id != self.original.id]
+        snapshots = [self.original] + [
+            s for s in self.recent if s.id != self.original.id
+        ]
+        return [s for s in snapshots if s.scenario is not None]
 
     def propose(self, scenario):
         self.proposal = {
@@ -114,7 +164,8 @@ class Workspace:
 
     def add_chat(self, role, content, **metadata):
         self.messages = (
-            self.messages + [{"role": role, "content": content, **metadata}]
+            self.messages
+            + [{"id": uuid4().hex, "role": role, "content": content, **metadata}]
         )[-MAX_CHAT:]
 
 

@@ -57,7 +57,9 @@ def client(engine):
     with TestClient(create_app(engine, testing=True)) as c:
         response = c.post("/api/sessions")
         assert response.status_code == 200
-        yield c, {"X-Session-Id": response.json()["session_id"]}
+        headers = {"X-Session-Id": response.json()["session_id"]}
+        assert c.post("/api/demo", headers=headers).is_success
+        yield c, headers
 
 
 def test_original_benchmark(engine):
@@ -254,7 +256,7 @@ def test_manual_api_and_reports(client):
         == 900
     )
     assert (
-        c.post("/api/restore", headers=h, json={"snapshot_id": "scenario-1"}).json()[
+        c.post("/api/restore", headers=h, json={"snapshot_id": "scenario-2"}).json()[
             "current"
         ]["scenario"]["min_minutes"]
         == 1500
@@ -340,6 +342,95 @@ class FixtureTurn:
 
 def fixture_factory(replies):
     return lambda *args: FixtureTurn(replies)
+
+
+def test_contextual_prompt_uses_current_server_evidence(engine):
+    observed = {}
+
+    def factory(settings, usage, messages, tools, schema, workspace, user):
+        observed.update(
+            json.loads(messages[0]["content"].rsplit("\nActive server state: ", 1)[1])
+        )
+        return FixtureTurn(
+            [
+                Reply(calls=[Call("compare", "explain_similarity", {})]),
+                Reply(final={"kind": "answer", "evidence_ids": ["E1"], "reason": None}),
+            ]
+        )
+
+    with TestClient(create_app(engine, factory=factory, testing=True)) as c:
+        token = c.post("/api/sessions").json()["session_id"]
+        headers = {"X-Session-Id": token}
+        c.post("/api/demo", headers=headers).raise_for_status()
+        peer = engine.resolve("Pablo Fornals")["player"]["spell_id"]
+        state = c.patch(
+            "/api/scenario",
+            headers=headers,
+            json={"min_minutes": 1500, "peer_id": peer},
+        ).json()
+        reply = c.post(
+            "/api/assistant",
+            headers=headers,
+            json={
+                "view": "comparison",
+                "message": "Explain the main differences between these players.",
+            },
+        )
+        reply.raise_for_status()
+        assert observed["reference"]["player_name"] == "Dani Parejo"
+        assert observed["scenario"]["min_minutes"] == 1500
+        assert observed["normalized_weights"] == state["results"]["weights"]
+        analysis = observed["active_analysis"]
+        assert analysis["view"] == "comparison"
+        assert (
+            analysis["shortlist"][0]["spell_id"]
+            == state["results"]["candidates"][0]["spell_id"]
+        )
+        assert analysis["selected_comparison"]["peer"]["spell_id"] == peer
+        assert (
+            analysis["selected_comparison"]["metrics"] == state["comparison"]["metrics"]
+        )
+        assert reply.json()["state"]["current"] == state["current"]
+
+
+def test_manual_priority_preview_matches_apply_and_rejects_stale_base(client):
+    c, headers = client
+    before = c.get("/api/state", headers=headers).json()
+    patch = {
+        "strategy": "Custom",
+        "weights": [
+            {"feature": "passes_90", "weight": 3},
+            {"feature": "interception_tags_90", "weight": 0},
+        ],
+    }
+    response = c.post("/api/scenario/preview", headers=headers, json=patch)
+    response.raise_for_status()
+    preview = response.json()
+    assert preview["comparison"]["after_weights"] == {"passes_90": 1.0}
+    assert c.get("/api/state", headers=headers).json()["current"] == before["current"]
+    guarded = {**headers, "X-Scenario-Base": preview["base_id"]}
+    applied = c.patch("/api/scenario", headers=guarded, json=patch)
+    applied.raise_for_status()
+    assert (
+        applied.json()["results"]["weights"] == preview["comparison"]["after_weights"]
+    )
+    assert (
+        c.patch(
+            "/api/scenario", headers=guarded, json={"min_minutes": 1500}
+        ).status_code
+        == 409
+    )
+    assert (
+        c.post(
+            "/api/scenario/preview",
+            headers=headers,
+            json={
+                "strategy": "Custom",
+                "weights": [{"feature": "passes_90", "weight": 0}],
+            },
+        ).status_code
+        == 422
+    )
 
 
 @pytest.mark.parametrize(
@@ -862,7 +953,9 @@ def test_final_requires_terminal_tool_evidence(engine):
     "factor,defensive_weight,applied",
     [(2, 0.23076923076923075, True), (3, 0.23076923076923075, False), (2, 0.5, False)],
 )
-def test_evaluator_confirms_only_matching_proposals(tmp_path, monkeypatch, factor, defensive_weight, applied):
+def test_evaluator_confirms_only_matching_proposals(
+    tmp_path, monkeypatch, factor, defensive_weight, applied
+):
     from scripts import evaluate_assistant
 
     tool = "simulate_recruitment_strategy"
@@ -877,12 +970,20 @@ def test_evaluator_confirms_only_matching_proposals(tmp_path, monkeypatch, facto
     }
     corpus = tmp_path / "cases.json"
     output = tmp_path / "results.json"
-    corpus.write_text(json.dumps({"conversations": [{"id": "confirmation", "turns": [turn]}]}))
-    monkeypatch.setattr(sys, "argv", ["evaluate_assistant", "--corpus", str(corpus), "--output", str(output)])
+    corpus.write_text(
+        json.dumps({"conversations": [{"id": "confirmation", "turns": [turn]}]})
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["evaluate_assistant", "--corpus", str(corpus), "--output", str(output)],
+    )
     assert evaluate_assistant.main() == (0 if applied else 1)
     record = json.loads(output.read_text())["records"][0]
     assert record["checks"]["confirmation"] is applied
-    assert record["scenario"]["strategy"] == ("Custom" if applied else "Position default")
+    assert record["scenario"]["strategy"] == (
+        "Custom" if applied else "Position default"
+    )
 
 
 @pytest.mark.parametrize(
@@ -970,9 +1071,72 @@ def test_proposal_confirmation_and_pinned_baseline(client, engine):
     state = c.get("/api/state", headers=h).json()
     assert state["original"]["scenario"] == engine.default.model_dump()
     comparison = c.post(
-        "/api/compare-scenarios", headers=h, json={"snapshot_id": "scenario-0"}
+        "/api/compare-scenarios", headers=h, json={"snapshot_id": "original"}
     ).json()
     assert comparison["before"]["min_minutes"] == 900
+
+
+def test_empty_workspace_and_first_reference_confirmation(engine):
+    with TestClient(create_app(engine, testing=True)) as c:
+        start = c.post("/api/sessions").json()
+        headers = {"X-Session-Id": start["session_id"]}
+        assert start["state"]["current"]["scenario"] is None
+        assert start["state"]["results"] is start["state"]["comparison"] is None
+        assert start["state"]["messages"] == []
+        c.post(
+            "/api/settings", headers=headers, json={"provider": "mock"}
+        ).raise_for_status()
+
+        def ask(message):
+            return c.post(
+                "/api/assistant", headers=headers, json={"message": message}
+            ).json()
+
+        assert ask("Generate a scouting report.")["reply"]["kind"] == "clarification"
+        pair = ask("Compare Fabián and Pablo Fornals.")
+        assert pair["state"]["results"] is None
+        assert any(e["tool"] == "compare_players" for e in pair["reply"]["evidence"])
+        preview = ask("Find players similar to Dani Parejo.")["state"]
+        assert preview["results"] is None
+        assert preview["proposal"]["comparison"] is None
+        assert preview["proposal"]["results"]["eligible_count"] == 27
+        rejected = c.post(
+            "/api/proposal/decision",
+            headers=headers,
+            json={
+                "proposal_id": preview["proposal"]["id"],
+                "apply": False,
+            },
+        ).json()
+        assert rejected["results"] is None and rejected["proposal"] is None
+        preview = ask("Find players similar to Dani Parejo.")["state"]
+        applied = c.post(
+            "/api/proposal/decision",
+            headers=headers,
+            json={
+                "proposal_id": preview["proposal"]["id"],
+                "apply": True,
+            },
+        ).json()
+        assert applied["results"]["candidates"][0]["similarity"] == pytest.approx(
+            69.61480682459036
+        )
+        assert c.post(
+            "/api/reports/pdf",
+            headers=headers,
+            json={
+                "objective": "Historical recruitment screening",
+                "count": 3,
+            },
+        ).is_success
+        reset = c.post("/api/reset", headers=headers).json()
+        assert reset["results"] is None and reset["messages"] == []
+        restored = c.post(
+            "/api/restore",
+            headers=headers,
+            json={"snapshot_id": applied["current"]["id"]},
+        ).json()
+        assert restored["results"]["eligible_count"] == 27
 
 
 def test_unintended_mutation_only_previews_and_manual_change_invalidates(engine):
@@ -1080,6 +1244,62 @@ def test_persistent_budget_survives_restart_and_serializes_requests(tmp_path):
         PersistentBudget(ledger).reserve(config, 0.001, {})
 
 
+def test_provider_managed_cloud_limits_keep_persistent_usage(tmp_path, monkeypatch):
+    from football_recruitment.assistant.providers import PersistentBudget, cloud_config
+
+    for key, value in {
+        "FRI_ENABLE_OPENAI": "true",
+        "OPENAI_API_KEY": "fixture",
+        "FRI_OPENAI_MODEL": "fixture",
+        "FRI_OPENAI_INPUT_USD_PER_MILLION": "0.75",
+        "FRI_OPENAI_OUTPUT_USD_PER_MILLION": "4.5",
+        "FRI_OPENAI_LIMIT_MODE": "provider",
+    }.items():
+        monkeypatch.setenv(key, value)
+    config = cloud_config(Settings(provider="openai", model="fixture"))
+    assert config["budget"] is None and config["requests"] is None
+    path = tmp_path / "ledger.sqlite3"
+    ledger = PersistentBudget(path)
+    for _ in range(13):
+        ledger.reserve(config, 0.04, {})
+        ledger.reconcile(0.04, 0.03)
+    totals = PersistentBudget(path).totals()
+    assert totals["requests"] == 13
+    assert totals["estimated_cost_usd"] == pytest.approx(0.39)
+
+
+def test_local_provider_preferences_survive_backend_restart(
+    engine, tmp_path, monkeypatch
+):
+    from football_recruitment.assistant.state import LocalPreferences
+
+    def app():
+        default = Settings(provider="openai", model="fixture")
+        preferences = LocalPreferences(tmp_path / "preferences.json", default)
+        return TestClient(create_app(engine, testing=True, preferences=preferences))
+
+    monkeypatch.setattr(
+        "football_recruitment.assistant.api.provider_status", lambda _: {"ready": True}
+    )
+    with app() as c:
+        start = c.post("/api/sessions").json()
+        assert start["state"]["settings"]["provider"] == "openai"
+        headers = {"X-Session-Id": start["session_id"]}
+        assert c.post(
+            "/api/settings",
+            headers=headers,
+            json={"provider": "ollama", "model": "qwen3:4b-instruct"},
+        ).is_success
+        assert c.post(
+            "/api/settings", headers=headers, json={"provider": "standard"}
+        ).is_success
+    with app() as c:
+        state = c.post("/api/sessions").json()["state"]
+        assert state["settings"]["provider"] == "standard"
+        assert state["provider_preferences"]["ollama"]["model"] == "qwen3:4b-instruct"
+        assert state["provider_preferences"]["openai"]["model"] == "fixture"
+
+
 @pytest.mark.parametrize(
     ("status", "code", "message"),
     [
@@ -1168,7 +1388,11 @@ def test_openai_failures_are_sanitized_and_not_retried(
             turn.step()
         assert "private transport detail" not in str(error.value)
         assert len(sent) == budget.requests == 1
-        assert budget.reserved > 0
+        if status == 402 or code == "insufficient_quota":
+            assert "Switch to Ollama or Standard Analytics" in str(error.value)
+            assert budget.reserved == 0
+        else:
+            assert budget.reserved > 0
     finally:
         turn.close()
 

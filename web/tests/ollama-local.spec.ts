@@ -9,6 +9,9 @@ test("real local model capability and analytical weighting", async ({
   );
   test.setTimeout(180000);
   await page.goto("/");
+  await page
+    .getByRole("button", { name: "Load Dani Parejo demonstration" })
+    .click();
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByLabel("Operating mode").selectOption("ollama");
   await page.getByLabel("Model identifier").fill("qwen3:4b-instruct");
@@ -21,22 +24,25 @@ test("real local model capability and analytical weighting", async ({
     "structured output capability check passed",
     { timeout: 120000 },
   );
-  await page.getByRole("button", { name: "Recruitment", exact: true }).click();
+  await page.getByRole("button", { name: "AI Assistant", exact: true }).click();
   await page
     .getByRole("button", { name: /Double defensive contribution/ })
     .click();
   await expect(page.locator(".proposal")).toBeVisible({ timeout: 120000 });
   await expect(page.locator(".proposal")).toContainText("23.1%");
   await page.getByRole("button", { name: "Apply proposal" }).click();
-  await expect(page.locator(".summary-grid")).toContainText("Custom", {
-    timeout: 120000,
-  });
-  await expect(page.locator(".assistant-thread")).toContainText("23.1%");
-  await expect(page.locator(".evidence")).toContainText(
-    "simulate_recruitment_strategy",
+  await expect(page.locator(".conversation-context")).toContainText(
+    "Dani Parejo",
+    {
+      timeout: 120000,
+    },
+  );
+  await expect(page.locator(".conversation-thread")).toContainText("23.1%");
+  await expect(page.locator(".conversation-thread")).toContainText(
+    "Proposal applied.",
   );
   await page.screenshot({
-    path: "../dashboards/screenshots/v1.2/07-assistant-ollama.png",
+    path: "../dashboards/screenshots/v1.2.1/optional-ollama.png",
     fullPage: true,
   });
 });

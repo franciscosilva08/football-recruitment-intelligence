@@ -138,7 +138,11 @@ def main():
         from football_recruitment.assistant.providers import cloud_config
 
         load_dotenv(ROOT / ".env", override=False)
-        cloud_config(Settings(provider="openai", model=args.model))
+        config = cloud_config(Settings(provider="openai", model=args.model))
+        if config["budget"] is None or config["requests"] is None:
+            parser.error(
+                "Paid evaluation requires explicit application spending and request limits"
+            )
     engine = RecruitmentEngine()
     records = []
     stopped = None

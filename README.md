@@ -1,12 +1,20 @@
 # Football Recruitment Intelligence
 
+## V1.2.1 local review
+
+The local V1.2.1 build opens on Home without an active reference. Find similar players by choosing a reference, open **AI Assistant**, or deliberately load the Dani Parejo demonstration. New assistant proposals require **Apply proposal**, including when the assistant selects the initial reference. Restore recent scenarios from Home or from the analytical toolbar.
+
+The latest published release remains V1.2.0. [UX redesign and desktop/mobile captures](docs/v1.2.1/ux-redesign.md) · [Local validation](docs/v1.2.1/validation.md)
+
+The final review adds a shared assistant panel on Recruitment, Player Comparison and Strategy Simulation. It also adds a manual priority preview and a Similarity Breakdown that separates player measures, metric importance and distance shares. [Scouting workflow and screenshots](docs/v1.2.1/scouting-experience.md)
+
 **V1.2.0 | AI-assisted Recruitment Intelligence**
 
 V1.2 adds a FastAPI and React/TypeScript recruitment workspace, custom position-specific metric weights, scenario history, evidence-grounded assistant tools, and PDF/CSV scouting reports. Run Standard Analytics without a model, use Ollama locally, or configure the optional OpenAI provider with your own backend credentials. GPT-5.4 mini passed 32 of 35 frozen scouting evaluation turns (91.4%) with 35 of 35 scenario-integrity checks. The scores describe the original live evaluation. The final review corrections were validated offline. [Download V1.2.0](https://github.com/franciscosilva08/football-recruitment-intelligence/releases/tag/v1.2.0).
 
 ![V1.2 recruitment workspace in Standard Analytics](dashboards/screenshots/v1.2/01-recruitment.png)
 
-### Start the V1.2 workspace
+### Start the workspace
 
 Install Python 3.12 and Node.js 22 on Windows. From the extracted review archive:
 

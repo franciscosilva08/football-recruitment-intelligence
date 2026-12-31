@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 from pydantic import Field, ValidationError
 
 from .contracts import Contract
-from .engine import FEATURES, LIMITATIONS, METRIC_GROUPS, clean_query
+from .engine import FEATURES, LIMITATIONS, METRIC_GROUPS, ReferenceRequired, clean_query
 from .providers import (
     Call,
     OllamaTurn,
@@ -26,6 +26,7 @@ class Final(Contract):
     reason: (
         Literal[
             "identity",
+            "reference",
             "weight",
             "criteria",
             "historical_scope",
@@ -46,8 +47,10 @@ Scenario tools calculate a proposal; only an explicit user confirmation outside 
 Respect read-only requests and explicit negative instructions. Unspecified fields remain unchanged. Set weights with supported
 features; zero disables a metric. Doubling a documented metric group uses simulate_recruitment_strategy.
 If relative importance is ambiguous, ask clarification; never guess an adjustment. The current reference is
-already resolved; if its name matches the user request, change only explicitly requested criteria. A comparison of original
-results uses scenario-0 when present, previous means most recent undo snapshot. A report prepares evidence,
+already resolved when supplied in server state. With no active reference, resolve a requested player and propose
+their reference scenario, use screen_position for reference-free activity screening, or ask which reference to use.
+Never infer Parejo as the reference. If the active name matches, change only explicitly requested criteria.
+A comparison of original results uses original, previous means most recent undo snapshot. A report prepares evidence,
 and the user downloads PDF/CSV in Reports. Strong defensive contributions without a reference use screen_position
 with a documented defensive preset; this is descriptive activity. Every answer needs evidence IDs returned by
 tools, including each successful mutation. End with JSON matching the provided schema. For clarification or
@@ -66,7 +69,11 @@ resolve the player and pass the resolved spell ID as reference_id to set_recruit
 contains the new ranking. A request to explain the active shortlist uses find_similar_players. For similarity
 differences between two candidates use explain_rank_difference. For the proposed alternative use
 compare_recruitment_scenarios with target proposed. Passes per 90 and progressive completed passes per 90 are
-distinct metrics. Qualitative weight changes without magnitudes require clarification."""
+distinct metrics. Qualitative weight changes without magnitudes require clarification.
+Use active_analysis when a scout refers to this ranking, these players or the leading candidates.
+For the highest-ranked candidate, use their exact shortlist spell ID with explain_similarity.
+Use the selected comparison peer for requests about the displayed comparison. Call the relevant tool
+for fresh evidence before answering, and do not infer tactical quality from higher metric values."""
 
 
 def summary_for(name, data):
@@ -189,6 +196,7 @@ def summary_for(name, data):
 
 
 CLARIFICATIONS = {
+    "reference": "Choose a reference player in Recruitment, or tell me the name and club of the player you want to use.",
     "identity": "Please select the intended historical player and club, or provide a more specific name.",
     "weight": "Please specify a metric or documented metric group and a numerical weight or multiplier.",
     "criteria": "Please clarify the intended recruitment criteria.",
@@ -217,12 +225,53 @@ class MockTurn:
             return Reply(calls=[Call(str(i), name, args)])
 
         if i == 0:
-            if "under 23" in message and "parejo" in message:
+            if "preview the balanced preset" in message:
+                return action("set_recruitment_scenario", {"strategy": "Balanced"})
+            if "highest-ranked" in message:
+                return action("find_similar_players", {})
+            if (
+                "main differences between these players" in message
+                or "interception and ground-duel numbers" in message
+            ):
+                return action("explain_similarity", {})
+            if "parejo" in message and (
+                "under 23" in message
+                or "similar" in message
+                and self.workspace.current.scenario is None
+            ):
                 return action("resolve_player_identity", {"query": "Parejo"})
+            if (
+                "compare" in message
+                and "fornals" in message
+                and ("fabián" in message or "fabian" in message)
+            ):
+                return Reply(
+                    calls=[
+                        Call("f", "resolve_player_identity", {"query": "Fabián"}),
+                        Call(
+                            "p", "resolve_player_identity", {"query": "Pablo Fornals"}
+                        ),
+                    ]
+                )
+            if "ball progression" in message and "midfield" in message:
+                return action(
+                    "screen_position",
+                    {"position": "MID", "strategy": "Progression", "max_age": 22},
+                )
             if "twice" in message or "double" in message:
                 return action(
                     "simulate_recruitment_strategy",
-                    {"group": "Defensive contribution", "factor": 2},
+                    {
+                        "group": next(
+                            (
+                                group
+                                for group in METRIC_GROUPS
+                                if group.casefold() in message
+                            ),
+                            "Defensive contribution",
+                        ),
+                        "factor": 2,
+                    },
                 )
             if "more important" in message:
                 return Reply(
@@ -236,7 +285,7 @@ class MockTurn:
                 return action("set_recruitment_scenario", {"min_minutes": 1500})
             if "original results" in message:
                 return action(
-                    "compare_recruitment_scenarios", {"snapshot_id": "scenario-0"}
+                    "compare_recruitment_scenarios", {"snapshot_id": "original"}
                 )
             if "previous" in message:
                 return action(
@@ -270,12 +319,39 @@ class MockTurn:
                     "reason": "mock_scope",
                 }
             )
-        if i == 1 and "under 23" in message and "parejo" in message:
+        if i == 1 and "highest-ranked" in message and feedback:
+            candidates = feedback[0][1]["data"]["candidates"]
+            if "compare the two" in message and len(candidates) >= 2:
+                return action(
+                    "compare_players",
+                    {
+                        "reference_id": candidates[0]["spell_id"],
+                        "peer_id": candidates[1]["spell_id"],
+                    },
+                )
+            if candidates and "compare the two" not in message:
+                return action(
+                    "explain_similarity", {"peer_id": candidates[0]["spell_id"]}
+                )
+        if i == 1 and len(feedback) == 2 and "fornals" in message:
+            first, second = [
+                entry["data"]["player"]["spell_id"] for _, entry in feedback
+            ]
+            return action("compare_players", {"reference_id": first, "peer_id": second})
+        if (
+            i == 1
+            and "parejo" in message
+            and feedback
+            and feedback[0][0].name == "resolve_player_identity"
+        ):
             result = feedback[0][1]["data"]
             if result["status"] == "resolved":
                 return action(
                     "set_recruitment_scenario",
-                    {"reference_id": result["player"]["spell_id"], "max_age": 22},
+                    {
+                        "reference_id": result["player"]["spell_id"],
+                        **({"max_age": 22} if "under 23" in message else {}),
+                    },
                 )
             return Reply(
                 final={
@@ -450,7 +526,11 @@ def validated_user_constraints(user, call, evidence, active):
             (named.find(clean_query(p["player_name"])), key)
             for key, p in players.items()
             if clean_query(p["player_name"]) in named
-            and (call.name != "explain_rank_difference" or key != active.reference_id)
+            and (
+                call.name != "explain_rank_difference"
+                or active is None
+                or key != active.reference_id
+            )
         )
         if len(candidates) == 2 and re.search(r"\b(?:compare|why)\b", user, re.I):
             first, second = (item[1] for item in candidates)
@@ -573,15 +653,15 @@ def provider_evidence(name, data):
     return result
 
 
-def run_turn(engine, session, user, factory=create_turn, *, read_only=False):
+def run_turn(engine, session, user, factory=create_turn, *, read_only=False, view=None):
     started = perf_counter()
     session.check_turn_rate()
     staged = session.workspace.fork()
     active = staged.current.scenario
     context = {
-        "scenario": active.model_dump(),
-        "reference": engine.identity(active.reference_id),
-        "normalized_weights": engine.validate(active)[1],
+        "scenario": active.model_dump() if active else None,
+        "reference": engine.identity(active.reference_id) if active else None,
+        "normalized_weights": engine.validate(active)[1] if active else None,
         "recent": [{"id": s.id, "label": s.label} for s in staged.snapshots()],
         "dataset": engine.dataset(),
         "metric_groups": METRIC_GROUPS,
@@ -589,6 +669,59 @@ def run_turn(engine, session, user, factory=create_turn, *, read_only=False):
         if staged.proposal
         else None,
     }
+    if view and active:
+        results = engine.results(active)
+        peer = (
+            engine.compare(active, active.peer_id)
+            if active.peer_id or view == "comparison"
+            else None
+        )
+        context["active_analysis"] = {
+            "view": view,
+            "strategy": results["strategy"],
+            "candidate_clubs": [
+                club["name"]
+                for club in engine.catalog()["clubs"]
+                if club["id"] in active.club_ids
+            ],
+            "eligible_count": results["eligible_count"],
+            "cohort_size": results["cohort_size"],
+            "shortlist": [
+                {
+                    key: row[key]
+                    for key in (
+                        "spell_id",
+                        "player_name",
+                        "team_name",
+                        "rank",
+                        "similarity",
+                    )
+                }
+                for row in results["candidates"][:8]
+            ],
+            "selected_comparison": (
+                {
+                    key: peer[key]
+                    for key in ("peer", "similarity", "ineligibility", "metrics")
+                }
+                if peer
+                else None
+            ),
+        }
+        previous = staged.previous()
+        if view == "simulation" and previous and previous.scenario:
+            difference = engine.compare_scenarios(previous.scenario, active)
+            context["active_analysis"]["recent_comparison"] = {
+                key: difference[key]
+                for key in (
+                    "before_weights",
+                    "after_weights",
+                    "before_eligible",
+                    "after_eligible",
+                    "entered",
+                    "left",
+                )
+            }
     messages = [
         {
             "role": "system",
@@ -655,7 +788,15 @@ def run_turn(engine, session, user, factory=create_turn, *, read_only=False):
                         )
                     start_tool = perf_counter()
                     arguments = validated_user_constraints(user, call, evidence, active)
-                    result = execute(engine, staged, call.name, arguments)
+                    try:
+                        result = execute(engine, staged, call.name, arguments)
+                    except ReferenceRequired:
+                        clarification = {
+                            "kind": "clarification",
+                            "reason": "reference",
+                            "evidence_ids": list(evidence),
+                        }
+                        break
                     tool_ms += (perf_counter() - start_tool) * 1000
                     key = f"E{len(evidence) + 1}"
                     evidence[key] = {
@@ -767,6 +908,8 @@ def run_turn(engine, session, user, factory=create_turn, *, read_only=False):
                 "assistant",
                 text,
                 provider=session.settings.provider,
+                kind=final.kind,
+                snapshot_id=staged.current.id,
                 evidence=[evidence[key] for key in final.evidence_ids],
                 trace=trace,
             )
