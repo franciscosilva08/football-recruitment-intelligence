@@ -12,6 +12,8 @@ Weight = Annotated[float, Field(ge=0, le=1000000, allow_inf_nan=False)]
 Spell = Annotated[str, Field(min_length=1, max_length=80)]
 Name = Annotated[str, Field(min_length=1, max_length=100)]
 ClubIDs = Annotated[list[int], Field(max_length=20)]
+ScopeIDs = Annotated[list[Annotated[str, Field(pattern=r"^[a-z0-9-]{1,48}$")]], Field(max_length=24)]
+Normalisation = Literal["within_competition", "pooled"]
 
 
 class Contract(BaseModel):
@@ -25,6 +27,8 @@ class MetricWeight(Contract):
 
 class Scenario(Contract):
     reference_id: Spell
+    candidate_scopes: ScopeIDs = Field(default_factory=list)
+    normalisation: Normalisation = "within_competition"
     peer_id: Spell | None = None
     cohort_minimum: CohortMinimum = 900
     min_age: Age = 16
@@ -43,6 +47,8 @@ class Scenario(Contract):
             raise ValueError("Minimum age cannot exceed maximum age")
         if len(set(self.club_ids)) != len(self.club_ids):
             raise ValueError("Duplicate club IDs")
+        if len(set(self.candidate_scopes)) != len(self.candidate_scopes):
+            raise ValueError("Duplicate competition-season filters")
         if (self.strategy == "Custom") != (self.weights is not None):
             raise ValueError(
                 "Custom strategy requires weights; presets use their documented weights"
@@ -52,6 +58,8 @@ class Scenario(Contract):
 
 class ScenarioPatch(Contract):
     reference_id: Spell | None = None
+    candidate_scopes: ScopeIDs | None = None
+    normalisation: Normalisation | None = None
     peer_id: Spell | None = None
     cohort_minimum: CohortMinimum | None = None
     min_age: Age | None = None
@@ -85,6 +93,7 @@ class Settings(Contract):
 class AssistantRequest(Contract):
     message: Annotated[str, Field(min_length=1, max_length=1500)]
     read_only: bool = False
+    view: Literal["assistant", "recruitment", "comparison", "simulation"] | None = None
 
 
 class ProposalDecision(Contract):

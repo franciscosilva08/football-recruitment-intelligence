@@ -10,6 +10,10 @@ export interface Player {
   age: number | null;
   minutes: number;
   position_group: Group | "GKP";
+  scope: string;
+  competition: string;
+  season: string;
+  season_id: number;
 }
 export interface Candidate extends Player {
   similarity: number;
@@ -17,6 +21,8 @@ export interface Candidate extends Player {
 }
 export interface Scenario {
   reference_id: string;
+  candidate_scopes: string[];
+  normalisation: "within_competition" | "pooled";
   peer_id: string | null;
   cohort_minimum: number;
   min_age: number;
@@ -31,7 +37,7 @@ export interface Scenario {
 }
 export interface Snapshot {
   id: string;
-  scenario: Scenario;
+  scenario: Scenario | null;
   label: string;
 }
 export interface Dataset {
@@ -39,7 +45,9 @@ export interface Dataset {
   competition: string;
   season: string;
   run_id: string;
-  age_reference_date: string;
+  age_reference_date: string | null;
+  candidate_competitions: string[];
+  normalisation: Scenario["normalisation"];
 }
 export interface Results {
   reference: Player;
@@ -47,6 +55,13 @@ export interface Results {
   weights: Weights;
   cohort_size: number;
   eligible_count: number;
+  candidate_coverage: {
+    scope: string;
+    competition: string;
+    season: string;
+    cohort_size: number;
+    eligible_count: number;
+  }[];
   incomplete_profiles: number;
   candidates: Candidate[];
   dataset: Dataset;
@@ -72,6 +87,7 @@ export interface Comparison {
   cohort_size: number;
   strategy: string;
   metrics: Metric[];
+  dataset: Dataset;
 }
 export interface Movement extends Player {
   before_rank: number | null;
@@ -117,6 +133,20 @@ export interface Catalog {
   >;
   limitations: string[];
   metric_groups: Record<string, string[]>;
+  coverage: Coverage[];
+}
+export interface Coverage {
+  scope: string;
+  competition: string;
+  season: string;
+  season_id: number;
+  provider: string;
+  age_reference_date: string;
+  matches: number;
+  events: number;
+  profiles: number;
+  quarantined_team_matches: number;
+  clubs: Catalog["clubs"];
 }
 export interface Usage {
   provider_requests: number;
@@ -132,24 +162,35 @@ export interface State {
   proposal: {
     id: string;
     base_id: string;
-    comparison: Sensitivity;
+    scenario: Scenario;
+    peer: Player | null;
+    comparison: Sensitivity | null;
     results: Results;
   } | null;
   previous: Snapshot | null;
   recent: Snapshot[];
-  results: Results;
+  results: Results | null;
   comparison: Comparison | null;
   sensitivity: Sensitivity | null;
   settings: Settings;
+  provider_preferences?: Partial<Record<Provider, Settings>>;
+  openai_totals?: { requests: number; estimated_cost_usd: number } | null;
   usage: Usage;
   messages: {
+    id: string;
     role: string;
     content: string;
+    kind?: Reply["kind"];
+    snapshot_id?: string;
     provider?: Provider;
     evidence?: Reply["evidence"];
     trace?: Reply["trace"];
   }[];
 }
+export type ActiveState = State & {
+  current: Snapshot & { scenario: Scenario };
+  results: Results;
+};
 export interface Reply {
   kind: string;
   message: string;

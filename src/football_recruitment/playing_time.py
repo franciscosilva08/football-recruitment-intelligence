@@ -78,7 +78,7 @@ def reconstruct(roster: list[tuple], substitutions: list[tuple]) -> list[Appeara
     return result
 
 
-def build_playing_time(connection: sqlite3.Connection) -> dict:
+def build_playing_time(connection: sqlite3.Connection, source_issues=()) -> dict:
     """Keep every roster row and quarantine inconsistent team-match exposures."""
     connection.execute("""CREATE TABLE playing_time (
         match_id INTEGER, team_id INTEGER, player_id INTEGER, participated INTEGER,
@@ -88,6 +88,7 @@ def build_playing_time(connection: sqlite3.Connection) -> dict:
     connection.execute("""CREATE TABLE exposure_issue (
         match_id INTEGER, team_id INTEGER, reason TEXT NOT NULL, detail TEXT NOT NULL,
         FOREIGN KEY(match_id,team_id) REFERENCES match_team)""")
+    connection.executemany("INSERT INTO exposure_issue VALUES (?,?,?,?)", source_issues)
     rosters, substitutions = defaultdict(list), defaultdict(list)
     first_half_stoppage_cards = set(connection.execute("""
         SELECT DISTINCT r.match_id,r.team_id,r.player_id FROM roster r JOIN event e USING(match_id,team_id,player_id)

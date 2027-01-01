@@ -1,9 +1,18 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { api } from "./api";
+import { api, ClubScopeError } from "./api";
+import {
+  AssistantView,
+  alternativePriorityQuestion,
+  modes,
+} from "./AssistantView";
+import { ComparisonMetrics, WeightEditor } from "./RecruitmentMetrics";
+import type { Change } from "./RecruitmentMetrics";
 import type {
+  ActiveState,
   Catalog,
   Comparison,
+  Coverage,
   Group,
   Player,
   Reply,
@@ -12,29 +21,26 @@ import type {
   Settings,
   State,
   Status,
-  Weights,
 } from "./types";
 import "./style.css";
 
 type Page =
+  | "Home"
+  | "AI Assistant"
   | "Recruitment"
   | "Player comparison"
   | "Strategy simulation"
   | "Scouting reports"
   | "Settings";
 const pages: Page[] = [
+  "Home",
+  "AI Assistant",
   "Recruitment",
   "Player comparison",
   "Strategy simulation",
   "Scouting reports",
   "Settings",
 ];
-const modes = {
-  standard: "Standard Analytics",
-  mock: "Scripted mock",
-  ollama: "Local AI · Ollama",
-  openai: "OpenAI API",
-};
 const positions = {
   MID: "Midfielder",
   DEF: "Defender",
@@ -45,7 +51,7 @@ const number = (v: number | null, digits = 1) =>
   v == null ? "—" : v.toFixed(digits);
 const signed = (v: number | null, digits = 1) =>
   v == null ? "—" : (v > 0 ? "+" : "") + v.toFixed(digits);
-type Change = (patch: Partial<Scenario>) => Promise<boolean>;
+type AnalysisView = "recruitment" | "comparison" | "simulation";
 
 function PlayerSearch({
   label,
@@ -53,15 +59,18 @@ function PlayerSearch({
   position,
   onSelect,
   disabled = false,
+  coverage,
 }: {
   label: string;
   selected?: Player;
   position?: Group;
   onSelect: (p: Player) => void;
   disabled?: boolean;
+  coverage: Coverage[];
 }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Group | "">(position ?? "");
+  const [scope, setScope] = useState("");
   const [offset, setOffset] = useState(0);
   const [open, setOpen] = useState(false);
   const [result, setResult] = useState<{
@@ -70,6 +79,8 @@ function PlayerSearch({
     fallback: boolean;
   }>({ players: [], total: 0, fallback: false });
   const [error, setError] = useState("");
+  const searchId = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!open) return;
     let active = true;
@@ -79,6 +90,7 @@ function PlayerSearch({
           "/players?query=" +
             encodeURIComponent(query) +
             (filter ? "&position=" + filter : "") +
+            (scope ? "&scope=" + encodeURIComponent(scope) : "") +
             "&offset=" +
             offset,
         )
@@ -96,7 +108,7 @@ function PlayerSearch({
       active = false;
       clearTimeout(timer);
     };
-  }, [query, filter, open, offset]);
+  }, [query, filter, open, offset, scope]);
   return (
     <div className="player-search">
       <label>{label}</label>
@@ -106,20 +118,33 @@ function PlayerSearch({
           <div>
             <strong>{selected.player_name}</strong>
             <small>
-              {selected.team_name} · {positions[selected.position_group]}
+              {selected.team_name} · {selected.competition} {selected.season} · {positions[selected.position_group]}
             </small>
           </div>
         </div>
       )}
       <button
+        ref={trigger}
         className="outline full"
         disabled={disabled}
+        aria-expanded={open}
+        aria-controls={open ? searchId : undefined}
         onClick={() => setOpen(!open)}
       >
+        <span className="scout-icon search-icon" aria-hidden="true" />
         {open ? "Close search" : "Search players"}
       </button>
       {open && (
-        <div className="search-popup">
+        <div
+          className="search-popup"
+          id={searchId}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              setOpen(false);
+              trigger.current?.focus();
+            }
+          }}
+        >
           <input
             aria-label={label + " search"}
             autoFocus
@@ -144,7 +169,24 @@ function PlayerSearch({
             <option value="DEF">Defenders</option>
             <option value="FWD">Forwards</option>
           </select>
-          <small>
+          {coverage.length > 1 && (
+            <select
+              aria-label="Search competition and season"
+              value={scope}
+              onChange={(e) => {
+                setScope(e.target.value);
+                setOffset(0);
+              }}
+            >
+              <option value="">All available competition-seasons</option>
+              {coverage.map((entry) => (
+                <option key={entry.scope} value={entry.scope}>
+                  {entry.competition} {entry.season}
+                </option>
+              ))}
+            </select>
+          )}
+          <small role="status">
             {result.total} matches
             {result.fallback ? " · surname fallback, verify identity" : ""}
           </small>
@@ -163,7 +205,7 @@ function PlayerSearch({
               >
                 <strong>{p.player_name}</strong>
                 <small>
-                  {p.team_name} · {p.position_group} · {p.minutes} min
+                  {p.team_name} · {p.competition} {p.season} · {positions[p.position_group]} · {p.minutes} min
                 </small>
               </button>
             ))}
@@ -202,7 +244,7 @@ function Criteria({
   change,
   busy,
 }: {
-  state: State;
+  state: ActiveState;
   catalog: Catalog;
   change: Change;
   busy: boolean;
@@ -212,6 +254,12 @@ function Criteria({
   useEffect(() => setDraft(s), [s]);
   const update = <K extends keyof Scenario>(key: K, value: Scenario[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));
+  const referenceScope = state.results.reference.scope;
+  const activeScopes = draft.candidate_scopes.length ? draft.candidate_scopes : [referenceScope];
+  const eligibleClubs = new Set(
+    catalog.coverage.filter((c) => activeScopes.includes(c.scope)).flatMap((c) => c.clubs.map((club) => club.id)),
+  );
+  const selectScopes = (scopes: string[]) => update("candidate_scopes", scopes);
   return (
     <aside className="filters card">
       <div className="section-title">
@@ -220,6 +268,7 @@ function Criteria({
       </div>
       <PlayerSearch
         label="Reference player"
+        coverage={catalog.coverage}
         selected={state.results.reference}
         onSelect={(p) => void change({ reference_id: p.spell_id })}
         disabled={busy}
@@ -228,6 +277,8 @@ function Criteria({
         onSubmit={(e) => {
           e.preventDefault();
           void change({
+            candidate_scopes: draft.candidate_scopes,
+            normalisation: draft.normalisation,
             cohort_minimum: draft.cohort_minimum,
             min_age: draft.min_age,
             max_age: draft.max_age,
@@ -239,6 +290,39 @@ function Criteria({
           });
         }}
       >
+        {catalog.coverage.length > 1 && (
+          <fieldset className="scope-options">
+            <legend>Candidate competitions and seasons</legend>
+            <small>{draft.candidate_scopes.length ? "Custom selection" : "Reference competition and season only"}</small>
+            {catalog.coverage.map((entry) => (
+              <label className="check" key={entry.scope}>
+                <input
+                  type="checkbox"
+                  checked={draft.candidate_scopes.includes(entry.scope)}
+                  onChange={(e) => selectScopes(
+                    e.target.checked
+                      ? [...draft.candidate_scopes, entry.scope]
+                      : draft.candidate_scopes.filter((key) => key !== entry.scope),
+                  )}
+                />{" "}
+                {entry.competition} {entry.season}
+              </label>
+            ))}
+            <div className="actions">
+              <button type="button" className="quiet" onClick={() => selectScopes(catalog.coverage.map((entry) => entry.scope))}>
+                Select all competitions
+              </button>
+              <button type="button" className="quiet" onClick={() => selectScopes([])}>
+                Use reference competition
+              </button>
+            </div>
+            <label htmlFor="normalisation">Percentile normalisation</label>
+            <select id="normalisation" value={draft.normalisation} onChange={(e) => update("normalisation", e.target.value as Scenario["normalisation"])}>
+              <option value="within_competition">Within each competition-season</option>
+              <option value="pooled">Pooled across selected cohorts</option>
+            </select>
+          </fieldset>
+        )}
         <label htmlFor="cohort">Percentile cohort</label>
         <select
           id="cohort"
@@ -324,9 +408,9 @@ function Criteria({
             )
           }
         >
-          {catalog.clubs.map((c) => (
+          {catalog.clubs.filter((c) => eligibleClubs.has(c.id) || draft.club_ids.includes(c.id)).map((c) => (
             <option key={c.id} value={c.id}>
-              {c.name}
+              {c.name}{eligibleClubs.has(c.id) ? "" : " (outside selected competitions)"}
             </option>
           ))}
         </select>
@@ -351,142 +435,11 @@ function Criteria({
   );
 }
 
-function WeightEditor({
-  state,
-  catalog,
-  change,
-  busy,
-}: {
-  state: State;
-  catalog: Catalog;
-  change: Change;
-  busy: boolean;
-}) {
-  const group = state.results.reference.position_group as Group;
-  const features = catalog.positions[group].features;
-  const [strategy, setStrategy] = useState(state.current.scenario.strategy);
-  const [weights, setWeights] = useState<Weights>({});
-  useEffect(() => {
-    setStrategy(state.current.scenario.strategy);
-    setWeights(
-      Object.fromEntries(
-        features.map((f) => [
-          f,
-          state.current.scenario.strategy === "Custom"
-            ? (state.current.scenario.weights?.find((w) => w.feature === f)
-                ?.weight ?? 0)
-            : (state.results.weights[f] ?? 0) * 100,
-        ]),
-      ),
-    );
-  }, [state.current, group]);
-  const total = Object.values(weights).reduce((a, b) => a + b, 0);
-  const label = (f: string) =>
-    catalog.metrics.find((m) => m.feature === f)?.label ?? f;
-  function choose(value: string) {
-    setStrategy(value);
-    if (value !== "Custom") {
-      const preset =
-        value === "Position default"
-          ? group === "MID"
-            ? "Original V1.0"
-            : "Balanced"
-          : value;
-      setWeights(
-        Object.fromEntries(
-          features.map((f) => [
-            f,
-            (catalog.positions[group].strategies[preset][f] ?? 0) * 100,
-          ]),
-        ),
-      );
-    }
-  }
-  return (
-    <section className="card weights">
-      <div className="section-title">
-        <h2>Weighting strategy</h2>
-        <span className="pill">{state.results.strategy}</span>
-      </div>
-      <div className="weight-head">
-        <select
-          aria-label="Weighting strategy"
-          value={strategy}
-          onChange={(e) => choose(e.target.value)}
-        >
-          <option>Position default</option>
-          {Object.keys(catalog.positions[group].strategies).map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-          <option>Custom</option>
-        </select>
-        <button
-          className="primary"
-          disabled={busy || !(total > 0) || !Number.isFinite(total)}
-          onClick={() =>
-            void change(
-              strategy === "Custom"
-                ? {
-                    strategy,
-                    weights: features.map((feature) => ({
-                      feature,
-                      weight: weights[feature] ?? 0,
-                    })),
-                  }
-                : { strategy },
-            )
-          }
-        >
-          Apply weights
-        </button>
-      </div>
-      <div className="weight-list">
-        {features.map((f) => (
-          <div key={f} className="weight-row">
-            <span
-              title={catalog.metrics.find((m) => m.feature === f)?.definition}
-            >
-              {label(f)}
-            </span>
-            <div className="track">
-              <i
-                style={{
-                  width:
-                    total > 0 ? (100 * (weights[f] ?? 0)) / total + "%" : "0%",
-                }}
-              />
-            </div>
-            <input
-              aria-label={label(f) + " weight"}
-              type="number"
-              min="0"
-              max="1000000"
-              step="any"
-              value={Number.isFinite(weights[f]) ? weights[f] : ""}
-              onChange={(e) => {
-                setStrategy("Custom");
-                setWeights((w) => ({ ...w, [f]: e.target.valueAsNumber }));
-              }}
-            />
-            <b>
-              {total > 0 ? number((100 * (weights[f] ?? 0)) / total, 1) : "—"}%
-            </b>
-          </div>
-        ))}
-      </div>
-      <small>
-        Enter non-negative relative weights. The engine normalizes their sum to
-        100%; zero excludes a metric.
-      </small>
-    </section>
-  );
-}
-
 function Ranking({
   state,
   onCompare,
 }: {
-  state: State;
+  state: ActiveState;
   onCompare: (p: Player) => void;
 }) {
   return (
@@ -520,7 +473,7 @@ function Ranking({
                 </td>
                 <td>
                   <strong title={p.spell_id}>{p.player_name}</strong>
-                  <small>{p.team_name}</small>
+                  <small>{p.team_name} · {p.competition} {p.season}</small>
                 </td>
                 <td>{p.age ?? "—"}</td>
                 <td>{p.minutes.toLocaleString("en-US")}</td>
@@ -557,17 +510,54 @@ function Ranking({
   );
 }
 
+function ShortlistCoverage({ state, change, busy }: {
+  state: ActiveState;
+  change: Change;
+  busy: boolean;
+}) {
+  const rows = state.results.candidate_coverage;
+  if (rows.length < 2) return null;
+  return (
+    <section className="card shortlist-coverage" aria-label="Eligibility by competition">
+      <h2>Eligibility by competition</h2>
+      <p className="subtle">Each bar shows the share of the competition cohort that meets the active criteria. Select a competition to inspect its shortlist.</p>
+      <ul>
+        {rows.map((entry) => {
+          const share = entry.cohort_size ? 100 * entry.eligible_count / entry.cohort_size : null;
+          return (
+          <li key={entry.scope}>
+            <button type="button" className="quiet" disabled={busy}
+              onClick={() => void change({ candidate_scopes: [entry.scope] })}>
+              {entry.competition} {entry.season}
+            </button>
+            <span className="track" aria-hidden="true">
+              <i style={{ width: (share ?? 0) + "%" }} />
+            </span>
+            <span className="coverage-count">
+              {entry.eligible_count} of {entry.cohort_size} · {share === null ? "No cohort" : share.toFixed(1) + "%"}
+            </span>
+          </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 function ComparisonView({
   state,
+  catalog,
   change,
   busy,
 }: {
-  state: State;
+  state: ActiveState;
+  catalog: Catalog;
   change: Change;
   busy: boolean;
 }) {
   const c = state.comparison;
   const group = state.results.reference.position_group as Group;
+  const scenario = state.current.scenario;
   return (
     <section className="card compare-card">
       <div className="section-title">
@@ -577,6 +567,7 @@ function ComparisonView({
       <div className="player-pair">
         <PlayerSearch
           label="Reference"
+          coverage={catalog.coverage}
           selected={state.results.reference}
           onSelect={(p) => void change({ reference_id: p.spell_id })}
           disabled={busy}
@@ -584,12 +575,22 @@ function ComparisonView({
         <PlayerSearch
           key={group}
           label="Comparison player"
+          coverage={catalog.coverage}
           selected={c?.peer}
           position={group}
-          onSelect={(p) => void change({ peer_id: p.spell_id })}
+          onSelect={(p) => {
+            const scopes = scenario.candidate_scopes.length ? scenario.candidate_scopes : [state.results.reference.scope];
+            void change({
+              peer_id: p.spell_id,
+              ...(scopes.includes(p.scope) ? {} : { candidate_scopes: [...scopes, p.scope] }),
+            });
+          }}
           disabled={busy}
         />
       </div>
+      {catalog.coverage.length > 1 && (
+        <p className="subtle">Selecting a peer from another competition adds that competition to the active criteria.</p>
+      )}
       <button
         className="quiet"
         onClick={() => void change({ peer_id: null })}
@@ -623,6 +624,11 @@ function ComparisonView({
             </p>
           )}
           <ComparisonMetrics comparison={c} />
+          {c.reference.scope !== c.peer.scope && (
+            <p className="notice">
+              Percentiles are calculated {c.dataset.normalisation === "pooled" ? "across the selected cohorts" : "within each competition-season"}. Similarity measures activity profiles and carries no league-strength adjustment.
+            </p>
+          )}
         </>
       ) : (
         <p className="empty">Choose a peer in the same complete-case cohort.</p>
@@ -630,94 +636,41 @@ function ComparisonView({
     </section>
   );
 }
-function ComparisonMetrics({ comparison: c }: { comparison: Comparison }) {
-  return (
-    <>
-      <div className="legend">
-        <span>
-          <i className="legend-ref" />
-          {c.reference.player_name}
-        </span>
-        <span>
-          <i className="legend-peer" />
-          {c.peer.player_name}
-        </span>
-      </div>
-      <div className="metric-chart">
-        {c.metrics.map((m) => (
-          <div className="metric-line" key={m.feature}>
-            <div>
-              <strong>{m.label}</strong>
-              <small>{number(m.weight * 100)}% weight</small>
-            </div>
-            <div>
-              <div className="paired">
-                <i style={{ width: m.reference_percentile + "%" }} />
-                <b>{number(m.reference_percentile)}</b>
-              </div>
-              <div className="paired peer">
-                <i style={{ width: m.peer_percentile + "%" }} />
-                <b>{number(m.peer_percentile)}</b>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-      <h3>Weighted distance breakdown</h3>
-      <div className="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Metric</th>
-              <th>Reference raw</th>
-              <th>Peer raw</th>
-              <th>Percentile gap</th>
-              <th>Contribution</th>
-            </tr>
-          </thead>
-          <tbody>
-            {c.metrics.map((m) => (
-              <tr key={m.feature}>
-                <td>{m.label}</td>
-                <td>{number(m.reference_value, 2)}</td>
-                <td>{number(m.peer_value, 2)}</td>
-                <td>{signed(m.gap)}</td>
-                <td>{number(m.contribution, 2)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="caption">
-        Similarity = 100 − √(sum of weighted squared percentile distances).
-        Larger contributions reduce resemblance. Percentiles use the active
-        position/exposure cohort.
-      </p>
-    </>
-  );
-}
-
 function SimulationView({
   state,
   catalog,
   change,
   busy,
   run,
+  conversationComparison,
 }: {
-  state: State;
+  state: ActiveState;
   catalog: Catalog;
   change: Change;
   busy: boolean;
   run: (work: () => Promise<void>) => void;
+  conversationComparison: Sensitivity | null;
 }) {
-  const [diff, setDiff] = useState<Sensitivity | null>(state.sensitivity);
-  const [from, setFrom] = useState("previous");
+  const [diff, setDiff] = useState<Sensitivity | null>(
+    conversationComparison ?? state.sensitivity,
+  );
+  const [from, setFrom] = useState("");
   useEffect(() => {
-    setDiff(state.sensitivity);
-    setFrom("previous");
-  }, [state]);
+    setDiff(conversationComparison ?? state.sensitivity);
+    setFrom(
+      conversationComparison
+        ? "conversation"
+        : state.sensitivity
+          ? "previous"
+          : "",
+    );
+  }, [state, conversationComparison]);
   const select = (snapshot: string) => {
     setFrom(snapshot);
+    if (snapshot === "conversation") {
+      setDiff(conversationComparison);
+      return;
+    }
     run(async () =>
       setDiff(
         await api.request<Sensitivity>("/compare-scenarios", "POST", {
@@ -745,7 +698,15 @@ function SimulationView({
             disabled={busy}
             onChange={(e) => select(e.target.value)}
           >
-            <option value="previous">Previous scenario</option>
+            <option value="" disabled>
+              Choose comparison
+            </option>
+            {conversationComparison && (
+              <option value="conversation">Conversation comparison</option>
+            )}
+            {state.previous?.scenario && (
+              <option value="previous">Previous scenario</option>
+            )}
             {state.recent
               .filter((x) => x.id !== state.current.id)
               .map((x) => (
@@ -896,7 +857,7 @@ function ReportsView({
   busy,
   run,
 }: {
-  state: State;
+  state: ActiveState;
   busy: boolean;
   run: (work: () => Promise<void>) => void;
 }) {
@@ -999,13 +960,17 @@ function SettingsView({
         <select
           id="provider"
           value={settings.provider}
-          onChange={(e) =>
-            setSettings((s) => ({
-              ...s,
-              provider: e.target.value as Settings["provider"],
-              model: "",
-            }))
-          }
+          onChange={(e) => {
+            const provider = e.target.value as Settings["provider"];
+            setSettings(
+              (s) =>
+                state.provider_preferences?.[provider] ?? {
+                  ...s,
+                  provider,
+                  model: "",
+                },
+            );
+          }}
         >
           {Object.entries(modes).map(([v, n]) => (
             <option key={v} value={v}>
@@ -1049,9 +1014,9 @@ function SettingsView({
         )}
         {settings.provider === "openai" && (
           <p className="notice">
-            Requires explicit API enablement, approved model, environment key
-            and cost limits. ChatGPT Plus and API billing are separate. See the
-            local setup guide.
+            OpenAI uses the API key and model configured on the backend.
+            Requests are sent when you submit a message. ChatGPT Plus and API
+            billing are separate.
           </p>
         )}
         {settings.provider === "mock" && (
@@ -1100,7 +1065,10 @@ function SettingsView({
           <div>
             <small>Estimated cost (USD)</small>
             <b>${state.usage.estimated_cost_usd.toFixed(5)}</b>
-            <small>{state.usage.estimated_cloud_input_tokens.toLocaleString("en-US")} estimated cloud input tokens reserved</small>
+            <small>
+              {state.usage.estimated_cloud_input_tokens.toLocaleString("en-US")}{" "}
+              estimated cloud input tokens reserved
+            </small>
           </div>
           <div>
             <small>Provider time</small>
@@ -1111,6 +1079,14 @@ function SettingsView({
           Cloud estimates depend on configured model prices. Local and scripted
           modes have no API charges.
         </p>
+        {state.openai_totals && (
+          <p>
+            <strong>Saved OpenAI usage</strong>{" "}
+            {state.openai_totals.requests.toLocaleString("en-US")} requests ·{" "}
+            {"$"}
+            {state.openai_totals.estimated_cost_usd.toFixed(5)} estimated
+          </p>
+        )}
       </section>
       <section className="card">
         <h2>Methodology and provenance</h2>
@@ -1135,345 +1111,149 @@ function SettingsView({
   );
 }
 
-function AssistantPanel({
-  state,
-  catalog,
-  reply,
+function ReferenceStart({
   busy,
-  send,
-  onSettings,
-  decide,
+  select,
+  home = false,
+  catalog,
 }: {
-  state: State;
-  catalog: Catalog;
-  reply: Reply | null;
   busy: boolean;
-  send: (text: string, readOnly?: boolean) => void;
-  onSettings: () => void;
-  decide: (id: string, apply: boolean) => void;
+  select: (player: Player) => void;
+  home?: boolean;
+  catalog: Catalog;
 }) {
-  const [message, setMessage] = useState("");
-  const [expanded, setExpanded] = useState(false);
-  const [readOnly, setReadOnly] = useState(false);
-  const proposal = state.proposal;
-  const diff = proposal?.comparison;
-  const prompts = [
-    "Find midfielders under 23 with a similar profile to Dani Parejo.",
-    "Double defensive contribution.",
-    "Increase minimum playing time to 1,500 minutes.",
-    "Compare the new shortlist with the original results.",
-    "Generate a scouting report for the three strongest candidates.",
-  ];
   return (
-    <aside className={"card assistant" + (expanded ? " expanded" : "")}>
-      <div className="section-title">
-        <h2>Recruitment assistant</h2>
-        <button className="quiet" onClick={() => setExpanded(!expanded)}>
-          {expanded ? "Collapse" : "Expand"}
-        </button>
-        <button
-          className="quiet"
-          onClick={() => {
-            setExpanded(false);
-            onSettings();
-          }}
-        >
-          Settings ↗
-        </button>
+    <section className="card reference-start" aria-label="Find similar players">
+      <h2>Find similar players</h2>
+      {!home && (
+        <p>
+          Choose a historical profile to set the reference for your
+          shortlist.
+        </p>
+      )}
+      <PlayerSearch
+        label="Reference player"
+        coverage={catalog.coverage}
+        onSelect={select}
+        disabled={busy}
+      />
+    </section>
+  );
+}
+
+function DataCoverage({ catalog }: { catalog: Catalog }) {
+  return (
+    <section className="card" id="data-coverage">
+      <h2>Data coverage</h2>
+      <p>Historical Wyscout event data. Only the listed competition-seasons are available.</p>
+      <div className="table-scroll">
+        <table>
+          <thead><tr>
+            <th>Competition</th><th>Season</th><th>Provider</th><th>Matches</th>
+            <th>Events</th><th>Profiles</th><th>Quarantined team-matches</th>
+          </tr></thead>
+          <tbody>{catalog.coverage.map((entry) => (
+            <tr key={entry.scope}>
+              <td>{entry.competition}</td><td>{entry.season}</td><td>{entry.provider}</td>
+              <td>{entry.matches.toLocaleString("en-US")}</td>
+              <td>{entry.events.toLocaleString("en-US")}</td>
+              <td>{entry.profiles.toLocaleString("en-US")}</td>
+              <td>{entry.quarantined_team_matches.toLocaleString("en-US")}</td>
+            </tr>
+          ))}</tbody>
+        </table>
       </div>
-      <span className="mode-tag">{modes[state.settings.provider]}</span>
-      <p className="caption">
-        Historical La Liga 2017/18 · calculated evidence · model-selected
-        interpretation
-      </p>
-      {proposal && diff && (
-        <section className="proposal">
-          <h3>Proposed scenario — awaiting confirmation</h3>
-          <p>
-            Active scenario {state.current.id} stays in place. Preview{" "}
-            {proposal.results.reference.player_name}, age {diff.after.min_age}–
-            {diff.after.max_age}, candidate minimum {diff.after.min_minutes}{" "}
-            min, cohort {diff.after.cohort_minimum} min.
-          </p>
-          <p className="caption">
-            Proposed clubs{" "}
-            {diff.after.club_ids.length
-              ? diff.after.club_ids
-                  .map(
-                    (id) => catalog.clubs.find((c) => c.id === id)?.name ?? id,
-                  )
-                  .join(", ")
-              : "All"}{" "}
-            · reference club{" "}
-            {diff.after.exclude_reference_club ? "excluded" : "allowed"} · score
-            ≥ {diff.after.min_score} · top {diff.after.top_k}
-          </p>
-          {(!diff.same_reference || !diff.same_cohort) && (
-            <p className="notice">
-              Reference or cohort changed. Interpret score movements
-              descriptively.
-            </p>
-          )}
-          <p className="caption">
-            Eligible {diff.before_eligible} → {diff.after_eligible} ·{" "}
-            {diff.entered} entered the displayed shortlist ·{" "}
-            {diff.left} left the displayed shortlist
-          </p>
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Normalized weight</th>
-                  <th>Current</th>
-                  <th>Proposed</th>
-                </tr>
-              </thead>
-              <tbody>
-                {Array.from(
-                  new Set([
-                    ...Object.keys(diff.before_weights),
-                    ...Object.keys(diff.after_weights),
-                  ]),
-                ).map((f) => (
-                  <tr key={f}>
-                    <td>
-                      {catalog.metrics.find((m) => m.feature === f)?.label ?? f}
-                    </td>
-                    <td>{number((diff.before_weights[f] ?? 0) * 100)}%</td>
-                    <td>
-                      {number((diff.after_weights[f] ?? 0) * 100)}%
-                      <div
-                        className="preview-bar"
-                        style={{
-                          width: (diff.after_weights[f] ?? 0) * 100 + "%",
-                        }}
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <h3>Ranking comparison</h3>
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Player</th>
-                  <th>Before → after</th>
-                  <th>Movement</th>
-                  <th>Score Δ</th>
-                </tr>
-              </thead>
-              <tbody>
-                {diff.rows.map((r) => (
-                  <tr key={r.spell_id}>
-                    <td>{r.player_name}</td>
-                    <td>
-                      {r.before_rank ?? "—"} → {r.after_rank ?? "—"}
-                    </td>
-                    <td
-                      className={
-                        r.rank_change && r.rank_change > 0
-                          ? "gain"
-                          : r.rank_change && r.rank_change < 0
-                            ? "loss"
-                            : ""
-                      }
-                    >
-                      {r.rank_change == null
-                        ? r.status
-                        : r.rank_change > 0
-                          ? "+" + r.rank_change
-                          : r.rank_change}
-                    </td>
-                    <td>{number(r.score_change, 2)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <details>
-            <summary>Inspect all proposed criteria</summary>
-            <pre>{JSON.stringify(diff.after, null, 2)}</pre>
-          </details>
-          <div className="actions">
-            <button
-              className="primary"
-              disabled={busy}
-              onClick={() => decide(proposal.id, true)}
-            >
-              Apply proposal
-            </button>
-            <button
-              className="outline"
-              disabled={busy}
-              onClick={() => decide(proposal.id, false)}
-            >
-              Reject proposal
-            </button>
-          </div>
-        </section>
-      )}
-      {state.settings.provider === "standard" ? (
-        <div className="assistant-intro">
-          <div className="assistant-icon">✳</div>
-          <h3>Configure conversational analysis</h3>
-          <p>
-            Search players, refine criteria and compare strategies manually.
-            Configure a local or cloud provider to interpret recruitment
-            requests.
-          </p>
-          <button className="outline full" onClick={onSettings}>
-            Configure assistant
-          </button>
-        </div>
-      ) : (
-        <>
-          <div className="assistant-thread" aria-live="polite">
-            {!state.messages.length ? (
-              <>
-                <h3>Explore your active scenario</h3>
-                <p className="caption">
-                  Ask about rankings, metric weights and candidate differences.
-                  The assistant uses validated historical analytical tools.
-                </p>
-              </>
-            ) : (
-              state.messages.map((m, i) => (
-                <div className={"message " + m.role} key={i}>
-                  <small>
-                    {m.role === "user"
-                      ? "You"
-                      : m.provider
-                        ? modes[m.provider]
-                        : "Assistant"}
-                  </small>
-                  <p>{m.content}</p>
-                  {m.evidence?.length &&
-                  (!reply || i !== state.messages.length - 1) ? (
-                    <details>
-                      <summary>Evidence and tool trace</summary>
-                      <pre>
-                        {JSON.stringify(
-                          { trace: m.trace, evidence: m.evidence },
-                          null,
-                          2,
-                        )}
-                      </pre>
-                    </details>
-                  ) : null}
-                </div>
-              ))
-            )}
-            {busy && <p className="caption">Processing request…</p>}
-          </div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (message.trim()) {
-                send(message.trim(), readOnly);
-                setMessage("");
-              }
-            }}
-          >
-            <textarea
-              aria-label="Assistant message"
-              placeholder="Ask about your recruitment scenario…"
-              maxLength={1500}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              disabled={busy}
-            />
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={readOnly}
-                onChange={(e) => setReadOnly(e.target.checked)}
-              />{" "}
-              Read-only analysis
-            </label>
-            <button
-              type="submit"
-              className="primary full"
-              disabled={busy || !message.trim()}
-            >
-              Send request ↑
-            </button>
-          </form>
-        </>
-      )}
-      {reply && (
-        <div className="evidence">
-          <h3>Validated tool trace</h3>
-          <small>
-            {number(reply.tool_ms, 1)} ms analytics ·{" "}
-            {number(reply.elapsed_ms, 1)} ms total ·{" "}
-            {reply.usage.input_tokens + reply.usage.output_tokens} provider
-            tokens
-          </small>
-          {reply.trace.map((t, i) => (
-            <details key={i}>
-              <summary>
-                {t.evidence_id} · {t.tool}
-              </summary>
-              <pre>{JSON.stringify(t, null, 2)}</pre>
-            </details>
-          ))}
-          {reply.evidence.map((e) => (
-            <details key={e.id}>
-              <summary>{e.id} · Evidence</summary>
-              <p>{e.summary}</p>
-              <pre>{JSON.stringify(e.data, null, 2)}</pre>
-            </details>
-          ))}
-        </div>
-      )}
-      <div className="example-prompts">
-        <h3>Suggested requests</h3>
-        {prompts.map((p) => (
-          <button
-            key={p}
-            disabled={busy || state.settings.provider === "standard"}
-            onClick={() => send(p, readOnly)}
-          >
-            {p}
-            <span>↗</span>
-          </button>
-        ))}
-      </div>
-      <p className="caption">
-        Historical source only. Validate player identity and review the
-        analytical evidence before operational use.
-      </p>
-    </aside>
+      <details>
+        <summary>Available metrics and limitations</summary>
+        <ul>{catalog.metrics.map((metric) => (
+          <li key={metric.feature}><strong>{metric.label}</strong> {metric.definition}</li>
+        ))}</ul>
+        <ul>{catalog.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}</ul>
+      </details>
+      <p><a href="https://doi.org/10.6084/m9.figshare.c.4415000.v5">Wyscout dataset and provenance</a> · CC BY 4.0</p>
+    </section>
   );
 }
 
 function App() {
   const [state, setState] = useState<State | null>(null);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
-  const [page, setPage] = useState<Page>("Recruitment");
+  const [page, setPage] = useState<Page>("Home");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [reply, setReply] = useState<Reply | null>(null);
-  const [status, setStatus] = useState<Status | null>(null);
+  const [clubResolution, setClubResolution] = useState<{
+    patch: Partial<Scenario>;
+    base: string | undefined;
+  } | null>(null);
+  const conflictBanner = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    Promise.all([
-      api.request<Catalog>("/catalog"),
-      api.request<{ session_id: string; state: State }>("/sessions", "POST"),
-    ])
-      .then(([c, s]) => {
-        api.session = s.session_id;
-        setCatalog(c);
-        setState(s.state);
-      })
-      .catch((e) => setError(e.message));
+    if (clubResolution) conflictBanner.current?.focus();
+  }, [clubResolution]);
+  const [status, setStatus] = useState<Status | null>(null);
+  const [evidenceComparison, setEvidenceComparison] =
+    useState<Comparison | null>(null);
+  const [evidenceSimulation, setEvidenceSimulation] =
+    useState<Sensitivity | null>(null);
+  const [contextual, setContextual] = useState<AnalysisView | null>(null);
+  const [assistantDraft, setAssistantDraft] = useState("");
+  const assistantDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = assistantDialog.current;
+    if (contextual && dialog && !dialog.open) {
+      dialog.showModal();
+      dialog
+        .querySelector<HTMLTextAreaElement>("textarea:not(:disabled)")
+        ?.focus({ preventScroll: true });
+    }
+  }, [contextual]);
+
+  useEffect(() => {
+    const start = async () => {
+      const currentCatalog = api.request<Catalog>("/catalog");
+      const saved = sessionStorage.getItem("recruitment-session");
+      let workspace: State | undefined;
+      if (saved) {
+        api.session = saved;
+        try {
+          workspace = await api.request<State>("/state");
+        } catch {
+          api.session = "";
+        }
+      }
+      if (!workspace) {
+        const session = await api.request<{ session_id: string; state: State }>(
+          "/sessions",
+          "POST",
+        );
+        api.session = session.session_id;
+        sessionStorage.setItem("recruitment-session", session.session_id);
+        workspace = session.state;
+      }
+      setCatalog(await currentCatalog);
+      setState(workspace);
+      if (workspace.settings.provider !== "ollama") {
+        setStatus(await api.request<Status>("/provider-status"));
+      }
+    };
+    void start().catch((e) => setError(e.message));
   }, []);
+
+  function navigate(next: Page) {
+    assistantDialog.current?.close();
+    setContextual(null);
+    setEvidenceComparison(null);
+    setEvidenceSimulation(null);
+    setError("");
+    setClubResolution(null);
+    setPage(next);
+    window.scrollTo(0, 0);
+  }
+
   async function run(work: () => Promise<void>) {
     if (busy) return false;
     setBusy(true);
     setError("");
+    setClubResolution(null);
     try {
       await work();
       return true;
@@ -1484,256 +1264,508 @@ function App() {
       setBusy(false);
     }
   }
-  const change: Change = (patch) =>
-    run(async () =>
-      setState(await api.request<State>("/scenario", "PATCH", patch)),
-    );
-  const operation = (path: string, body?: unknown) =>
+
+  const change: Change = (patch, base = state?.current.id) =>
     run(async () => {
-      setState(await api.request<State>(path, "POST", body));
-      if (path === "/reset") setReply(null);
+      try {
+        setState(await api.request<State>(
+          "/scenario", "PATCH", patch, base ? { "X-Scenario-Base": base } : undefined,
+        ));
+      } catch (error) {
+        if (error instanceof ClubScopeError) {
+          setClubResolution({ base, patch: { ...patch, club_ids: error.compatibleIds } });
+        }
+        throw error;
+      }
     });
-  const send = (text: string, readOnly = false) =>
+  const operation = (path: string, body?: unknown) =>
+    run(async () => setState(await api.request<State>(path, "POST", body)));
+  const send = (
+    text: string,
+    readOnly: boolean,
+    view: AnalysisView | "assistant",
+  ) =>
     void run(async () => {
-      const r = await api.request<{ state: State; reply: Reply }>(
-        "/assistant",
-        "POST",
-        { message: text, read_only: readOnly },
-      );
-      setState(r.state);
-      setReply(r.reply);
+      try {
+        const reply = await api.request<{ state: State; reply: Reply }>(
+          "/assistant",
+          "POST",
+          { message: text, read_only: readOnly, view },
+        );
+        setState(reply.state);
+      } catch (cause) {
+        await api
+          .request<State>("/state")
+          .then(setState)
+          .catch(() => undefined);
+        throw cause;
+      }
     });
   const save = (settings: Settings) =>
     void run(async () => {
-      const r = await api.request<{ state: State; status: Status }>(
+      const response = await api.request<{ state: State; status: Status }>(
         "/settings",
         "POST",
         settings,
       );
-      setState(r.state);
-      setStatus(r.status);
-      setReply(null);
+      setState(response.state);
+      setStatus(response.status);
     });
   const probe = () =>
     void run(async () => {
-      const r = await api.request<{ state: State; status: Status }>(
+      const response = await api.request<{ state: State; status: Status }>(
         "/provider-check",
         "POST",
       );
-      setState(r.state);
-      setStatus(r.status);
+      setState(response.state);
+      setStatus(response.status);
     });
+  const selectReference = (player: Player) =>
+    void change({ reference_id: player.spell_id }).then((ok) => {
+      if (ok) navigate("Recruitment");
+    });
+  const restore = (id: string) =>
+    void operation("/restore", { snapshot_id: id }).then((ok) => {
+      if (ok) navigate("Recruitment");
+    });
+
   if (!state || !catalog)
     return (
       <main className="loading">
         <h1>Football Recruitment Intelligence</h1>
-        <p>{error || "Loading verified analytical snapshot…"}</p>
-        {error && <button onClick={() => location.reload()}>Retry</button>}
+        <p role={error ? "alert" : "status"}>
+          {error || "Loading the historical dataset..."}
+        </p>
+        {error && (
+          <button className="outline" onClick={() => location.reload()}>
+            Retry
+          </button>
+        )}
       </main>
     );
-  const s = state.current.scenario,
-    r = state.results;
-  const clubs = s.club_ids
-    .map((id) => catalog.clubs.find((c) => c.id === id)?.name)
-    .filter(Boolean);
+
+  const active =
+    state.current.scenario && state.results ? (state as ActiveState) : null;
+  const analytical =
+    page !== "Home" && page !== "AI Assistant" && page !== "Settings";
+  const assistantPage = page === "AI Assistant";
+  const analysisAction: {
+    view: AnalysisView;
+    label: string;
+    question: string;
+  } | null =
+    page === "Recruitment"
+      ? {
+          view: "recruitment",
+          label: "Explain this ranking",
+          question:
+            "Why is the highest-ranked candidate similar to my reference player?",
+        }
+      : page === "Player comparison" && !evidenceComparison && state.comparison
+        ? {
+            view: "comparison",
+            label: "Explain this comparison",
+            question: "Explain the main differences between these players.",
+          }
+        : page === "Strategy simulation"
+          ? {
+              view: "simulation",
+              label: "Explore alternative priorities",
+              question: alternativePriorityQuestion(catalog, state.results),
+            }
+          : null;
+  const errorBanner = error && (
+    <div role="alert" className="error banner" ref={conflictBanner} tabIndex={clubResolution ? -1 : undefined}>
+      {error}
+      {clubResolution && (
+        <button className="outline" disabled={busy} onClick={() => void change(clubResolution.patch, clubResolution.base)}>
+          Remove incompatible clubs and apply
+        </button>
+      )}
+      <button className="quiet" onClick={() => { setError(""); setClubResolution(null); }}>
+        {clubResolution ? "Cancel competition change" : "Dismiss"}
+      </button>
+    </div>
+  );
+  const assistant = (view: AnalysisView | "assistant") => (
+    <AssistantView
+      state={state}
+      catalog={catalog}
+      status={status}
+      busy={busy}
+      view={view}
+      message={assistantDraft}
+      setMessage={setAssistantDraft}
+      send={(text, readOnly) => send(text, readOnly, view)}
+      onSettings={() => navigate("Settings")}
+      onRecruitment={() => navigate("Recruitment")}
+      onCompare={(comparison) => {
+        navigate("Player comparison");
+        setEvidenceComparison(comparison);
+      }}
+      onSimulation={(comparison) => {
+        navigate("Strategy simulation");
+        setEvidenceSimulation(comparison);
+      }}
+      onNew={() => void operation("/conversation/new")}
+      onExport={(objective, count) =>
+        void run(() => api.download("pdf", objective, count))
+      }
+      decide={(id, apply) =>
+        void operation("/proposal/decision", { proposal_id: id, apply })
+      }
+      onClose={
+        view === "assistant"
+          ? undefined
+          : () => assistantDialog.current?.close()
+      }
+      onDedicated={
+        view === "assistant" ? undefined : () => navigate("AI Assistant")
+      }
+    />
+  );
+  const restorePicker = state.recent.length > 0 && (
+    <select
+      aria-label="Restore scenario"
+      value=""
+      disabled={busy}
+      onChange={(event) => restore(event.target.value)}
+    >
+      <option value="" disabled>
+        Restore scenario
+      </option>
+      {state.recent.map((snapshot, index) => (
+        <option key={snapshot.id} value={snapshot.id}>
+          {index + 1}. {snapshot.label}
+        </option>
+      ))}
+    </select>
+  );
+
   return (
-    <>
+    <div className={assistantPage ? "app-shell assistant-shell" : "app-shell"}>
+      <a className="skip-link" href="#workspace">
+        Skip to workspace
+      </a>
       <header className="topbar">
-        <div className="brand">
-          <div className="brand-icon">
+        <button
+          className="brand brand-button"
+          onClick={() => navigate("Home")}
+          aria-label="Football Recruitment Intelligence home"
+        >
+          <span className="brand-icon" aria-hidden="true">
             <i />
             <i />
             <i />
-          </div>
-          <div>
+          </span>
+          <span>
             <strong>Football Recruitment</strong>
-            <small>INTELLIGENCE / V1.2</small>
-          </div>
-        </div>
-        <nav>
-          {pages.map((p) => (
+            <small>INTELLIGENCE</small>
+          </span>
+        </button>
+        <nav aria-label="Main navigation">
+          {pages.map((item) => (
             <button
-              key={p}
-              className={page === p ? "active" : ""}
-              onClick={() => setPage(p)}
+              key={item}
+              aria-current={page === item ? "page" : undefined}
+              className={page === item ? "active" : ""}
+              onClick={() => navigate(item)}
             >
-              {p}
+              {item}
             </button>
           ))}
         </nav>
-        <div className="source-badge">
-          <span />
-          La Liga · 2017/18
-        </div>
+        <span className="source-badge">{active ? `${active.results.reference.competition} ${active.results.reference.season}` : catalog.coverage.length > 1 ? "Historical recruitment data" : `${catalog.dataset.competition} ${catalog.dataset.season}`}</span>
       </header>
-      <main className="workspace">
-        <div className="page-heading">
-          <div>
-            <div className="eyebrow">Historical scouting workspace</div>
-            <h1>{page}</h1>
-            <p>
-              Position-aware similarity, transparent metrics and reproducible
-              recruitment decisions.
-            </p>
-          </div>
-          <div className="actions">
-            <button
-              className="outline"
-              disabled={busy || !state.previous}
-              onClick={() => void operation("/undo")}
-            >
-              ↶ Undo
-            </button>
-            <select
-              aria-label="Restore scenario"
-              value=""
-              disabled={busy}
-              onChange={(e) =>
-                void operation("/restore", { snapshot_id: e.target.value })
-              }
-            >
-              <option value="" disabled>
-                Restore scenario
-              </option>
-              {state.recent.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.id} · {x.label}
-                </option>
-              ))}
-            </select>
-            <button
-              className="outline"
-              disabled={busy}
-              onClick={() => void operation("/reset")}
-            >
-              Reset workspace
-            </button>
-          </div>
-        </div>
-        {error && (
-          <div role="alert" className="error banner">
-            {error}
-            <button className="quiet" onClick={() => setError("")}>
-              Dismiss
-            </button>
-          </div>
-        )}
-        <div className="summary-grid">
-          <div className="summary primary-summary">
-            <small>Active reference</small>
-            <strong>{r.reference.player_name}</strong>
-            <span>
-              {r.reference.team_name} · {positions[r.reference.position_group]}
-            </span>
-          </div>
-          <div className="summary">
-            <small>Eligible candidates</small>
-            <strong>{r.eligible_count}</strong>
-            <span>{r.cohort_size} complete-case spells</span>
-          </div>
-          <div className="summary">
-            <small>Age &amp; exposure</small>
-            <strong>
-              {s.min_age}–{s.max_age} <span>years</span>
-            </strong>
-            <span>≥ {s.min_minutes.toLocaleString("en-US")} candidate min</span>
-          </div>
-          <div className="summary">
-            <small>Active strategy</small>
-            <strong className="strategy-name">{r.strategy}</strong>
-            <span>{Object.keys(r.weights).length} weighted metrics</span>
-          </div>
-        </div>
-        <div className="active-filters">
-          <strong>Active filters</strong>
-          <span>Cohort ≥ {s.cohort_minimum} min</span>
-          <span>Similarity ≥ {s.min_score}</span>
-          <span>
-            {s.exclude_reference_club
-              ? "Reference club excluded"
-              : "Reference club allowed"}
-          </span>
-          <span>{clubs.length ? clubs.join(", ") : "All candidate clubs"}</span>
-          <span>Top {s.top_k}</span>
-        </div>
-        <div
-          className={
-            "layout " +
-            (page === "Recruitment" ? "recruitment-layout" : "other-layout")
-          }
-        >
-          {page === "Recruitment" && (
-            <Criteria
-              state={state}
-              catalog={catalog}
-              change={change}
-              busy={busy}
-            />
-          )}
-          <div className="content">
-            {page === "Recruitment" && (
-              <>
-                <Ranking
-                  state={state}
-                  onCompare={(p) =>
-                    void change({ peer_id: p.spell_id }).then((ok) => {
-                      if (ok) setPage("Player comparison");
-                    })
-                  }
-                />
-                <WeightEditor
-                  state={state}
-                  catalog={catalog}
-                  change={change}
-                  busy={busy}
-                />
-              </>
+      <main
+        id="workspace"
+        className={`workspace${assistantPage ? " assistant-page" : page === "Home" ? " home-page" : ""}`}
+      >
+        {!contextual && errorBanner}
+        {page === "Home" ? (
+          <>
+            <section className="home-hero">
+              <div className="pitch-lines" aria-hidden="true" />
+              <div className="home-intro">
+                <p className="eyebrow">{catalog.coverage.length > 1 ? `Historical data across ${catalog.coverage.length} competition-seasons` : `Historical ${catalog.dataset.competition} ${catalog.dataset.season}`}</p>
+                <h1>Football Recruitment Intelligence</h1>
+              </div>
+              <div className="home-starts">
+                <ReferenceStart busy={busy} catalog={catalog} select={selectReference} home />
+                <section className="card assistant-start">
+                  <h2>AI Recruitment Assistant</h2>
+                  <button
+                    className="home-cta"
+                    onClick={() => navigate("AI Assistant")}
+                  >
+                    <span className="scout-icon" aria-hidden="true">
+                      ✦
+                    </span>{" "}
+                    Open AI Assistant
+                  </button>
+                </section>
+                <section className="card demo-start">
+                  <h2>Explore a demonstration</h2>
+                  <button
+                    className="outline"
+                    disabled={busy}
+                    onClick={() =>
+                      void operation("/demo").then((ok) => {
+                        if (ok) navigate("Recruitment");
+                      })
+                    }
+                  >
+                    <span className="scout-icon play-icon" aria-hidden="true" />{" "}
+                    Load Dani Parejo demonstration
+                  </button>
+                </section>
+              </div>
+            </section>
+            {state.recent.length > 0 && (
+              <section className="card resume-start">
+                <h2>Continue your work</h2>
+                {active && (
+                  <button
+                    className="outline"
+                    onClick={() => navigate("Recruitment")}
+                  >
+                    Resume {active.results.reference.player_name}
+                  </button>
+                )}
+                {restorePicker}
+              </section>
             )}
-            {page === "Player comparison" && (
-              <ComparisonView state={state} change={change} busy={busy} />
-            )}
-            {page === "Strategy simulation" && (
-              <SimulationView
-                state={state}
-                catalog={catalog}
-                change={change}
-                busy={busy}
-                run={run}
-              />
-            )}
-            {page === "Scouting reports" && (
-              <ReportsView state={state} busy={busy} run={run} />
+          </>
+        ) : (
+          <>
+            {!assistantPage && (
+              <div className="page-heading">
+                <div>
+                  <h1>{page}</h1>
+                </div>
+                {analytical && (
+                  <div className="actions">
+                    {active && analysisAction && (
+                      <button
+                        className="primary"
+                        type="button"
+                        onClick={() => {
+                          setError("");
+                          setAssistantDraft(analysisAction.question);
+                          setContextual(analysisAction.view);
+                        }}
+                      >
+                        <span className="scout-icon" aria-hidden="true">
+                          ✦
+                        </span>{" "}
+                        {analysisAction.label}
+                      </button>
+                    )}
+                    <button
+                      className="outline"
+                      disabled={busy || !state.previous}
+                      onClick={() => void operation("/undo")}
+                    >
+                      Undo
+                    </button>
+                    {restorePicker}
+                    <button
+                      className="outline"
+                      disabled={busy || !active}
+                      onClick={() =>
+                        void operation("/reset").then((ok) => {
+                          if (ok) navigate("Home");
+                        })
+                      }
+                    >
+                      Reset workspace
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
             {page === "Settings" && (
-              <SettingsView
-                state={state}
-                catalog={catalog}
-                status={status}
-                save={save}
-                probe={probe}
-                busy={busy}
-              />
+              <div className="content">
+                <SettingsView
+                  state={state}
+                  catalog={catalog}
+                  status={status}
+                  save={save}
+                  probe={probe}
+                  busy={busy}
+                />
+                <DataCoverage catalog={catalog} />
+              </div>
             )}
-          </div>
-          <AssistantPanel
-            state={state}
-            catalog={catalog}
-            reply={reply}
-            busy={busy}
-            send={send}
-            onSettings={() => setPage("Settings")}
-            decide={(id, apply) =>
-              void operation("/proposal/decision", { proposal_id: id, apply })
-            }
-          />
-        </div>
+            {assistantPage && assistant("assistant")}
+            {page === "Player comparison" && evidenceComparison ? (
+              <section className="card compare-card">
+                <h2>
+                  {evidenceComparison.reference.player_name} vs{" "}
+                  {evidenceComparison.peer.player_name}
+                </h2>
+                <p>
+                  Conversation comparison ·{" "}
+                  {evidenceComparison.reference.competition} {evidenceComparison.reference.season} vs{" "}
+                  {evidenceComparison.peer.competition} {evidenceComparison.peer.season} ·{" "}
+                  {number(evidenceComparison.similarity, 2)} / 100 similarity ·{" "}
+                  {evidenceComparison.cohort_size} cohort spells
+                </p>
+                <ComparisonMetrics comparison={evidenceComparison} />
+                <button
+                  className="outline"
+                  onClick={() => setEvidenceComparison(null)}
+                >
+                  Choose players manually
+                </button>
+              </section>
+            ) : (
+              analytical &&
+              (active ? (
+                <>
+                  {page === "Recruitment" && (
+                    <>
+                      <RecruitmentSummary state={active} catalog={catalog} />
+                      <div className="layout recruitment-layout">
+                        <Criteria
+                          state={active}
+                          catalog={catalog}
+                          change={change}
+                          busy={busy}
+                        />
+                        <div className="content">
+                          <Ranking
+                            state={active}
+                            onCompare={(player) =>
+                              void change({ peer_id: player.spell_id }).then(
+                                (ok) => {
+                                  if (ok) navigate("Player comparison");
+                                },
+                              )
+                            }
+                          />
+                          <ShortlistCoverage state={active} change={change} busy={busy} />
+                          <WeightEditor
+                            state={active}
+                            catalog={catalog}
+                            change={change}
+                            busy={busy}
+                          />
+                        </div>
+                      </div>
+                    </>
+                  )}
+                  {page === "Player comparison" && (
+                    <ComparisonView
+                      state={active}
+                      catalog={catalog}
+                      change={change}
+                      busy={busy}
+                    />
+                  )}
+                  {page === "Strategy simulation" && (
+                    <SimulationView
+                      state={active}
+                      catalog={catalog}
+                      change={change}
+                      busy={busy}
+                      run={run}
+                      conversationComparison={evidenceSimulation}
+                    />
+                  )}
+                  {page === "Scouting reports" && (
+                    <ReportsView state={active} busy={busy} run={run} />
+                  )}
+                </>
+              ) : (
+                <ReferenceStart busy={busy} catalog={catalog} select={selectReference} />
+              ))
+            )}
+          </>
+        )}
         <footer>
           <span>CC BY 4.0 historical Wyscout data · MIT software</span>
-          <span>
-            Deterministic engine · {number(r.elapsed_ms, 2)} ms ranking
-          </span>
         </footer>
       </main>
+      {contextual && (
+        <dialog
+          ref={assistantDialog}
+          className="contextual-assistant"
+          aria-label="Contextual recruitment assistant"
+          onClose={() => {
+            setContextual(null);
+            setError("");
+          }}
+        >
+          {errorBanner}
+          {assistant(contextual)}
+        </dialog>
+      )}
+    </div>
+  );
+}
+
+function RecruitmentSummary({
+  state,
+  catalog,
+}: {
+  state: ActiveState;
+  catalog: Catalog;
+}) {
+  const scenario = state.current.scenario;
+  const results = state.results;
+  const clubs = scenario.club_ids
+    .map((id) => catalog.clubs.find((club) => club.id === id)?.name)
+    .filter(Boolean);
+  return (
+    <>
+      <div className="summary-grid">
+        <div className="summary primary-summary">
+          <small>Active reference</small>
+          <strong>{results.reference.player_name}</strong>
+          <span>
+            {results.reference.team_name} ·{" "}
+            {results.reference.competition} {results.reference.season} ·{" "}
+            {positions[results.reference.position_group]}
+          </span>
+        </div>
+        <div className="summary">
+          <small>Eligible candidates</small>
+          <strong>{results.eligible_count}</strong>
+          <span>{results.cohort_size} complete-case spells</span>
+        </div>
+        <div className="summary">
+          <small>Age and exposure</small>
+          <strong>
+            {scenario.min_age}&ndash;{scenario.max_age} <span>years</span>
+          </strong>
+          <span>
+            At least {scenario.min_minutes.toLocaleString("en-US")} min
+          </span>
+        </div>
+        <div className="summary">
+          <small>Active strategy</small>
+          <strong className="strategy-name">{results.strategy}</strong>
+          <span>{Object.keys(results.weights).length} weighted metrics</span>
+        </div>
+      </div>
+      <div className="active-filters">
+        <strong>Active filters</strong>
+        <span>Competitions: {results.dataset.candidate_competitions.join(", ")}</span>
+        <span>{scenario.normalisation === "pooled" ? "Pooled percentiles" : "Within-competition percentiles"}</span>
+        <span>Cohort: {scenario.cohort_minimum}+ min</span>
+        <span>Similarity: {scenario.min_score}+</span>
+        <span>
+          {scenario.exclude_reference_club
+            ? "Reference club excluded"
+            : "Reference club allowed"}
+        </span>
+        <span>{clubs.length ? clubs.join(", ") : "All candidate clubs"}</span>
+        <span>Top {scenario.top_k}</span>
+      </div>
+      {new Set([results.reference.competition, ...results.dataset.candidate_competitions]).size > 1 && (
+        <p className="notice">Cross-league scores describe similarity in the selected cohorts. They do not measure league strength or equal player quality.</p>
+      )}
     </>
   );
 }

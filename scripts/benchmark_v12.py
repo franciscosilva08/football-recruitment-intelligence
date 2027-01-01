@@ -78,6 +78,7 @@ def main():
             response = client.post("/api/sessions", json={})
             response.raise_for_status()
             client.headers["X-Session-Id"] = response.json()["session_id"]
+            client.post("/api/demo", json={}).raise_for_status()
             backend = []
 
             def request():

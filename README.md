@@ -1,12 +1,46 @@
 # Football Recruitment Intelligence
 
+## V1.3.0 multi-league recruitment
+
+V1.3.0 extends recruitment screening to five historical Wyscout competitions in 2017/18, covering 1,826 fixtures, 3.07 million events and 2,691 player-club profiles. Select a reference club spell, choose candidate competition-seasons, and compare within-competition and pooled percentiles. The original Dani Parejo demonstration remains available.
+
+[Download V1.3.0 and its SHA-256 checksums](https://github.com/franciscosilva08/football-recruitment-intelligence/releases/tag/v1.3.0). The complete archive includes the portable catalog and verified historical exports. On Windows, install Python 3.12 and Node.js 22, extract the archive, then run the launcher.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run_v13.ps1 -Test
+```
+
+Open the local workspace at `http://127.0.0.1:8000`. Standard Analytics runs without a model. Settings supports local Ollama and optional OpenAI with user-supplied backend credentials. Assistant proposals require explicit confirmation before they change the active scenario.
+
+![V1.3 five-league recruitment shortlist and competition eligibility breakdown](dashboards/screenshots/v1.3/multi-league-recruitment.png)
+
+Both frozen GPT-5.4 mini replays scored **11/12 strict**. The separately frozen generalisation holdout scored **4/6**. All **30/30** turns preserved scenario integrity. The traces show live evidence recovery and remaining limitations in contextual tool selection and peer competition qualifiers. Historical similarity supports screening and further video review. [Live validation and remaining limitations](docs/v1.3/live-gate-3-review.md).
+
+- [Setup, methodology and architecture](docs/v1.3/technical-reference.md)
+- [Data coverage, licensing and source acceptance](docs/v1.3/source-acceptance.md)
+- [Validation, benchmarks and genuine browser captures](docs/v1.3/validation.md)
+- [Independent-review corrections and assistant evaluation plan](docs/v1.3/independent-review-corrections.md)
+- [Representative AI-assisted recruitment examples](docs/v1.3/recruitment-examples.md)
+- [Assistant reliability refinement and snapshot adjudication](docs/v1.3/assistant-reliability.md)
+- [Release notes and verification](docs/v1.3/github-release-notes.md)
+- The React workspace is the primary V1.3 analytical interface. The [published V1.1 Power BI report](https://github.com/franciscosilva08/football-recruitment-intelligence/releases/tag/v1.1.0) remains available as historical portfolio evidence.
+- [Development record](docs/v1.3/progress.md)
+
+## V1.2.1 workspace redesign
+
+The local V1.2.1 build opens on Home without an active reference. Find similar players by choosing a reference, open **AI Assistant**, or deliberately load the Dani Parejo demonstration. New assistant proposals require **Apply proposal**, including when the assistant selects the initial reference. Restore recent scenarios from Home or from the analytical toolbar.
+
+The V1.2.1 workspace changes are included in V1.3.0. [UX redesign and desktop/mobile captures](docs/v1.2.1/ux-redesign.md) · [Local validation](docs/v1.2.1/validation.md)
+
+The final review adds a shared assistant panel on Recruitment, Player Comparison and Strategy Simulation. It also adds a manual priority preview and a Similarity Breakdown that separates player measures, metric importance and distance shares. [Scouting workflow and screenshots](docs/v1.2.1/scouting-experience.md)
+
 **V1.2.0 | AI-assisted Recruitment Intelligence**
 
 V1.2 adds a FastAPI and React/TypeScript recruitment workspace, custom position-specific metric weights, scenario history, evidence-grounded assistant tools, and PDF/CSV scouting reports. Run Standard Analytics without a model, use Ollama locally, or configure the optional OpenAI provider with your own backend credentials. GPT-5.4 mini passed 32 of 35 frozen scouting evaluation turns (91.4%) with 35 of 35 scenario-integrity checks. The scores describe the original live evaluation. The final review corrections were validated offline. [Download V1.2.0](https://github.com/franciscosilva08/football-recruitment-intelligence/releases/tag/v1.2.0).
 
 ![V1.2 recruitment workspace in Standard Analytics](dashboards/screenshots/v1.2/01-recruitment.png)
 
-### Start the V1.2 workspace
+### Start the workspace
 
 Install Python 3.12 and Node.js 22 on Windows. From the extracted review archive:
 

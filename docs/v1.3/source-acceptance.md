@@ -1,0 +1,25 @@
+# V1.3 source acceptance
+
+The domestic profiles come from the pinned Wyscout release behind Pappalardo et al. (2019). The files are the fixtures archive, events archive, players metadata and teams metadata. Each pin records its article version, DOI, byte size, MD5 from the provider and a local SHA-256. All four archived files reconcile to the recorded checksums. The Figshare API exposes the file metadata for each pinned record but returns an empty licence field. The U.S. National Library of Medicine Dataset Catalog lists CC BY 4.0 independently for each component. Retain the data credit, DOI and a description of analytical changes when sharing the project-derived profiles. The original software is MIT-licensed. [Research paper](https://www.nature.com/articles/s41597-019-0247-7), [Figshare collection](https://doi.org/10.6084/m9.figshare.c.4415000.v5), [events licence](https://datasetcatalog.nlm.nih.gov/dataset?q=0002635763), [fixtures licence](https://datasetcatalog.nlm.nih.gov/dataset?q=0002635760), [players licence](https://datasetcatalog.nlm.nih.gov/dataset?q=0002508566), [teams licence](https://datasetcatalog.nlm.nih.gov/dataset?q=0002508563).
+
+| 2017/18 competition | Native competition ID | Native season ID | Matches | Events | Observed profiles | Quarantined team-matches | Age reference |
+|---|---:|---:|---:|---:|---:|---:|---|
+| La Liga | 795 | 181144 | 380 | 628,659 | 572 | 3 | 2018-05-20 |
+| Premier League | 364 | 181150 | 380 | 643,150 | 529 | 13 | 2018-05-13 |
+| Bundesliga | 426 | 181137 | 306 | 519,407 | 484 | 8 | 2018-05-12 |
+| Serie A | 524 | 181248 | 380 | 647,372 | 551 | 15 | 2018-05-20 |
+| Ligue 1 | 412 | 181189 | 380 | 632,807 | 555 | 10 | 2018-05-19 |
+
+Every competition passed the full directed double-round-robin fixture grid, metadata joins and two regulation event-period checks. The provider supplied six string-null substitution records, eight substitutes with native player ID zero, and three out-of-range event locations. The affected team-matches are quarantined along with legacy timeline inconsistencies. The offending substitution and coordinate values remain in the audit records and full pinned source. An invalid coordinate pair is loaded as null while the event ID, event attributes and valid location are preserved. Minutes and performance rates exclude the affected team-match exposures. Coverage counts include accepted fixtures and events with such quarantines. Age is completed years on the last fixture date of the specific competition-season.
+
+All four pinned official file URLs returned HTTP 200 on HEAD during validation. Full file integrity was checked against the offline cache already present on this computer. If an official file download fails, acquire the exact version from the provider entry recorded in the existing [source acceptance documentation](../source-acceptance.md). The pipeline checks the byte count, provider MD5 and pinned SHA-256 before ingestion.
+
+## Portuguese competitions
+
+The domestic Wyscout public archive does not cover Portugal. The reviewed Hudl StatsBomb Open Data manifest has no Portuguese domestic competition-season. International fixtures involving Portugal cannot substitute for domestic league data. Historical commercial Primeira Liga and Liga Portugal products warrant future discovery. Their subscription or marketing pages do not establish file-level rights to distribute a reproducible public research dataset. No Portuguese provider is integrated. [StatsBomb competition manifest](https://raw.githubusercontent.com/hudl/open-data/master/data/competitions.json), [Sportmonks Primeira Liga coverage](https://www.sportmonks.com/pt-pt/api-futebol/primeira-liga-api/).
+
+## Proposed StatsBomb adapter contract for V1.4
+
+Pin a repository revision and inventory the matching competition-season, fixture, lineup and event files. Assess fixture completeness individually, since the collection also includes selected matches and has uneven 360 coverage. Verify the licence PDF and attribution requirements before packaging derivatives. StatsBomb asks published analysis to name StatsBomb and use its logo. Treat the underlying data and analytical outputs separately from MIT code. [Hudl StatsBomb Open Data and terms](https://github.com/hudl/open-data).
+
+Use the adapter boundary for discovery, acquisition, integrity validation and partition creation. Key the future partition and both participant identity tables on the provider and native ID. Any cross-provider identity link should have independent evidence and explicit approval. Adapt event IDs, related events, lineup positions, substitutions, dismissals and pitch coordinates in the provider-specific layer. Publish a mapping of metric numerator, denominator, unit, missingness and semantic equivalence before building shared cohorts. The Wyscout progression proxy, known-outcome duel ratio and chance-creation tags require reconciliation with StatsBomb definitions. Keep provider-exclusive metrics separate until paired fixtures or manual audit establish comparability. Reconcile sample matches, appearances, counts and per-90 rates before enabling any new cohort.

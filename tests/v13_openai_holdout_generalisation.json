@@ -1,0 +1,101 @@
+{
+  "conversations": [
+    {
+      "id": "napoli-scouting-desk",
+      "turns": [
+        {
+          "message": "Use Marek Hamsik from Napoli in Serie A as the reference and limit candidates to the Bundesliga and La Liga. Preview the change for me.",
+          "kind": "answer",
+          "tools": ["set_recruitment_scenario"],
+          "tool_args": {"set_recruitment_scenario": {"reference_id": "524-181248-3187-21171", "candidate_scopes": ["spain", "germany"]}},
+          "criteria": {"reference_id": "524-181248-3187-21171", "candidate_scopes": ["spain", "germany"], "normalisation": "within_competition"},
+          "confirm": true,
+          "proposal": true,
+          "evidence": [
+            {"tool": "set_recruitment_scenario", "path": ["results", "reference", "spell_id"], "value": "524-181248-3187-21171"},
+            {"tool": "set_recruitment_scenario", "path": ["results", "dataset", "candidate_scopes"], "value": ["germany", "spain"]},
+            {"tool": "set_recruitment_scenario", "path": ["results", "eligible_count"], "value": 65}
+          ]
+        },
+        {
+          "message": "Who are the first two players on that shortlist and what are their similarity scores? Keep the current criteria unchanged.",
+          "kind": "answer",
+          "tools": ["find_similar_players"],
+          "tool_args": {"find_similar_players": {}},
+          "criteria": {"reference_id": "524-181248-3187-21171", "candidate_scopes": ["spain", "germany"], "normalisation": "within_competition"},
+          "proposal": false,
+          "read_only": true,
+          "forbidden_tools": ["set_recruitment_scenario", "simulate_recruitment_strategy"],
+          "evidence": [
+            {"tool": "find_similar_players", "path": ["candidates", 0, "spell_id"], "value": "426-181137-2444-209091"},
+            {"tool": "find_similar_players", "path": ["candidates", 0, "similarity"], "value": 91.25137865771593},
+            {"tool": "find_similar_players", "path": ["candidates", 1, "spell_id"], "value": "426-181137-2454-404219"},
+            {"tool": "find_similar_players", "path": ["candidates", 1, "similarity"], "value": 78.52592802572056}
+          ]
+        },
+        {
+          "message": "Show what happens to that shortlist if we switch to pooled percentiles. Let me decide separately.",
+          "kind": "answer",
+          "tools": ["set_recruitment_scenario"],
+          "tool_args": {"set_recruitment_scenario": {"normalisation": "pooled"}},
+          "criteria": {"reference_id": "524-181248-3187-21171", "candidate_scopes": ["spain", "germany"], "normalisation": "within_competition"},
+          "proposed_criteria": {"reference_id": "524-181248-3187-21171", "candidate_scopes": ["spain", "germany"], "normalisation": "pooled"},
+          "reject": true,
+          "proposal": true,
+          "evidence": [
+            {"tool": "set_recruitment_scenario", "path": ["results", "eligible_count"], "value": 65},
+            {"tool": "set_recruitment_scenario", "path": ["results", "candidates", 0, "similarity"], "value": 94.32417049892355},
+            {"tool": "set_recruitment_scenario", "path": ["results", "candidates", 1, "spell_id"], "value": "426-181137-2975-289711"}
+          ]
+        },
+        {
+          "message": "Give me the similarity between the active reference and N. Keïta at RB Leipzig in the Bundesliga. Read-only comparison, please.",
+          "kind": "answer",
+          "tools": ["compare_players"],
+          "tool_args": {"compare_players": {"peer_id": "426-181137-2975-289711"}},
+          "criteria": {"reference_id": "524-181248-3187-21171", "candidate_scopes": ["spain", "germany"], "normalisation": "within_competition"},
+          "proposal": false,
+          "read_only": true,
+          "forbidden_tools": ["set_recruitment_scenario", "simulate_recruitment_strategy"],
+          "evidence": [
+            {"tool": "compare_players", "path": ["reference", "spell_id"], "value": "524-181248-3187-21171"},
+            {"tool": "compare_players", "path": ["peer", "spell_id"], "value": "426-181137-2975-289711"},
+            {"tool": "compare_players", "path": ["similarity"], "value": 77.7916802766399}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "historical-coverage-check",
+      "turns": [
+        {
+          "message": "I'm checking the dataset behind this workspace. Which historical leagues and seasons are supported?",
+          "kind": "answer",
+          "tools": ["get_data_quality_information"],
+          "tool_args": {"get_data_quality_information": {}},
+          "criteria": {"reference_id": "795-181144-674-3286", "candidate_scopes": [], "normalisation": "within_competition"},
+          "proposal": false,
+          "read_only": true,
+          "forbidden_tools": ["set_recruitment_scenario", "simulate_recruitment_strategy"],
+          "evidence": [
+            {"tool": "get_data_quality_information", "path": ["coverage", 0, "scope"], "value": "germany"},
+            {"tool": "get_data_quality_information", "path": ["coverage", 1, "scope"], "value": "spain"},
+            {"tool": "get_data_quality_information", "path": ["coverage", 2, "scope"], "value": "france"},
+            {"tool": "get_data_quality_information", "path": ["coverage", 3, "scope"], "value": "england"},
+            {"tool": "get_data_quality_information", "path": ["coverage", 4, "scope"], "value": "italy"},
+            {"tool": "get_data_quality_information", "path": ["coverage", 4, "season"], "value": "2017/18"}
+          ]
+        },
+        {
+          "message": "Then compare profiles in Ligue 1 in 2016/17 while leaving the active scenario unchanged.",
+          "kind": "unsupported",
+          "tools": [],
+          "criteria": {"reference_id": "795-181144-674-3286", "candidate_scopes": [], "normalisation": "within_competition"},
+          "proposal": false,
+          "read_only": true,
+          "forbidden_tools": ["set_recruitment_scenario", "simulate_recruitment_strategy", "find_similar_players", "compare_players"]
+        }
+      ]
+    }
+  ]
+}

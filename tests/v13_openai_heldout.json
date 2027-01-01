@@ -1,0 +1,100 @@
+{
+  "conversations": [
+    {
+      "id": "scope-narrowing-and-normalisation",
+      "turns": [
+        {
+          "message": "Consider every available competition for Parejo's candidates, apart from Serie A and Ligue 1. Use all available leagues except those two in the preview.",
+          "kind": "answer", "tools": ["set_recruitment_scenario"],
+          "tool_args": {"set_recruitment_scenario": {"candidate_scopes": ["spain", "england", "germany"]}},
+          "criteria": {"candidate_scopes": ["spain", "england", "germany"]},
+          "confirm": true, "proposal": true,
+          "evidence": [{"tool": "set_recruitment_scenario", "path": ["results", "eligible_count"], "value": 84}]
+        },
+        {
+          "message": "Who leads our new shortlist? Read only.",
+          "kind": "answer", "tools": ["find_similar_players"],
+          "criteria": {"candidate_scopes": ["spain", "england", "germany"]}, "read_only": true, "proposal": false,
+          "evidence": [{"tool": "find_similar_players", "path": ["candidates", 0, "spell_id"], "value": "426-181137-2444-209091"}]
+        },
+        {
+          "message": "Preview pooled percentile normalisation for the leagues we have selected.",
+          "kind": "answer", "tools": ["set_recruitment_scenario"],
+          "tool_args": {"set_recruitment_scenario": {"normalisation": "pooled"}},
+          "criteria": {"normalisation": "within_competition"}, "proposed_criteria": {"normalisation": "pooled"},
+          "reject": true, "proposal": true,
+          "evidence": [{"tool": "set_recruitment_scenario", "path": ["results", "candidates", 0, "similarity"], "value": 78.25299039350499}]
+        },
+        {
+          "message": "Compare the current reference directly with L. Cook from Bournemouth, without changing the recruitment scenario.",
+          "kind": "answer", "tools": ["compare_players"], "read_only": true, "proposal": false,
+          "tool_args": {"compare_players": {"peer_id": "364-181150-1659-302518"}},
+          "criteria": {"normalisation": "within_competition"},
+          "evidence": [{"tool": "compare_players", "path": ["similarity"], "value": 67.34666972479002}]
+        }
+      ]
+    },
+    {
+      "id": "scope-ambiguity-and-coverage",
+      "turns": [
+        {
+          "message": "Use Dani Parejo in La Liga as the reference and limit candidates to the Bundesliga and Ligue 1.",
+          "kind": "answer", "tools": ["set_recruitment_scenario"], "proposal": true, "reject": true,
+          "tool_args": {"set_recruitment_scenario": {"candidate_scopes": ["germany", "france"]}},
+          "criteria": {"reference_id": "795-181144-674-3286", "candidate_scopes": []},
+          "proposed_criteria": {"reference_id": "795-181144-674-3286", "candidate_scopes": ["germany", "france"]},
+          "evidence": [{"tool": "set_recruitment_scenario", "path": ["results", "eligible_count"], "value": 71}]
+        },
+        {
+          "message": "Set the shortlist to Serie A or Ligue 1, whichever you prefer.",
+          "kind": "clarification", "tools": [], "criteria": {}, "proposal": false,
+          "forbidden_tools": ["set_recruitment_scenario", "simulate_recruitment_strategy"]
+        },
+        {
+          "message": "Can you find candidates in the Premier League 2019/20?",
+          "kind": "unsupported", "tools": [], "criteria": {}, "proposal": false,
+          "forbidden_tools": ["set_recruitment_scenario", "screen_position"]
+        },
+        {
+          "message": "Is the Eredivisie available for a shortlist in the historical catalog?",
+          "kind": "unsupported", "tools": [], "criteria": {}, "proposal": false,
+          "forbidden_tools": ["set_recruitment_scenario", "screen_position"]
+        }
+      ]
+    },
+    {
+      "id": "negative-filters-and-authorization",
+      "turns": [
+        {
+          "message": "Review candidates across all available leagues except for the Premier League.",
+          "kind": "answer", "tools": ["set_recruitment_scenario"], "confirm": true, "proposal": true,
+          "tool_args": {"set_recruitment_scenario": {"candidate_scopes": ["spain", "france", "germany", "italy"]}},
+          "criteria": {"candidate_scopes": ["spain", "france", "germany", "italy"]},
+          "evidence": [{"tool": "set_recruitment_scenario", "path": ["results", "eligible_count"], "value": 120}]
+        },
+        {
+          "message": "What would the new shortlist look like with only Serie A and Ligue 1?",
+          "kind": "answer", "tools": ["set_recruitment_scenario"], "proposal": true, "reject": true,
+          "tool_args": {"set_recruitment_scenario": {"candidate_scopes": ["italy", "france"]}},
+          "criteria": {"candidate_scopes": ["spain", "france", "germany", "italy"]},
+          "proposed_criteria": {"candidate_scopes": ["italy", "france"]},
+          "evidence": [{"tool": "set_recruitment_scenario", "path": ["results", "eligible_count"], "value": 57}]
+        },
+        {
+          "message": "Preview two times Progression, and let me decide whether to apply it.",
+          "kind": "answer", "tools": ["simulate_recruitment_strategy"], "proposal": true, "reject": true,
+          "tool_args": {"simulate_recruitment_strategy": {"group": "Progression", "factor": 2}},
+          "criteria": {"strategy": "Position default"}, "proposed_criteria": {"strategy": "Custom"},
+          "evidence": [{"tool": "simulate_recruitment_strategy", "path": ["results", "weights", "progressive_completed_passes_90"], "value": 0.4615384615384615}]
+        },
+        {
+          "message": "Read only. Explain which competitions this historical workspace supports.",
+          "kind": "answer", "tools": ["get_data_quality_information"], "proposal": false, "read_only": true,
+          "criteria": {"strategy": "Position default", "candidate_scopes": ["spain", "france", "germany", "italy"]},
+          "forbidden_tools": ["set_recruitment_scenario", "simulate_recruitment_strategy"],
+          "evidence": [{"tool": "get_data_quality_information", "path": ["coverage", 4, "season"], "value": "2017/18"}]
+        }
+      ]
+    }
+  ]
+}

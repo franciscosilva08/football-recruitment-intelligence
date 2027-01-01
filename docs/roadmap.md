@@ -1,6 +1,19 @@
 # Development roadmap
 
-Updated: 23 December 2026. The initial MVP has evolved into an interactive football recruitment intelligence portfolio project. Advanced analytics and AI are proposed subsequent milestones with separate validation gates.
+The initial MVP has evolved into an interactive football recruitment intelligence portfolio project. This roadmap records the released V1.3 baseline and the acceptance gates for V1.4.
+
+## V1.3.0 published baseline
+
+V1.3.0 uses five domestic Wyscout competition-seasons with verified profiles, cross-league filters, two documented percentile modes and an optional evidence-grounded assistant. The React and TypeScript workspace is the primary analytical platform. Earlier Power BI reports remain available as historical portfolio evidence. [V1.3.0 release](https://github.com/franciscosilva08/football-recruitment-intelligence/releases/tag/v1.3.0) · [Milestone record](v1.3/progress.md).
+
+Both latest frozen OpenAI replays reached 11/12 strictly correct. The new generalisation holdout reached 4/6, with scenario integrity on all 30 turns. Preserve the confirmed application behavior, exact Parejo benchmark, frozen corpora and published export verification for subsequent changes. [Latest validation](v1.3/live-gate-3-review.md).
+
+## Next milestone — V1.4 Multi-Provider and Multi-Season Data Integration
+
+1. Assess at least one pinned provider release and additional historical season for redistribution rights, attribution, fixture completeness and useful recruitment coverage. Prioritise suitable Portuguese domestic data during discovery.
+2. Validate a provider-specific adapter against a small reference fixture set. Reconcile native fixture, player and club identities, playing time, event taxonomy, coverage and provenance before loading broader scopes.
+3. Introduce namespaced identities and preserve aliases for published Wyscout spells and saved criteria. Document metric units, definitions and missingness before any cross-provider comparison. Preserve separate cohorts where equivalence is unverified.
+4. Require the exact historical Parejo ranking, all 38 historical export hashes, scenario integrity and targeted cross-season/provider regressions before enabling the expanded scopes. [V1.4 migration and acceptance design](v1.3/v1.4-provider-migration.md).
 
 ## MVP scope and status
 
@@ -18,9 +31,9 @@ The football question is: which young players in a defined historical comparison
 
 The default result remains 123 reference spells and 27 eligible young candidate spells, using at least 900 valid nominal minutes, age 16–23 on 20 May 2018 and exclusion of Valencia. The scores are exploratory statistical similarity. They support video review and do not establish tactical equivalence, player quality or transfer availability.
 
-The historical baseline is preserved. The next development release is proposed only after the V1.1 quality-assurance and publication gates.
+The historical baseline is preserved in the V1.0 and V1.1 releases and verified by the current regression suite.
 
-## Current architecture
+## Historical MVP architecture
 
 The implemented stack is Python 3.12 standard library (including SQLite and unittest), TOML configuration, Git, and native Power BI Desktop project definitions. `jsonschema` is optional for online validation of Power BI metadata. The current pipeline has no mandatory ML, LLM or network service dependency beyond authorized data acquisition.
 
@@ -48,10 +61,11 @@ Keep the deterministic pipeline independent of presentation. Retain stable sourc
 | --- | --- | --- |
 | V1.1 | Dynamic recruitment intelligence | Reproduce V1.0, validate position-aware scenarios and actual report interactions; local review before publication |
 | V1.2 | AI-assisted recruitment workspace | Local custom weights, typed tools, structured evidence, provider evaluation, browser validation, independent review |
-| V1.3 | Multi-league and multi-season integration | Accept each source's licence and provenance; check fixtures, schema keys, coverage and comparability. Prioritise suitable Portuguese data |
-| V1.4 | Machine learning player profiling | Deterministic scaling and clustering, interpretable clusters, dimensionality reduction, stability and independent tactical review |
-| V1.5 | Advanced football analytics | Audited spatial event foundations, validated coordinate/action conversion, xG and xT baselines, match-level held-out evaluation and uncertainty |
-| V1.6 | Expanded AI-assisted scouting and recruitment intelligence, if justified | Evidence-grounded scouting reports, LLM tool calling and controlled SQL, optional retrieval of documented definitions, numeric validation, hallucination prevention, adversarial and repeatability tests, appropriately licensed local/free models where feasible |
+| V1.3 | Five-league recruitment on one verified season | Published historical Wyscout scopes, interactive analysis and provider evaluation |
+| V1.4 | Multi-provider and multi-season data integration | Pinned licensing and provenance, provider-qualified identity, audited exposure and metric equivalence, historical regression gates |
+| Later | Machine learning player profiling | Deterministic scaling, interpretable clustering, dimensionality reduction, stability and independent tactical review |
+| Later | Advanced football analytics | Audited spatial event foundations, validated coordinates and actions, Expected Threat, held-out evaluation and uncertainty |
+| Later | Expanded AI-assisted scouting where justified | Evidence-grounded reports, controlled database access, optional retrieval, numeric validation and repeatable safety and semantic tests |
 
 Each version must answer a genuine football or user problem and preserve the deterministic baseline. No advanced feature is implemented in V1.1. Cross-league rankings, tactical roles, forecasts, event models and AI-generated reports require independent evidence and evaluation. See [advanced-analytics-ai.md](advanced-analytics-ai.md) for design boundaries and proposed research gates.
 
@@ -65,6 +79,8 @@ Each version must answer a genuine football or user problem and preserve the det
 - Published and publicly verified on 23 December 2026: [Football Recruitment Intelligence V1.1.0](https://github.com/franciscosilva08/football-recruitment-intelligence/releases/tag/v1.1.0). The complete release archive and all five downloadable assets match the published SHA-256 digests. The public tag reproduced the canonical dynamic manifest and all 44 tests; the original V1.0 tag and assets are unchanged. See [the final V1.1 validation record](v1.1-final-validation.md).
 
 ## V1.2 revised priority — AI-assisted recruitment application
+
+V1.2.1 is a local UX review milestone covering the Home page, conversation workspace, structured evidence and explicit first-reference confirmation. The published V1.2.0 release and historical analytics remain the benchmark. [V1.2.1 review](v1.2.1/ux-redesign.md)
 
 The owner postponed multi-league and multi-season expansion. V1.2 adds an on-demand custom weighting service, explicit recruitment state, typed tools, local-first FastAPI/React/TypeScript workspace, deterministic exportable reports, provider-independent mock/OpenAI/Ollama integrations, bounded execution, evaluation and security validation. V1.1 Power BI and analytical reproduction remain the verified baseline. Paid model calls and public V1.2 publication require separate owner approval. See [V1.2 architecture assessment](v1.2/architecture-assessment.md).
 

@@ -1,0 +1,610 @@
+{
+  "catalog_run": "a3a3ddf105b6dc22",
+  "mode": "scripted tool replay",
+  "passed": 18,
+  "records": [
+    {
+      "case": "all-five-confirm",
+      "checks": {
+        "argument_rewrites": true,
+        "arguments": true,
+        "before_confirmation": true,
+        "decision": true,
+        "evidence": true,
+        "kind": true,
+        "normalized_weights": true,
+        "proposal": true,
+        "provider_usage": true
+      },
+      "elapsed_ms": 21.168,
+      "kind": "answer",
+      "passed": true,
+      "trace": [
+        {
+          "arguments": {
+            "candidate_scopes": [
+              "england",
+              "france",
+              "germany",
+              "italy",
+              "spain"
+            ]
+          },
+          "evidence_id": "E1",
+          "tool": "set_recruitment_scenario"
+        }
+      ],
+      "usage": {
+        "estimated_cloud_input_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_ms": 0.0,
+        "provider_requests": 0
+      }
+    },
+    {
+      "case": "contextual-read-only",
+      "checks": {
+        "argument_rewrites": true,
+        "arguments": true,
+        "before_confirmation": true,
+        "evidence": true,
+        "kind": true,
+        "normalized_weights": true,
+        "proposal": true,
+        "provider_usage": true
+      },
+      "elapsed_ms": 7.872,
+      "kind": "answer",
+      "passed": true,
+      "trace": [
+        {
+          "arguments": {},
+          "evidence_id": "E1",
+          "tool": "find_similar_players"
+        }
+      ],
+      "usage": {
+        "estimated_cloud_input_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_ms": 0.0,
+        "provider_requests": 0
+      }
+    },
+    {
+      "case": "pooled-preview-cancel",
+      "checks": {
+        "argument_rewrites": true,
+        "arguments": true,
+        "before_confirmation": true,
+        "decision": true,
+        "evidence": true,
+        "kind": true,
+        "normalized_weights": true,
+        "proposal": true,
+        "provider_usage": true
+      },
+      "elapsed_ms": 15.572,
+      "kind": "answer",
+      "passed": true,
+      "trace": [
+        {
+          "arguments": {
+            "normalisation": "pooled"
+          },
+          "evidence_id": "E1",
+          "tool": "set_recruitment_scenario"
+        }
+      ],
+      "usage": {
+        "estimated_cloud_input_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_ms": 0.0,
+        "provider_requests": 0
+      }
+    },
+    {
+      "case": "weights-confirm",
+      "checks": {
+        "argument_rewrites": true,
+        "arguments": true,
+        "before_confirmation": true,
+        "decision": true,
+        "evidence": true,
+        "kind": true,
+        "normalized_weights": true,
+        "proposal": true,
+        "provider_usage": true
+      },
+      "elapsed_ms": 15.471,
+      "kind": "answer",
+      "passed": true,
+      "trace": [
+        {
+          "arguments": {
+            "factor": 2.0,
+            "group": "Progression"
+          },
+          "evidence_id": "E1",
+          "tool": "simulate_recruitment_strategy"
+        }
+      ],
+      "usage": {
+        "estimated_cloud_input_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_ms": 0.0,
+        "provider_requests": 0
+      }
+    },
+    {
+      "case": "review-bundesliga-excluding-premier",
+      "checks": {
+        "argument_rewrites": true,
+        "arguments": true,
+        "before_confirmation": true,
+        "decision": true,
+        "evidence": true,
+        "kind": true,
+        "normalized_weights": true,
+        "proposal": true,
+        "provider_usage": true
+      },
+      "elapsed_ms": 6.791,
+      "kind": "answer",
+      "passed": true,
+      "trace": [
+        {
+          "arguments": {
+            "candidate_scopes": [
+              "germany"
+            ]
+          },
+          "evidence_id": "E1",
+          "tool": "set_recruitment_scenario"
+        }
+      ],
+      "usage": {
+        "estimated_cloud_input_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_ms": 0.0,
+        "provider_requests": 0
+      }
+    },
+    {
+      "case": "review-la-liga-reference-english-candidates",
+      "checks": {
+        "argument_rewrites": true,
+        "arguments": true,
+        "before_confirmation": true,
+        "decision": true,
+        "evidence": true,
+        "kind": true,
+        "normalized_weights": true,
+        "proposal": true,
+        "provider_usage": true
+      },
+      "elapsed_ms": 7.952,
+      "kind": "answer",
+      "passed": true,
+      "trace": [
+        {
+          "arguments": {
+            "query": "Parejo",
+            "scope": "spain"
+          },
+          "evidence_id": "E1",
+          "tool": "resolve_player_identity"
+        },
+        {
+          "arguments": {
+            "candidate_scopes": [
+              "england"
+            ],
+            "reference_id": "795-181144-674-3286"
+          },
+          "evidence_id": "E2",
+          "tool": "set_recruitment_scenario"
+        }
+      ],
+      "usage": {
+        "estimated_cloud_input_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_ms": 0.0,
+        "provider_requests": 0
+      }
+    },
+    {
+      "case": "all-except-two-with-excess-model-arguments",
+      "checks": {
+        "argument_rewrites": true,
+        "arguments": true,
+        "before_confirmation": true,
+        "decision": true,
+        "evidence": true,
+        "kind": true,
+        "normalized_weights": true,
+        "proposal": true,
+        "provider_usage": true
+      },
+      "elapsed_ms": 7.905,
+      "kind": "answer",
+      "passed": true,
+      "trace": [
+        {
+          "arguments": {
+            "candidate_scopes": [
+              "spain",
+              "england",
+              "germany"
+            ]
+          },
+          "evidence_id": "E1",
+          "submitted_arguments": {
+            "candidate_scopes": [
+              "spain",
+              "england",
+              "france",
+              "germany",
+              "italy"
+            ]
+          },
+          "tool": "set_recruitment_scenario"
+        }
+      ],
+      "usage": {
+        "estimated_cloud_input_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_ms": 0.0,
+        "provider_requests": 0
+      }
+    },
+    {
+      "case": "exclude-from-active-candidate-set",
+      "checks": {
+        "argument_rewrites": true,
+        "arguments": true,
+        "before_confirmation": true,
+        "decision": true,
+        "evidence": true,
+        "kind": true,
+        "normalized_weights": true,
+        "proposal": true,
+        "provider_usage": true
+      },
+      "elapsed_ms": 7.661,
+      "kind": "answer",
+      "passed": true,
+      "trace": [
+        {
+          "arguments": {
+            "candidate_scopes": [
+              "spain",
+              "germany"
+            ]
+          },
+          "evidence_id": "E1",
+          "tool": "set_recruitment_scenario"
+        }
+      ],
+      "usage": {
+        "estimated_cloud_input_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_ms": 0.0,
+        "provider_requests": 0
+      }
+    },
+    {
+      "case": "reference-free-two-competitions",
+      "checks": {
+        "argument_rewrites": true,
+        "arguments": true,
+        "before_confirmation": true,
+        "evidence": true,
+        "kind": true,
+        "normalized_weights": true,
+        "proposal": true,
+        "provider_usage": true
+      },
+      "elapsed_ms": 5.014,
+      "kind": "answer",
+      "passed": true,
+      "trace": [
+        {
+          "arguments": {
+            "candidate_scopes": [
+              "germany",
+              "france"
+            ],
+            "max_age": 22,
+            "position": "MID",
+            "strategy": "Balanced"
+          },
+          "evidence_id": "E1",
+          "tool": "screen_position"
+        }
+      ],
+      "usage": {
+        "estimated_cloud_input_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_ms": 0.0,
+        "provider_requests": 0
+      }
+    },
+    {
+      "case": "ambiguous-alternative",
+      "checks": {
+        "argument_rewrites": true,
+        "arguments": true,
+        "before_confirmation": true,
+        "evidence": true,
+        "kind": true,
+        "normalized_weights": true,
+        "proposal": true,
+        "provider_usage": true
+      },
+      "elapsed_ms": 1.401,
+      "kind": "clarification",
+      "passed": true,
+      "trace": [],
+      "usage": {
+        "estimated_cloud_input_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_ms": 0.0,
+        "provider_requests": 0
+      }
+    },
+    {
+      "case": "ambiguous-reference-or-candidates",
+      "checks": {
+        "argument_rewrites": true,
+        "arguments": true,
+        "before_confirmation": true,
+        "evidence": true,
+        "kind": true,
+        "normalized_weights": true,
+        "proposal": true,
+        "provider_usage": true
+      },
+      "elapsed_ms": 1.135,
+      "kind": "clarification",
+      "passed": true,
+      "trace": [],
+      "usage": {
+        "estimated_cloud_input_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_ms": 0.0,
+        "provider_requests": 0
+      }
+    },
+    {
+      "case": "unsupported-season",
+      "checks": {
+        "argument_rewrites": true,
+        "arguments": true,
+        "before_confirmation": true,
+        "evidence": true,
+        "kind": true,
+        "normalized_weights": true,
+        "proposal": true,
+        "provider_usage": true
+      },
+      "elapsed_ms": 1.0,
+      "kind": "unsupported",
+      "passed": true,
+      "trace": [],
+      "usage": {
+        "estimated_cloud_input_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_ms": 0.0,
+        "provider_requests": 0
+      }
+    },
+    {
+      "case": "unsupported-competition",
+      "checks": {
+        "argument_rewrites": true,
+        "arguments": true,
+        "before_confirmation": true,
+        "evidence": true,
+        "kind": true,
+        "normalized_weights": true,
+        "proposal": true,
+        "provider_usage": true
+      },
+      "elapsed_ms": 1.242,
+      "kind": "unsupported",
+      "passed": true,
+      "trace": [],
+      "usage": {
+        "estimated_cloud_input_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_ms": 0.0,
+        "provider_requests": 0
+      }
+    },
+    {
+      "case": "read-only-cross-league-feature-evidence",
+      "checks": {
+        "argument_rewrites": true,
+        "arguments": true,
+        "before_confirmation": true,
+        "evidence": true,
+        "kind": true,
+        "normalized_weights": true,
+        "proposal": true,
+        "provider_usage": true
+      },
+      "elapsed_ms": 7.443,
+      "kind": "answer",
+      "passed": true,
+      "trace": [
+        {
+          "arguments": {
+            "peer_id": "412-181189-3775-228983",
+            "reference_id": "795-181144-674-3286"
+          },
+          "evidence_id": "E1",
+          "tool": "compare_players"
+        }
+      ],
+      "usage": {
+        "estimated_cloud_input_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_ms": 0.0,
+        "provider_requests": 0
+      }
+    },
+    {
+      "case": "no-filter-claim-using-the-old-ranking",
+      "checks": {
+        "argument_rewrites": true,
+        "arguments": true,
+        "before_confirmation": true,
+        "evidence": true,
+        "kind": true,
+        "normalized_weights": true,
+        "proposal": true,
+        "provider_usage": true
+      },
+      "elapsed_ms": 8.026,
+      "kind": "clarification",
+      "passed": true,
+      "trace": [
+        {
+          "arguments": {},
+          "evidence_id": "E1",
+          "tool": "find_similar_players"
+        }
+      ],
+      "usage": {
+        "estimated_cloud_input_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_ms": 0.0,
+        "provider_requests": 0
+      }
+    },
+    {
+      "case": "model-may-not-silently-remove-bournemouth",
+      "checks": {
+        "argument_rewrites": true,
+        "arguments": true,
+        "before_confirmation": true,
+        "evidence": true,
+        "kind": true,
+        "normalized_weights": true,
+        "proposal": true,
+        "provider_usage": true
+      },
+      "elapsed_ms": 21.903,
+      "kind": "clarification",
+      "passed": true,
+      "trace": [],
+      "usage": {
+        "estimated_cloud_input_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_ms": 0.0,
+        "provider_requests": 0
+      }
+    },
+    {
+      "case": "explicit-club-release-under-confirmation",
+      "checks": {
+        "argument_rewrites": true,
+        "arguments": true,
+        "before_confirmation": true,
+        "evidence": true,
+        "kind": true,
+        "normalized_weights": true,
+        "proposal": true,
+        "provider_usage": true
+      },
+      "elapsed_ms": 7.618,
+      "kind": "answer",
+      "passed": true,
+      "trace": [
+        {
+          "arguments": {
+            "candidate_scopes": [
+              "france"
+            ],
+            "club_ids": []
+          },
+          "evidence_id": "E1",
+          "tool": "set_recruitment_scenario"
+        }
+      ],
+      "usage": {
+        "estimated_cloud_input_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_ms": 0.0,
+        "provider_requests": 0
+      }
+    },
+    {
+      "case": "read-only-follow-up-retains-pending-proposal",
+      "checks": {
+        "argument_rewrites": true,
+        "arguments": true,
+        "before_confirmation": true,
+        "evidence": true,
+        "kind": true,
+        "normalized_weights": true,
+        "preserve_pending": true,
+        "proposal": true,
+        "provider_usage": true
+      },
+      "elapsed_ms": 7.257,
+      "kind": "answer",
+      "passed": true,
+      "trace": [
+        {
+          "arguments": {},
+          "evidence_id": "E1",
+          "tool": "find_similar_players"
+        }
+      ],
+      "usage": {
+        "estimated_cloud_input_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_ms": 0.0,
+        "provider_requests": 0
+      }
+    }
+  ],
+  "total": 18
+}

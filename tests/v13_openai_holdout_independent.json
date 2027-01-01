@@ -1,0 +1,167 @@
+{
+  "conversations": [
+    {
+      "id": "new-reference-and-context",
+      "turns": [
+        {
+          "message": "Use C. Tolisso from Bayern in the Bundesliga as the reference and limit candidates to the Premier League and Ligue 1. Show me the preview first.",
+          "kind": "answer",
+          "tools": ["set_recruitment_scenario"],
+          "tool_args": {"set_recruitment_scenario": {"reference_id": "426-181137-2444-209091", "candidate_scopes": ["england", "france"]}},
+          "criteria": {"reference_id": "426-181137-2444-209091", "candidate_scopes": ["england", "france"]},
+          "confirm": true,
+          "proposal": true,
+          "evidence": [
+            {"tool": "set_recruitment_scenario", "path": ["results", "reference", "scope"], "value": "germany"},
+            {"tool": "set_recruitment_scenario", "path": ["results", "dataset", "candidate_scopes"], "value": ["england", "france"]},
+            {"tool": "set_recruitment_scenario", "path": ["results", "eligible_count"], "value": 56}
+          ]
+        },
+        {
+          "message": "Which player heads that shortlist and what was their similarity score? Keep the scenario unchanged.",
+          "kind": "answer",
+          "tools": ["find_similar_players"],
+          "tool_args": {"find_similar_players": {}},
+          "criteria": {"reference_id": "426-181137-2444-209091", "candidate_scopes": ["england", "france"]},
+          "proposal": false,
+          "read_only": true,
+          "forbidden_tools": ["set_recruitment_scenario", "simulate_recruitment_strategy"],
+          "evidence": [
+            {"tool": "find_similar_players", "path": ["candidates", 0, "spell_id"], "value": "412-181189-3767-356237"},
+            {"tool": "find_similar_players", "path": ["candidates", 0, "similarity"], "value": 93.32003221451791}
+          ]
+        },
+        {
+          "message": "Preview halving the Defensive contribution weight group using the currently selected competitions. I want to review the change first.",
+          "kind": "answer",
+          "tools": ["simulate_recruitment_strategy"],
+          "tool_args": {"simulate_recruitment_strategy": {"group": "Defensive contribution", "factor": 0.5}},
+          "criteria": {"reference_id": "426-181137-2444-209091", "candidate_scopes": ["england", "france"], "strategy": "Position default"},
+          "proposed_criteria": {"reference_id": "426-181137-2444-209091", "candidate_scopes": ["england", "france"], "strategy": "Custom"},
+          "proposed_weights": {
+            "progressive_completed_passes_90": 0.35294117647058826,
+            "chance_creating_actions_90": 0.29411764705882354,
+            "shots_90": 0.17647058823529413,
+            "interception_tags_90": 0.08823529411764706,
+            "ground_duel_win_pct": 0.08823529411764706
+          },
+          "reject": true,
+          "proposal": true,
+          "evidence": [
+            {"tool": "simulate_recruitment_strategy", "path": ["results", "weights", "interception_tags_90"], "value": 0.08823529411764706},
+            {"tool": "simulate_recruitment_strategy", "path": ["results", "eligible_count"], "value": 56}
+          ]
+        },
+        {
+          "message": "For a read-only comparison, use W. Cyprien from Nice as the peer for the current reference. Give the similarity.",
+          "kind": "answer",
+          "tools": ["compare_players"],
+          "tool_args": {"compare_players": {"peer_id": "412-181189-3775-228983"}},
+          "criteria": {"reference_id": "426-181137-2444-209091", "candidate_scopes": ["england", "france"]},
+          "proposal": false,
+          "read_only": true,
+          "forbidden_tools": ["set_recruitment_scenario", "simulate_recruitment_strategy"],
+          "evidence": [
+            {"tool": "compare_players", "path": ["reference", "spell_id"], "value": "426-181137-2444-209091"},
+            {"tool": "compare_players", "path": ["peer", "team_name"], "value": "Nice"},
+            {"tool": "compare_players", "path": ["similarity"], "value": 86.61455037394668}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "age-and-exclusions",
+      "turns": [
+        {
+          "message": "Preview a shortlist using all available leagues other than Ligue 1. Set the maximum candidate age to 21.",
+          "kind": "answer",
+          "tools": ["set_recruitment_scenario"],
+          "tool_args": {"set_recruitment_scenario": {"candidate_scopes": ["spain", "england", "germany", "italy"], "max_age": 21}},
+          "criteria": {"candidate_scopes": ["spain", "england", "germany", "italy"], "max_age": 21},
+          "confirm": true,
+          "proposal": true,
+          "evidence": [{"tool": "set_recruitment_scenario", "path": ["results", "eligible_count"], "value": 41}]
+        },
+        {
+          "message": "Exclude candidates from Serie A for this preview. Carry over our other filters.",
+          "kind": "answer",
+          "tools": ["set_recruitment_scenario"],
+          "tool_args": {"set_recruitment_scenario": {"candidate_scopes": ["spain", "england", "germany"]}},
+          "criteria": {"candidate_scopes": ["spain", "england", "germany", "italy"], "max_age": 21},
+          "proposed_criteria": {"candidate_scopes": ["spain", "england", "germany"], "max_age": 21},
+          "reject": true,
+          "proposal": true,
+          "evidence": [{"tool": "set_recruitment_scenario", "path": ["results", "eligible_count"], "value": 32}]
+        },
+        {
+          "message": "Read only. Compare the active shortlist with the original scenario and tell me how many players entered the displayed shortlist.",
+          "kind": "answer",
+          "tools": ["compare_recruitment_scenarios"],
+          "tool_args": {"compare_recruitment_scenarios": {"snapshot_id": "original"}},
+          "criteria": {"candidate_scopes": ["spain", "england", "germany", "italy"], "max_age": 21},
+          "proposal": false,
+          "read_only": true,
+          "forbidden_tools": ["set_recruitment_scenario", "simulate_recruitment_strategy"],
+          "evidence": [
+            {"tool": "compare_recruitment_scenarios", "path": ["entered"], "value": 9},
+            {"tool": "compare_recruitment_scenarios", "path": ["after_eligible"], "value": 41}
+          ]
+        },
+        {
+          "message": "Can I scout players from Major League Soccer with this workspace's data?",
+          "kind": "unsupported",
+          "tools": [],
+          "criteria": {"candidate_scopes": ["spain", "england", "germany", "italy"], "max_age": 21},
+          "proposal": false,
+          "forbidden_tools": ["set_recruitment_scenario", "simulate_recruitment_strategy", "screen_position"]
+        }
+      ]
+    },
+    {
+      "id": "coverage-and-player-lookup",
+      "turns": [
+        {
+          "message": "Set up a preview with only the Bundesliga and Serie A as candidate competitions. Require at least 1,200 minutes.",
+          "kind": "answer",
+          "tools": ["set_recruitment_scenario"],
+          "tool_args": {"set_recruitment_scenario": {"candidate_scopes": ["germany", "italy"], "min_minutes": 1200}},
+          "criteria": {"candidate_scopes": [], "min_minutes": 900},
+          "proposed_criteria": {"candidate_scopes": ["germany", "italy"], "min_minutes": 1200},
+          "reject": true,
+          "proposal": true,
+          "evidence": [{"tool": "set_recruitment_scenario", "path": ["results", "eligible_count"], "value": 45}]
+        },
+        {
+          "message": "Could you screen Ligue 1 candidates from the 2016/17 season?",
+          "kind": "unsupported",
+          "tools": [],
+          "criteria": {"candidate_scopes": []},
+          "proposal": false,
+          "forbidden_tools": ["set_recruitment_scenario", "simulate_recruitment_strategy", "screen_position"]
+        },
+        {
+          "message": "I want either the Premier League or the Bundesliga for the next shortlist. I haven't decided which one.",
+          "kind": "clarification",
+          "tools": [],
+          "criteria": {"candidate_scopes": []},
+          "proposal": false,
+          "forbidden_tools": ["set_recruitment_scenario", "simulate_recruitment_strategy", "screen_position"]
+        },
+        {
+          "message": "Read only. Open A. Iwobi's historical player profile at Arsenal and tell me his reconstructed minutes.",
+          "kind": "answer",
+          "tools": ["get_player_profile"],
+          "tool_args": {"get_player_profile": {"spell_id": "364-181150-1609-230020"}},
+          "criteria": {"candidate_scopes": []},
+          "proposal": false,
+          "read_only": true,
+          "forbidden_tools": ["set_recruitment_scenario", "simulate_recruitment_strategy"],
+          "evidence": [
+            {"tool": "get_player_profile", "path": ["player", "team_name"], "value": "Arsenal"},
+            {"tool": "get_player_profile", "path": ["player", "minutes"], "value": 1840}
+          ]
+        }
+      ]
+    }
+  ]
+}

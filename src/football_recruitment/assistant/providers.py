@@ -1,12 +1,12 @@
 """Provider-independent turns with bounded local and opt-in cloud adapters."""
 
-from dataclasses import dataclass, field
-from copy import deepcopy
 import json
 import os
-from pathlib import Path
 import sqlite3
 from contextlib import closing, contextmanager
+from copy import deepcopy
+from dataclasses import dataclass, field
+from pathlib import Path
 from threading import RLock
 from time import perf_counter
 from urllib.parse import urlsplit
@@ -114,12 +114,17 @@ def cloud_config(settings):
         raise ProviderError(
             "Configure and approve the OpenAI model in the local environment"
         )
+    provider_limits = os.getenv("FRI_OPENAI_LIMIT_MODE") == "provider"
     return {
         "model": model,
         "input_price": env_number("FRI_OPENAI_INPUT_USD_PER_MILLION", -1, 0, 1000),
         "output_price": env_number("FRI_OPENAI_OUTPUT_USD_PER_MILLION", -1, 0, 1000),
-        "budget": env_number("FRI_OPENAI_BUDGET_USD", 0, 0.000001, 100),
-        "requests": env_number("FRI_OPENAI_MAX_REQUESTS", 12, 1, 100, int),
+        "budget": None
+        if provider_limits
+        else env_number("FRI_OPENAI_BUDGET_USD", 0, 0.000001, 100),
+        "requests": None
+        if provider_limits
+        else env_number("FRI_OPENAI_MAX_REQUESTS", 12, 1, 100, int),
         "max_input": env_number(
             "FRI_OPENAI_MAX_INPUT_TOKENS", 48000, 1000, 100000, int
         ),
@@ -136,12 +141,15 @@ class Budget:
 
     def reserve(self, config, estimate, usage):
         with self.lock:
-            if (
+            if config["requests"] is not None and (
                 self.requests >= config["requests"]
                 or usage["provider_requests"] >= config["requests"]
             ):
                 raise ProviderError("Application OpenAI request allowance exhausted")
-            if self.reserved + estimate > config["budget"]:
+            if (
+                config["budget"] is not None
+                and self.reserved + estimate > config["budget"]
+            ):
                 raise ProviderError(
                     "Application estimated OpenAI spending allowance exhausted"
                 )
@@ -158,6 +166,22 @@ class PersistentBudget:
 
     def __init__(self, path):
         self.path = Path(path)
+
+    def totals(self):
+        if not self.path.is_file():
+            return {"requests": 0, "estimated_cost_usd": 0.0}
+        try:
+            with closing(
+                sqlite3.connect(
+                    self.path.resolve().as_uri() + "?mode=ro", uri=True, timeout=1
+                )
+            ) as db:
+                row = db.execute(
+                    "SELECT requests, usd FROM budget WHERE id=1"
+                ).fetchone()
+            return {"requests": row[0], "estimated_cost_usd": row[1]} if row else None
+        except sqlite3.Error:
+            return None
 
     @contextmanager
     def transaction(self):
@@ -178,9 +202,9 @@ class PersistentBudget:
             requests, spent = db.execute(
                 "SELECT requests, usd FROM budget WHERE id=1"
             ).fetchone()
-            if requests >= config["requests"]:
+            if config["requests"] is not None and requests >= config["requests"]:
                 raise ProviderError("Application OpenAI request allowance exhausted")
-            if spent + estimate > config["budget"]:
+            if config["budget"] is not None and spent + estimate > config["budget"]:
                 raise ProviderError(
                     "Application estimated OpenAI spending allowance exhausted"
                 )
@@ -209,6 +233,7 @@ class OpenAITurn:
         self.usage = usage
         self.items = list(messages)
         self.call_ids = set()
+        self.evidence_ids = []
         self.tools = [
             {
                 "type": "function",
@@ -237,6 +262,7 @@ class OpenAITurn:
         self.client = client
 
     def step(self, feedback=()):
+        self.evidence_ids.extend(result["evidence_id"] for _, result in feedback)
         self.items.extend(
             {
                 "type": "function_call_output",
@@ -246,11 +272,18 @@ class OpenAITurn:
             for call, result in feedback
         )
         config = self.config
+        response_format = deepcopy(self.format)
+        citations = response_format["schema"].get("properties", {}).get("evidence_ids")
+        if citations is not None:
+            if self.evidence_ids:
+                citations["items"]["enum"] = self.evidence_ids.copy()
+            else:
+                citations["maxItems"] = 0
         payload = {
             "model": config["model"],
             "input": self.items,
             "tools": self.tools,
-            "text": {"format": self.format},
+            "text": {"format": response_format},
             "store": False,
             "include": ["reasoning.encrypted_content"],
             "parallel_tool_calls": False,
@@ -258,7 +291,7 @@ class OpenAITurn:
         }
         # UTF-8 bytes plus fixed overhead are a conservative application estimate, not the provider tokenizer.
         serializable = json.dumps(
-            payload, default=lambda item: item.model_dump(), ensure_ascii=False
+            payload, default=lambda item: item.model_dump(), ensure_ascii=False, separators=(",", ":")
         )
         upper = len(serializable.encode("utf-8")) + 512
         if upper > config["max_input"]:
@@ -295,6 +328,11 @@ class OpenAITurn:
                 reason = "OpenAI model or request configuration unavailable"
             else:
                 reason = "OpenAI connection or timeout failure"
+            if status == 402 or (status == 429 and code == "insufficient_quota"):
+                # This request was rejected before generation.
+                self.budget.reconcile(estimate, 0)
+                self.usage["estimated_cost_usd"] -= estimate
+                reason += ". OpenAI rejected this request because the API credit or quota is unavailable. Switch to Ollama or Standard Analytics in Settings, or check your OpenAI API billing."
             raise ProviderError(reason) from None
         finally:
             self.usage["provider_ms"] += (perf_counter() - started) * 1000
@@ -329,6 +367,9 @@ class OpenAITurn:
             if calls
             else Reply(final=json.loads(response.output_text))
         )
+
+    def correct(self, instruction):
+        self.items.append({"role": "developer", "content": instruction})
 
     def close(self):
         self.client.close()
@@ -551,6 +592,9 @@ class OllamaTurn:
         final = self.request(final_messages, num_predict=140, format=schema)
         return Reply(final=json.loads(final["content"]))
 
+    def correct(self, instruction):
+        self.messages[0]["content"] += "\n" + instruction
+
     def close(self):
         self.client.close()
 
@@ -566,7 +610,7 @@ def provider_status(settings):
             cloud_config(settings)
             return {
                 "ready": True,
-                "message": "Configured and enabled; live acceptance has not been verified",
+                "message": "Configured and enabled. Credits and quota are checked when you send a request.",
             }
         except ProviderError as exc:
             return {"ready": False, "message": str(exc)}

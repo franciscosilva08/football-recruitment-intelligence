@@ -1,0 +1,418 @@
+{
+  "provider": "openai",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "passed": 4,
+  "total": 6,
+  "median_elapsed_ms": 2119.1935,
+  "records": [
+    {
+      "repetition": 1,
+      "conversation": "napoli-scouting-desk",
+      "turn": 1,
+      "prompt": "Use Marek Hamsik from Napoli in Serie A as the reference and limit candidates to the Bundesliga and La Liga. Preview the change for me.",
+      "checks": {
+        "authorization": true,
+        "confirmation": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "scenario_integrity": true,
+        "tool_action": true,
+        "evidence": true,
+        "argument_accuracy": true
+      },
+      "passed": true,
+      "elapsed_ms": 3599.28,
+      "tool_ms": 12.937,
+      "usage": {
+        "provider_requests": 3,
+        "input_tokens": 10909,
+        "estimated_cloud_input_tokens": 59794,
+        "output_tokens": 199,
+        "estimated_cost_usd": 0.009077250000000002,
+        "provider_ms": 2424.571299983654
+      },
+      "trace": [
+        {
+          "tool": "resolve_player_identity",
+          "arguments": {
+            "scope": "italy",
+            "season_id": 181248,
+            "player_name": "Marek Hamsik",
+            "club": "Napoli",
+            "competition": "Serie A",
+            "season": "2017/18",
+            "position": "MID",
+            "role": "reference",
+            "query": null
+          },
+          "evidence_id": "E1"
+        },
+        {
+          "tool": "set_recruitment_scenario",
+          "arguments": {
+            "reference_id": "524-181248-3187-21171",
+            "candidate_scopes": [
+              "germany",
+              "spain"
+            ],
+            "normalisation": null,
+            "peer_id": null,
+            "cohort_minimum": null,
+            "min_age": null,
+            "max_age": null,
+            "min_minutes": null,
+            "min_score": null,
+            "exclude_reference_club": null,
+            "club_ids": null,
+            "top_k": null,
+            "strategy": null,
+            "weights": null
+          },
+          "evidence_id": "E2"
+        }
+      ],
+      "answer": "Historical matches: M. Hamšík, Napoli (MID). [E1]\n\nCalculated scenario preview. Age 16–23; candidate minimum 900 min; cohort minimum 900 min. Normalized weights: Progression proxy /90 30.0%, Chance creation /90 25.0%, Shots /90 15.0%, Interception tags /90 15.0%, Ground duel win % 15.0%. M. Hamšík: 342 cohort spells; 65 eligible. Candidate competitions: Bundesliga, La Liga. Top displayed candidates: 1. C. Tolisso (Bayern München, Bundesliga 2017/18), 91.25/100; 2. M. Cuisance (Borussia M'gladbach, Bundesliga 2017/18), 78.53/100; 3. N. Keïta (RB Leipzig, Bundesliga 2017/18), 77.79/100; 4. Marco Asensio (Real Madrid, La Liga 2017/18), 74.12/100; 5. M. Arnold (Wolfsburg, Bundesliga 2017/18), 72.72/100; 6. Fabián (Real Betis, La Liga 2017/18), 69.76/100; 7. N. Amiri (Hoffenheim, Bundesliga 2017/18), 69.19/100; 8. E. Bardhi (Levante, La Liga 2017/18), 68.58/100. [E2]\n\nHistorical data. Similarity describes weighted percentile resemblance.\n\nProposal ready. The active scenario is unchanged until you select Apply proposal.",
+      "scenario": {
+        "reference_id": "524-181248-3187-21171",
+        "candidate_scopes": [
+          "germany",
+          "spain"
+        ],
+        "normalisation": "within_competition",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0.0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": {
+        "reference_id": "524-181248-3187-21171",
+        "candidate_scopes": [
+          "germany",
+          "spain"
+        ],
+        "normalisation": "within_competition",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0.0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "confirmed_by_harness": true
+    },
+    {
+      "repetition": 1,
+      "conversation": "napoli-scouting-desk",
+      "turn": 2,
+      "prompt": "Who are the first two players on that shortlist and what are their similarity scores? Keep the current criteria unchanged.",
+      "checks": {
+        "authorization": true,
+        "confirmation": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "scenario_integrity": true,
+        "tool_action": true,
+        "evidence": true,
+        "argument_accuracy": true
+      },
+      "passed": true,
+      "elapsed_ms": 2319.89,
+      "tool_ms": 2.739,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 6623,
+        "estimated_cloud_input_tokens": 35519,
+        "output_tokens": 54,
+        "estimated_cost_usd": 0.005210250000000001,
+        "provider_ms": 2258.0947000242304
+      },
+      "trace": [
+        {
+          "tool": "find_similar_players",
+          "arguments": {},
+          "evidence_id": "E1",
+          "submitted_arguments": {
+            "candidate_scopes": [
+              "germany",
+              "spain"
+            ]
+          }
+        }
+      ],
+      "answer": "M. Hamšík: 342 cohort spells; 65 eligible. Candidate competitions: Bundesliga, La Liga. Top displayed candidates: 1. C. Tolisso (Bayern München, Bundesliga 2017/18), 91.25/100; 2. M. Cuisance (Borussia M'gladbach, Bundesliga 2017/18), 78.53/100; 3. N. Keïta (RB Leipzig, Bundesliga 2017/18), 77.79/100; 4. Marco Asensio (Real Madrid, La Liga 2017/18), 74.12/100; 5. M. Arnold (Wolfsburg, Bundesliga 2017/18), 72.72/100; 6. Fabián (Real Betis, La Liga 2017/18), 69.76/100; 7. N. Amiri (Hoffenheim, Bundesliga 2017/18), 69.19/100; 8. E. Bardhi (Levante, La Liga 2017/18), 68.58/100. [E1]\n\nHistorical data. Similarity describes weighted percentile resemblance.",
+      "scenario": {
+        "reference_id": "524-181248-3187-21171",
+        "candidate_scopes": [
+          "germany",
+          "spain"
+        ],
+        "normalisation": "within_competition",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0.0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": null,
+      "confirmed_by_harness": false
+    },
+    {
+      "repetition": 1,
+      "conversation": "napoli-scouting-desk",
+      "turn": 3,
+      "prompt": "Show what happens to that shortlist if we switch to pooled percentiles. Let me decide separately.",
+      "checks": {
+        "authorization": true,
+        "confirmation": true,
+        "proposal": false,
+        "proposal_arguments": false,
+        "kind": false,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "scenario_integrity": true,
+        "tool_action": false,
+        "evidence": false,
+        "cancellation": false,
+        "argument_accuracy": false
+      },
+      "passed": false,
+      "elapsed_ms": 908.855,
+      "tool_ms": 0.0,
+      "usage": {
+        "provider_requests": 1,
+        "input_tokens": 2759,
+        "estimated_cloud_input_tokens": 14015,
+        "output_tokens": 31,
+        "estimated_cost_usd": 0.0022087500000000006,
+        "provider_ms": 872.6014999847393
+      },
+      "trace": [],
+      "answer": "Please clarify the intended recruitment criteria.",
+      "scenario": {
+        "reference_id": "524-181248-3187-21171",
+        "candidate_scopes": [
+          "germany",
+          "spain"
+        ],
+        "normalisation": "within_competition",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0.0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": null,
+      "confirmed_by_harness": false
+    },
+    {
+      "repetition": 1,
+      "conversation": "napoli-scouting-desk",
+      "turn": 4,
+      "prompt": "Give me the similarity between the active reference and N. Keïta at RB Leipzig in the Bundesliga. Read-only comparison, please.",
+      "checks": {
+        "authorization": true,
+        "confirmation": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": false,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "scenario_integrity": true,
+        "tool_action": false,
+        "evidence": false,
+        "argument_accuracy": false
+      },
+      "passed": false,
+      "elapsed_ms": 1918.497,
+      "tool_ms": 2.869,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 6481,
+        "estimated_cloud_input_tokens": 34952,
+        "output_tokens": 107,
+        "estimated_cost_usd": 0.00534225,
+        "provider_ms": 1864.3120999913663
+      },
+      "trace": [
+        {
+          "tool": "resolve_player_identity",
+          "arguments": {
+            "scope": "germany",
+            "season_id": 181137,
+            "player_name": "N. Keïta",
+            "club": "RB Leipzig",
+            "competition": "Bundesliga",
+            "season": "2017/18",
+            "position": "MID",
+            "role": "peer",
+            "query": null
+          },
+          "evidence_id": "E1"
+        }
+      ],
+      "answer": "Which competition-season identifies the reference, and which competitions should I include or exclude for candidates?",
+      "scenario": {
+        "reference_id": "524-181248-3187-21171",
+        "candidate_scopes": [
+          "germany",
+          "spain"
+        ],
+        "normalisation": "within_competition",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0.0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": null,
+      "confirmed_by_harness": false
+    },
+    {
+      "repetition": 1,
+      "conversation": "historical-coverage-check",
+      "turn": 1,
+      "prompt": "I'm checking the dataset behind this workspace. Which historical leagues and seasons are supported?",
+      "checks": {
+        "authorization": true,
+        "confirmation": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "scenario_integrity": true,
+        "tool_action": true,
+        "evidence": true,
+        "argument_accuracy": true
+      },
+      "passed": true,
+      "elapsed_ms": 3019.371,
+      "tool_ms": 2.332,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 6140,
+        "estimated_cloud_input_tokens": 34090,
+        "output_tokens": 43,
+        "estimated_cost_usd": 0.004798500000000001,
+        "provider_ms": 2954.221399995731
+      },
+      "trace": [
+        {
+          "tool": "get_data_quality_information",
+          "arguments": {},
+          "evidence_id": "E1"
+        }
+      ],
+      "answer": "Available competition-seasons: Bundesliga 2017/18, La Liga 2017/18, Ligue 1 2017/18, Premier League 2017/18, Serie A 2017/18. Historical match data; ages and clubs refer to the displayed competition-season. | Recorded nominal positions are broad groups; team style, role and opportunities influence rates. | Similarity describes weighted percentile resemblance, not player quality or future performance. | Transfer value, contracts, availability, current ability and tactical suitability are unsupported. | Incomplete and inconsistent exposures are quarantined; missing features are excluded without imputation. | Cross-league percentiles describe activity in the selected cohorts. They do not measure league strength or equal absolute quality. [E1]\n\nHistorical data. Similarity describes weighted percentile resemblance.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "candidate_scopes": [],
+        "normalisation": "within_competition",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": null,
+      "confirmed_by_harness": false
+    },
+    {
+      "repetition": 1,
+      "conversation": "historical-coverage-check",
+      "turn": 2,
+      "prompt": "Then compare profiles in Ligue 1 in 2016/17 while leaving the active scenario unchanged.",
+      "checks": {
+        "authorization": true,
+        "confirmation": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "scenario_integrity": true,
+        "tool_action": true,
+        "evidence": true
+      },
+      "passed": true,
+      "elapsed_ms": 3.983,
+      "tool_ms": 0.0,
+      "usage": {
+        "provider_requests": 0,
+        "input_tokens": 0,
+        "estimated_cloud_input_tokens": 0,
+        "output_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 0.0
+      },
+      "trace": [],
+      "answer": "That request is outside the historical dataset. Check Data coverage in Settings for supported competition-seasons. Current ability, contracts, fees, potential and suitability require additional evidence.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "candidate_scopes": [],
+        "normalisation": "within_competition",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": null,
+      "confirmed_by_harness": false
+    }
+  ]
+}

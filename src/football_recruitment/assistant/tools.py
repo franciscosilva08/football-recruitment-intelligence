@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Annotated, Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from .contracts import (
     Age,
@@ -13,7 +13,9 @@ from .contracts import (
     GroupAdjustment,
     Minutes,
     Name,
+    Normalisation,
     ScenarioPatch,
+    ScopeIDs,
     Spell,
 )
 from .reports import report_data
@@ -23,15 +25,36 @@ class Empty(Contract):
     pass
 
 
-class Search(Contract):
+class Ranking(Contract):
+    candidate_scopes: ScopeIDs | None = None
+
+
+class LookupScope(Contract):
+    scope: Annotated[str, Field(pattern=r"^[a-z0-9-]{1,48}$")] | None = None
+    season_id: Annotated[int, Field(gt=0)] | None = None
+
+
+class Resolve(LookupScope):
+    player_name: Name | None = Field(default=None, description="Player name only")
+    club: Name | None = None
+    competition: Name | None = Field(default=None, description="Catalog competition name")
+    season: Name | None = Field(default=None, description="Historical season label, e.g. 2017/18")
+    position: Literal["MID", "DEF", "FWD", "GKP"] | None = None
+    role: Literal["reference", "peer"] | None = None
+    query: Name | None = Field(default=None, description="Legacy name or spell ID; use player_name for new lookups")
+
+    @model_validator(mode="after")
+    def one_name(self):
+        if (self.player_name is None) == (self.query is None):
+            raise ValueError("Supply exactly one player_name or legacy query")
+        return self
+
+
+class Search(LookupScope):
     query: Name
     position: Group | None = None
-    offset: Annotated[int, Field(ge=0, le=600)] = 0
+    offset: Annotated[int, Field(ge=0, le=10000)] = 0
     limit: Annotated[int, Field(ge=1, le=12)] = 8
-
-
-class Resolve(Contract):
-    query: Name
 
 
 class Profile(Contract):
@@ -81,6 +104,8 @@ class Screen(Contract):
     min_minutes: Minutes = 900
     cohort_minimum: CohortMinimum = 900
     limit: Annotated[int, Field(ge=1, le=8)] = 5
+    candidate_scopes: ScopeIDs | None = None
+    normalisation: Normalisation | None = None
 
 
 class Report(Contract):
@@ -92,6 +117,13 @@ def compact_results(engine, scenario):
     result = engine.results(scenario)
     result["candidates"] = result["candidates"][:8]
     return result
+
+
+def rank(engine, workspace, args):
+    scenario = workspace.current.scenario
+    if args.candidate_scopes is not None:
+        scenario = engine.patch(scenario, ScenarioPatch(candidate_scopes=args.candidate_scopes))
+    return compact_results(engine, scenario)
 
 
 def update(engine, workspace, patch):
@@ -127,9 +159,13 @@ def compare(engine, workspace, args):
 def compare_explicit(engine, workspace, args):
     scenario = workspace.current.scenario
     if args.reference_id:
+        peer_scope = engine.identity(args.peer_id)["scope"]
+        reference_scope = engine.identity(args.reference_id)["scope"]
+        scopes = sorted({peer_scope, reference_scope})
         scenario = engine.patch(
             scenario,
-            ScenarioPatch(reference_id=args.reference_id, peer_id=args.peer_id),
+            ScenarioPatch(reference_id=args.reference_id, peer_id=args.peer_id,
+                          candidate_scopes=scopes, club_ids=[]),
         )
     return engine.compare(scenario, args.peer_id)
 
@@ -212,12 +248,12 @@ TOOLS = {
     "search_players": Tool(
         Search,
         "Search historical player and club names. Use returned stable spell IDs.",
-        lambda e, w, a: e.search(a.query, a.position, a.offset, a.limit),
+        lambda e, w, a: e.search(a.query, a.position, a.offset, a.limit, a.scope, a.season_id),
     ),
     "resolve_player_identity": Tool(
         Resolve,
-        "Resolve an exact stable ID or unique name; ambiguous names require clarification.",
-        lambda e, w, a: e.resolve(a.query),
+        "Resolve a player. Pass the name, club, competition, season and position as separate fields.",
+        lambda e, w, a: e.resolve(**a.model_dump(exclude={"role"})),
     ),
     "get_player_profile": Tool(
         Profile,
@@ -225,13 +261,13 @@ TOOLS = {
         lambda e, w, a: e.player_profile(a.spell_id, a.cohort_minimum),
     ),
     "find_similar_players": Tool(
-        Empty,
-        "Get current eligible ranking (first eight maximum).",
-        lambda e, w, a: compact_results(e, w.current.scenario),
+        Ranking,
+        "Get the first eight eligible results. An explicit candidate scope can be ranked without changing the scenario.",
+        rank,
     ),
     "set_recruitment_scenario": Tool(
         ScenarioPatch,
-        "Change active reference, peer, eligibility or weights; null fields leave unchanged. Age bounds are inclusive. Use stable IDs.",
+        "Propose reference, peer, eligibility or weights changes. candidate_scopes contains available competition-season keys; [] means reference competition. Null fields leave unchanged.",
         update,
         True,
     ),
@@ -284,7 +320,8 @@ TOOLS = {
         Screen,
         "Reference-free weighted percentile activity screening; descriptive, not similarity or quality.",
         lambda e, w, a: e.screen_position(
-            a.position, a.strategy, a.max_age, a.min_minutes, a.cohort_minimum, a.limit
+            a.position, a.strategy, a.max_age, a.min_minutes, a.cohort_minimum, a.limit,
+            a.candidate_scopes or (), a.normalisation or "within_competition",
         ),
     ),
     "generate_scouting_report": Tool(

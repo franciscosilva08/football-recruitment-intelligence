@@ -1,12 +1,13 @@
 """On-demand deterministic scoring on the verified historical source snapshot."""
 
 import csv
+from collections import Counter
+import re
 from functools import lru_cache
 from math import fsum, isclose, isfinite
 from pathlib import Path
 import sqlite3
 import time
-import unicodedata
 
 from ..dynamic import (
     DEFAULT_SOURCE,
@@ -21,14 +22,17 @@ from ..dynamic import (
     verify,
 )
 from ..similarity import normalized_weights
+from ..multileague import validate_catalog
 from .contracts import GroupAdjustment, MetricWeight, Scenario, ScenarioPatch
+from .player_lookup import HistoricalScopeError, SEASON, clean_query, legacy_terms, matches_name, season_label, tokens
 
 LIMITATIONS = [
-    "Historical La Liga 2017/18 data; ages and clubs refer to that season.",
+    "Historical match data; ages and clubs refer to the displayed competition-season.",
     "Recorded nominal positions are broad groups; team style, role and opportunities influence rates.",
     "Similarity describes weighted percentile resemblance, not player quality or future performance.",
     "Transfer value, contracts, availability, current ability and tactical suitability are unsupported.",
-    "Three inconsistent team-matches were quarantined; no missing feature is imputed.",
+    "Incomplete and inconsistent exposures are quarantined; missing features are excluded without imputation.",
+    "Cross-league percentiles describe activity in the selected cohorts. They do not measure league strength or equal absolute quality.",
 ]
 METRIC_GROUPS = {
     "Defensive contribution": ("interception_tags_90", "ground_duel_win_pct"),
@@ -47,16 +51,6 @@ DEFINITIONS = {
     "pass_accuracy_pct": "Completed passes as a percentage of known pass outcomes.",
     "goals_90": "Attributed goals excluding own goals per 90.",
 }
-
-
-def clean_query(value):
-    return " ".join(
-        "".join(
-            c
-            for c in unicodedata.normalize("NFKD", value.casefold())
-            if not unicodedata.combining(c)
-        ).split()
-    )
 
 
 def available_features(group):
@@ -89,14 +83,68 @@ def resolved_weights(group, scenario):
     return name, {f: norm[f] for f in FEATURES if f in norm}
 
 
+class ReferenceRequired(ValueError):
+    """This analytical operation needs a reference player."""
+
+
+class ClubScopeConflict(ValueError):
+    """These candidate clubs have no profiles in the selected competition-seasons."""
+
+    def __init__(self, names, compatible_ids):
+        labels = ", ".join(names)
+        super().__init__(f"Outside the selected candidate competitions: {labels}. Remove or replace these club filters to continue.")
+        self.compatible_ids = compatible_ids
+
+
 class RecruitmentEngine:
-    def __init__(self, source=DEFAULT_SOURCE):
+    def __init__(self, source=DEFAULT_SOURCE, catalog=None):
         self.source = Path(source)
         self.manifest = verify(self.source)
         from ..dynamic import read_profiles
 
         self.rows = read_profiles(self.source / "player_season_stats.csv")
+        comp = self.manifest["competition"]
+        self.baseline_scope = "spain"
+        self.coverage = {}
+        self.scopes = {self.baseline_scope: comp}
+        self.catalog_run = None
+        if catalog is not None:
+            catalog = Path(catalog)
+            manifest = validate_catalog(catalog)
+            self.catalog_run = manifest["exports"]["player_profiles.csv"][:16]
+            self.coverage = manifest["scopes"]
+            self.scopes.update({key: receipt["competition"] for key, receipt in self.coverage.items()})
+            with (catalog / "player_profiles.csv").open(encoding="utf-8-sig", newline="") as stream:
+                for row in csv.DictReader(stream):
+                    if row["scope"] == self.baseline_scope:
+                        continue
+                    for field in ("competition_id", "season_id", "team_id", "player_id", "minutes", "age"):
+                        row[field] = int(row[field]) if row[field] else None
+                    for feature in FEATURES:
+                        row[feature] = float(row[feature]) if row[feature] else None
+                    self.rows.append(row)
+        for row in self.rows:
+            row.setdefault("scope", self.baseline_scope)
+            scope = self.scopes[row["scope"]]
+            row.update(competition=scope["name"], season=scope["season"])
         self.profiles = {r["spell_id"]: r for r in self.rows}
+        if len(self.profiles) != len(self.rows):
+            raise ValueError("Duplicate league profile identity")
+        self.season_rows = {key: [] for key in self.scopes}
+        for row in self.rows:
+            self.season_rows[row["scope"]].append(row)
+        self.scope_clubs = {
+            key: {row["team_id"]: row["team_name"] for row in rows}
+            for key, rows in self.season_rows.items()
+        }
+        self.search_labels = {
+            row["spell_id"]: clean_query(f"{row['player_name']} {row['team_name']}")
+            for row in self.rows
+        }
+        self.identity_terms = {
+            row["spell_id"]: (tokens(row["player_name"]), tokens(row["team_name"]))
+            for row in self.rows
+        }
         with (self.source / "quality.csv").open(
             encoding="utf-8-sig", newline=""
         ) as handle:
@@ -104,9 +152,37 @@ class RecruitmentEngine:
         self.clubs = {r["team_id"]: r["team_name"] for r in self.rows}
         self.default = Scenario(reference_id=self.manifest["benchmark_spell_id"])
 
-    @lru_cache(maxsize=9)
-    def population(self, group, minimum):
-        return cohort(self.rows, group, minimum)
+    @lru_cache(maxsize=96)
+    def population(self, group, minimum, scopes=(), normalisation="within_competition"):
+        scopes = scopes or (self.baseline_scope,)
+        if len(scopes) == 1:
+            return cohort(self.season_rows[scopes[0]], group, minimum)
+        partitions = [self.population(group, minimum, (key,)) for key in scopes]
+        if any(len(part[0]) < 20 for part in partitions):
+            raise ValueError("Cross-league scoring requires at least 20 complete profiles per competition-season and position")
+        if normalisation == "pooled":
+            return cohort([row for key in scopes for row in self.season_rows[key]], group, minimum)
+        by_id, ranks, incomplete = {}, {}, 0
+        for players, percentiles, missing in partitions:
+            by_id.update(players)
+            incomplete += missing
+            for metric, values in percentiles.items():
+                ranks.setdefault(metric, {}).update(values)
+        return by_id, ranks, incomplete
+
+    def candidate_scopes(self, scenario):
+        requested = scenario.candidate_scopes or [self.profiles[scenario.reference_id]["scope"]]
+        if set(requested) - self.scopes.keys():
+            raise ValueError("Unknown competition-season. Check which seasons are available.")
+        return set(requested)
+
+    def scenario_population(self, scenario):
+        return self.population(*self.cohort_key(scenario))
+
+    def cohort_key(self, scenario):
+        reference = self.profiles[scenario.reference_id]
+        keys = self.candidate_scopes(scenario) | {reference["scope"]}
+        return reference["position_group"], scenario.cohort_minimum, tuple(sorted(keys)), scenario.normalisation
 
     def identity(self, spell_id):
         if spell_id not in self.profiles:
@@ -125,26 +201,57 @@ class RecruitmentEngine:
                 "age",
                 "minutes",
                 "position_group",
+                "scope",
+                "competition",
+                "competition_id",
+                "season",
+                "season_id",
             )
         }
 
-    def search(self, query="", position=None, offset=0, limit=20):
+    def lookup_scopes(self, scope=None, season_id=None, *, competition=None, season=None):
+        if scope is not None and scope not in self.scopes:
+            raise HistoricalScopeError("Unknown competition-season")
+        if season_id is not None and not any(s["season_id"] == season_id for s in self.scopes.values()):
+            raise HistoricalScopeError("Unknown season")
+        if season is not None:
+            match = SEASON.fullmatch(season.strip())
+            season = season_label(match) if match else season
+        scopes = {
+            key for key, entry in self.scopes.items()
+            if (scope is None or key == scope)
+            and (competition is None or clean_query(entry["name"]) == clean_query(competition))
+            and (season_id is None or entry["season_id"] == season_id)
+            and (season is None or entry["season"] == season)
+        }
+        if not scopes:
+            raise HistoricalScopeError("Season does not belong to the requested competition-season, or the competition is unavailable")
+        return scopes
+
+    def search(self, query="", position=None, offset=0, limit=20, scope=None, season_id=None):
+        scopes = self.lookup_scopes(scope, season_id)
         needle = clean_query(query)
+        qualified = re.fullmatch(r"(.+?)\s+(?:from|at)\s+(.+)", needle)
+        if qualified:
+            needle, club = qualified.groups()
 
         def matches(q):
             return [
                 r
                 for r in self.rows
                 if (not position or r["position_group"] == position)
-                and all(
-                    part in clean_query(r["player_name"] + " " + r["team_name"])
-                    for part in q.split()
+                and r["scope"] in scopes
+                and (
+                    all(part in clean_query(r["player_name"]) for part in q.split())
+                    and all(part in clean_query(r["team_name"]) for part in club.split())
+                    if qualified else
+                    all(part in self.search_labels[r["spell_id"]] for part in q.split())
                 )
             ]
 
         found = matches(needle)
         # Source names can use initials. The surname fallback returns choices, never an inferred identity.
-        fallback = not found and len(needle.split()) > 1
+        fallback = not qualified and not found and len(needle.split()) > 1
         if fallback:
             found = matches(needle.split()[-1])
         found.sort(
@@ -159,26 +266,70 @@ class RecruitmentEngine:
             ],
         }
 
-    def resolve(self, query):
-        if query in self.profiles:
-            return {"status": "resolved", "player": self.identity(query)}
-        result = self.search(query, limit=20)
-        if result["total"] == 1 and not result["fallback"]:
-            return {"status": "resolved", "player": result["players"][0]}
-        return {"status": "ambiguous" if result["total"] else "missing", **result}
+    def resolve(self, query=None, scope=None, season_id=None, *, player_name=None,
+                club=None, competition=None, season=None, position=None):
+        """Resolve only a uniquely supported spell after validating every qualifier."""
+        if position is not None and position not in (*GROUPS, "GKP"):
+            raise ValueError("Unknown position group")
+        scopes = self.lookup_scopes(scope, season_id, competition=competition, season=season)
+        key = query or player_name
+        if key in self.profiles:
+            if self.profiles[key]["scope"] in scopes:
+                row = self.profiles[key]
+                if (position is None or row["position_group"] == position) and (
+                    club is None or matches_name(tokens(club), self.identity_terms[key][1])
+                ):
+                    return {"status": "resolved", "player": self.identity(key)}
+            return {"status": "missing", "total": 0, "offset": 0, "fallback": False, "players": []}
+
+        legacy = query is not None
+        club_from_query = None
+        if legacy:
+            catalog_names = {clean_query(entry["name"]) for entry in self.scopes.values()}
+            player_name, club_from_query, named_competition, named_season = legacy_terms(query, catalog_names)
+            scopes &= self.lookup_scopes(competition=named_competition, season=named_season)
+            if not scopes:
+                raise HistoricalScopeError("Lookup text conflicts with the competition or season filters")
+
+        name = tokens(player_name or "")
+        club_terms = [tokens(value) for value in (club, club_from_query) if value is not None]
+        found = []
+        for key, row in self.profiles.items():
+            if row["scope"] not in scopes or (position is not None and row["position_group"] != position):
+                continue
+            source_name, source_club = self.identity_terms[key]
+            if not all(matches_name(terms, source_club) for terms in club_terms):
+                continue
+            direct = matches_name(name, source_name, initials=True)
+            combined = legacy and club_from_query is None and any(
+                matches_name(name[:split], source_name, initials=True)
+                and matches_name(name[split:], source_club)
+                for split in range(1, len(name))
+            )
+            if direct or combined:
+                found.append(key)
+        if len(found) == 1:
+            return {"status": "resolved", "player": self.identity(found[0])}
+        found.sort(key=lambda key: (self.identity_terms[key], key))
+        return {"status": "ambiguous" if found else "missing", "total": len(found),
+                "offset": 0, "fallback": False, "players": [self.identity(key) for key in found[:20]]}
 
     def validate(self, scenario):
         reference = self.identity(scenario.reference_id)
         group = reference["position_group"]
         if group not in GROUPS:
             raise ValueError("Goalkeeper comparisons are unavailable")
-        by_id, ranks, _ = self.population(group, scenario.cohort_minimum)
+        if set(scenario.club_ids) - self.clubs.keys():
+            raise ValueError("Unknown candidate club ID")
+        clubs = set().union(*(self.scope_clubs[key] for key in self.candidate_scopes(scenario)))
+        incompatible = [self.clubs[key] for key in scenario.club_ids if key not in clubs]
+        if incompatible:
+            raise ClubScopeConflict(incompatible, [key for key in scenario.club_ids if key in clubs])
+        by_id, _, _ = self.scenario_population(scenario)
         if len(by_id) < 2 or scenario.reference_id not in by_id:
             raise ValueError(
                 "Reference has insufficient exposure or completeness for this cohort"
             )
-        if set(scenario.club_ids) - self.clubs.keys():
-            raise ValueError("Unknown candidate club ID")
         if scenario.peer_id and scenario.peer_id not in by_id:
             raise ValueError(
                 "Comparison player must belong to the same complete-case position cohort"
@@ -186,6 +337,12 @@ class RecruitmentEngine:
         return resolved_weights(group, scenario)
 
     def patch(self, current, patch: ScenarioPatch):
+        if current is None:
+            if not patch.reference_id:
+                raise ReferenceRequired(
+                    "Select a reference player to start this analysis."
+                )
+            current = Scenario(reference_id=patch.reference_id)
         data = current.model_dump()
         updates = patch.model_dump(exclude_unset=True)
         explicit_peer = "peer_id" in patch.model_fields_set
@@ -208,12 +365,12 @@ class RecruitmentEngine:
         if (
             not explicit_peer
             and data["peer_id"]
-            and data["cohort_minimum"] != current.cohort_minimum
+            and any(data[field] != getattr(current, field) for field in
+                    ("cohort_minimum", "candidate_scopes", "reference_id", "normalisation"))
         ):
             if (
                 new_group in GROUPS
-                and data["peer_id"]
-                not in self.population(new_group, data["cohort_minimum"])[0]
+                and data["peer_id"] not in self.scenario_population(Scenario.model_validate(data))[0]
             ):
                 data["peer_id"] = None
         result = Scenario.model_validate(data)
@@ -221,6 +378,10 @@ class RecruitmentEngine:
         return result
 
     def adjust(self, scenario, adjustment: GroupAdjustment):
+        if scenario is None:
+            raise ReferenceRequired(
+                "Select a reference player before changing weights."
+            )
         _, weights = self.validate(scenario)
         selected = set(METRIC_GROUPS[adjustment.group]) & weights.keys()
         if not selected:
@@ -236,14 +397,15 @@ class RecruitmentEngine:
         return self.patch(scenario, ScenarioPatch(weights=revised))
 
     def _ranking(self, scenario):
+        if scenario is None:
+            raise ReferenceRequired("Select a reference player to start this analysis.")
         name, weights = self.validate(scenario)
         reference = self.profiles[scenario.reference_id]
-        by_id, ranks, incomplete = self.population(
-            reference["position_group"], scenario.cohort_minimum
-        )
+        by_id, ranks, incomplete = self.scenario_population(scenario)
+        candidate_scopes = self.candidate_scopes(scenario)
         ordered = pairs(by_id, ranks, scenario.reference_id, weights)
         eligible = shortlist(
-            ordered,
+            [row for row in ordered if by_id[row["candidate_spell_id"]]["scope"] in candidate_scopes],
             reference,
             scenario.min_age,
             scenario.max_age,
@@ -264,6 +426,13 @@ class RecruitmentEngine:
             | {"similarity": p["similarity"], "rank": p["rank"]}
             for p in eligible[: scenario.top_k]
         ]
+        cohort_by_scope = Counter(profile["scope"] for profile in by_id.values())
+        eligible_by_scope = Counter(by_id[pair["candidate_spell_id"]]["scope"] for pair in eligible)
+        candidate_coverage = [
+            {"scope": key, "competition": self.scopes[key]["name"], "season": self.scopes[key]["season"],
+             "cohort_size": cohort_by_scope[key], "eligible_count": eligible_by_scope[key]}
+            for key in sorted(self.candidate_scopes(scenario))
+        ]
         return {
             "reference": self.identity(scenario.reference_id),
             "strategy": name,
@@ -271,8 +440,9 @@ class RecruitmentEngine:
             "cohort_size": len(by_id),
             "incomplete_profiles": incomplete,
             "eligible_count": len(eligible),
+            "candidate_coverage": candidate_coverage,
             "candidates": rows,
-            "dataset": self.dataset(),
+            "dataset": self.dataset(scenario=scenario),
             "elapsed_ms": round((time.perf_counter() - started) * 1000, 3),
         }
 
@@ -295,6 +465,8 @@ class RecruitmentEngine:
         )
         reasons = []
         candidate = by_id[peer]
+        if candidate["scope"] not in self.candidate_scopes(scenario):
+            reasons.append("Selected competitions")
         if candidate["player_id"] == ref["player_id"]:
             reasons.append("Reference person")
         if (
@@ -338,10 +510,13 @@ class RecruitmentEngine:
             "metrics": sorted(
                 metrics, key=lambda row: (-row["contribution"], row["feature"])
             ),
-            "dataset": self.dataset(),
+            "dataset": self.dataset(scenario=scenario),
         }
 
     def compare_scenarios(self, before, after):
+        if before is None or after is None:
+            raise ReferenceRequired("Select two recruitment scenarios to compare.")
+
         def indexed(scenario):
             *_, ordered, eligible = self._ranking(scenario)
             return (
@@ -353,19 +528,13 @@ class RecruitmentEngine:
         a, ar, atop = indexed(before)
         b, br, btop = indexed(after)
         same_reference = before.reference_id == after.reference_id
-        same_cohort = (
-            self.identity(before.reference_id)["position_group"],
-            before.cohort_minimum,
-        ) == (self.identity(after.reference_id)["position_group"], after.cohort_minimum)
+        same_cohort = self.cohort_key(before) == self.cohort_key(after)
         before_weights, after_weights = (
             self.validate(before)[1],
             self.validate(after)[1],
         )
         ranks = (
-            self.population(
-                self.identity(after.reference_id)["position_group"],
-                after.cohort_minimum,
-            )[1]
+            self.scenario_population(after)[1]
             if same_reference and same_cohort
             else {}
         )
@@ -419,14 +588,20 @@ class RecruitmentEngine:
             "entered": len(set(btop) - set(atop)),
             "left": len(set(atop) - set(btop)),
             "rows": rows,
-            "dataset": self.dataset(),
+            "dataset": self.dataset(scenario=after),
         }
 
     def screen_position(
-        self, group, preset, max_age, min_minutes, cohort_minimum, limit
+        self, group, preset, max_age, min_minutes, cohort_minimum, limit,
+        candidate_scopes=(), normalisation="within_competition",
     ):
         """Explicit descriptive weighted activity index; no reference or similarity is inferred."""
-        by_id, ranks, _ = self.population(group, cohort_minimum)
+        scopes = tuple(sorted(candidate_scopes or (self.baseline_scope,)))
+        if len(set(scopes)) != len(scopes):
+            raise ValueError("Duplicate competition-season filters")
+        if set(scopes) - self.scopes.keys():
+            raise ValueError("Unknown competition-season. Check which seasons are available.")
+        by_id, ranks, _ = self.population(group, cohort_minimum, scopes, normalisation)
         if preset not in strategies(group):
             raise ValueError("Unsupported strategy for position")
         weights = strategies(group)[preset]
@@ -447,7 +622,7 @@ class RecruitmentEngine:
             )
         )
         return {
-            "dataset": self.dataset(),
+            "dataset": self.dataset(scopes=scopes, normalisation=normalisation),
             "cohort_size": len(by_id),
             "eligible_count": len(ordered),
             "position": group,
@@ -461,19 +636,46 @@ class RecruitmentEngine:
             ],
         }
 
-    def dataset(self):
-        comp = self.manifest["competition"]
+    def dataset(self, *, scenario=None, scopes=(), normalisation="within_competition"):
+        reference_scope = self.profiles[scenario.reference_id]["scope"] if scenario else None
+        scopes = tuple(sorted(self.candidate_scopes(scenario))) if scenario else scopes
+        normalisation = scenario.normalisation if scenario else normalisation
+        comp = self.scopes[reference_scope or (scopes[0] if len(scopes) == 1 else self.baseline_scope)]
         return {
             "source": "Wyscout / Pappalardo and Massucco (2019), CC BY 4.0",
-            "competition": comp["name"],
+            "competition": comp["name"] if reference_scope or len(scopes) < 2 else "Multiple competitions",
             "season": comp["season"],
-            "run_id": self.manifest["run_id"],
-            "age_reference_date": comp["age_reference_date"],
+            "run_id": self.catalog_run if self.catalog_run and any(k != self.baseline_scope for k in (*scopes, reference_scope or self.baseline_scope)) else self.manifest["run_id"],
+            "age_reference_date": comp["age_reference_date"] if reference_scope or len(scopes) < 2 else None,
+            "reference_scope": reference_scope,
+            "candidate_scopes": list(scopes),
+            "normalisation": normalisation,
+            "candidate_competitions": [self.scopes[key]["name"] for key in scopes],
+            "limitations": LIMITATIONS,
         }
 
     def catalog(self):
         return {
             "dataset": self.dataset(),
+            "coverage": [
+                {
+                    "scope": key,
+                    "competition": scope["name"],
+                    "season": scope["season"],
+                    "season_id": scope["season_id"],
+                    "provider": "Wyscout",
+                    "age_reference_date": scope["age_reference_date"],
+                    "matches": int(self.coverage.get(key, {}).get("quality", self.quality)["matches"]),
+                    "events": int(self.coverage.get(key, {}).get("quality", self.quality)["events"]),
+                    "profiles": len(self.season_rows[key]),
+                    "quarantined_team_matches": int(self.coverage.get(key, {}).get("quality", self.quality)["team_matches_quarantined"]),
+                    "clubs": [
+                        {"id": club_id, "name": label}
+                        for club_id, label in sorted(self.scope_clubs[key].items(), key=lambda item: item[1])
+                    ],
+                }
+                for key, scope in sorted(self.scopes.items(), key=lambda item: (item[1]["name"], item[1]["season"]))
+            ],
             "groups": list(GROUPS),
             "cohort_thresholds": list(THRESHOLDS),
             "clubs": [
@@ -504,6 +706,8 @@ class RecruitmentEngine:
         return {
             "dataset": self.dataset(),
             "quality": {k: int(self.quality[k]) for k in keys},
+            "quality_scope": self.baseline_scope,
+            "coverage": self.catalog()["coverage"],
             "limitations": LIMITATIONS,
         }
 
@@ -511,10 +715,10 @@ class RecruitmentEngine:
         person = self.identity(spell_id)
         row = self.profiles[spell_id]
         group = row["position_group"]
-        ranks = self.population(group, cohort_minimum)[1] if group in GROUPS else {}
+        ranks = self.population(group, cohort_minimum, (row["scope"],))[1] if group in GROUPS else {}
         return {
             "player": person,
-            "dataset": self.dataset(),
+            "dataset": self.dataset(scopes=(row["scope"],)),
             "cohort_minimum": cohort_minimum,
             "metrics": [
                 {

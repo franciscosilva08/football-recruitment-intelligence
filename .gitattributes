@@ -1,2 +1,12 @@
 # Demonstration files are verified against byte-level manifest hashes.
 data/processed/wyscout-spain-2017-18/** -text
+data/processed/v1.3/** -text whitespace=cr-at-eol
+
+# Preserve the original live evaluation records byte for byte.
+tests/v13_openai_heldout.json -text
+tests/v13_openai_holdout_independent.json -text
+tests/v13_openai_holdout_generalisation.json -text
+docs/v1.3/live-gate-2-*.json -text whitespace=cr-at-eol
+docs/v1.3/live-gate-2-*.jsonl -text whitespace=cr-at-eol
+docs/v1.3/live-gate-3-*.json -text whitespace=cr-at-eol
+docs/v1.3/live-gate-3-*.jsonl -text

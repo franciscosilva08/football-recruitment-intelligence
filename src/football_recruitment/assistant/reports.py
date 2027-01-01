@@ -24,7 +24,9 @@ def report_data(engine, workspace, objective, count):
     comparisons = [engine.compare(scenario, p["spell_id"]) for p in candidates]
     previous = workspace.previous()
     sensitivity = (
-        engine.compare_scenarios(previous.scenario, scenario) if previous else None
+        engine.compare_scenarios(previous.scenario, scenario)
+        if previous and previous.scenario
+        else None
     )
     if sensitivity is None:
         # A clearly labeled equal-weight comparison, computed from the same cohort and filters.
@@ -82,6 +84,10 @@ def csv_report(data):
         "run_id",
         "reference",
         "reference_spell_id",
+        "candidate_competition",
+        "candidate_season",
+        "candidate_competitions",
+        "normalisation",
         "strategy",
         "weights_json",
         "filters_json",
@@ -120,6 +126,10 @@ def csv_report(data):
             "run_id": data["dataset"]["run_id"],
             "reference": data["reference"]["player_name"],
             "reference_spell_id": data["reference"]["spell_id"],
+            "candidate_competition": member.get("competition"),
+            "candidate_season": member.get("season"),
+            "candidate_competitions": ", ".join(data["dataset"]["candidate_competitions"]),
+            "normalisation": data["dataset"]["normalisation"],
             "strategy": data["strategy"],
             "weights_json": json.dumps(data["weights"], ensure_ascii=False),
             "filters_json": json.dumps(data["scenario"]),
@@ -218,6 +228,8 @@ def pdf_report(data):
     p(data["objective"], heading)
     dataset, scenario, reference = data["dataset"], data["scenario"], data["reference"]
     p(f"{dataset['competition']} {dataset['season']} | Run {dataset['run_id']}")
+    p("Candidate competitions: " + ", ".join(dataset["candidate_competitions"]))
+    p("Percentile normalisation: " + ("Pooled cohorts" if dataset["normalisation"] == "pooled" else "Within each competition-season"))
     p(
         f"Reference: {reference['player_name']} | {reference['team_name']} | {reference['position_group']} | {reference['minutes']} min"
     )
@@ -237,7 +249,7 @@ def pdf_report(data):
             [
                 [
                     r["rank"],
-                    f"{r['player_name']} / {r['team_name']}",
+                    f"{r['player_name']} / {r['team_name']} / {r['competition']} {r['season']}",
                     r["age"],
                     r["minutes"],
                     f"{r['similarity']:.2f}",

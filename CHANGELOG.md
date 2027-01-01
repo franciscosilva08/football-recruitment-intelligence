@@ -1,5 +1,25 @@
 ﻿# Changelog
 
+## V1.3.0 — Multi-League Recruitment Intelligence
+
+- Replayed both frozen OpenAI corpora at 11/12 strict correctness each. The new generalisation holdout scored 4/6. All 30 live turns preserved scenario integrity. Published the evaluation records and documented the remaining contextual and scope limitations.
+
+- Separated historical identity qualifiers, distinguished scoped read-only analysis from pending recruitment changes, and required evidence for explicit percentile previews and coverage answers. Added bounded citation recovery and verified it in the latest approved live run.
+
+- Preserved the initial OpenAI held-out evaluation and all failed turns. Corrected exclusion wording, club-qualified player lookup and provider evidence sizing.
+
+- Corrected competition intent binding, clarified exclusions and ambiguous requests, and added an offline multi-league assistant evaluation.
+- Added explicit club-filter conflict recovery and corrected the eligibility chart to show each cohort's own eligible percentage.
+
+- Added verified ingest for five domestic Wyscout competitions in 2017/18, separate SQLite partitions, provider-native identity, scope-specific ages and coverage.
+- Added independent recruitment scope and season selection, within-competition and pooled percentiles, multi-league reports and typed assistant scope proposals.
+- Added local review tooling for the React workspace. The original analytical exports, Parejo benchmark and historical Power BI releases are preserved.
+
+## V1.2.1 local review
+
+- Added an empty Home experience, an explicit Parejo demonstration, and a dedicated assistant with structured analytical evidence and confirmation.
+- Preserved the historical analytical baseline, offline manual workflow and provider safeguards. Captured desktop and mobile regression evidence.
+
 ## V1.2.0 — December 2026
 
 - Added an on-demand recruitment engine using the verified V1.1 complete-case percentile cohorts, all position-specific presets and arbitrary normalized weights.

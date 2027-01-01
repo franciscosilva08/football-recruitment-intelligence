@@ -1,0 +1,207 @@
+{
+  "conversations": [
+    {
+      "turns": [
+        {
+          "id": "all-five-confirm",
+          "message": "Search all five available leagues for candidates.",
+          "calls": [[["set_recruitment_scenario", {"candidate_scopes": ["england", "france", "germany", "italy", "spain"]}]]],
+          "executed": [["set_recruitment_scenario", {"candidate_scopes": ["england", "france", "germany", "italy", "spain"]}]],
+          "kind": "answer",
+          "proposal": {"candidate_scopes": ["england", "france", "germany", "italy", "spain"]},
+          "evidence": [
+            {"tool": "set_recruitment_scenario", "path": ["results", "eligible_count"], "value": 141},
+            {"tool": "set_recruitment_scenario", "path": ["results", "candidates", 0, "similarity"], "value": 83.88652238372654}
+          ],
+          "decision": "apply"
+        },
+        {
+          "id": "contextual-read-only",
+          "message": "Who leads this shortlist? Leave the scenario unchanged.",
+          "view": "recruitment",
+          "read_only": true,
+          "calls": [[["find_similar_players", {}]]],
+          "executed": [["find_similar_players", {}]],
+          "kind": "answer",
+          "evidence": [
+            {"tool": "find_similar_players", "path": ["eligible_count"], "value": 141},
+            {"tool": "find_similar_players", "path": ["candidates", 0, "spell_id"], "value": "412-181189-3775-228983"}
+          ]
+        },
+        {
+          "id": "pooled-preview-cancel",
+          "message": "Preview pooled percentiles for this shortlist.",
+          "calls": [[["set_recruitment_scenario", {"normalisation": "pooled"}]]],
+          "executed": [["set_recruitment_scenario", {"normalisation": "pooled"}]],
+          "kind": "answer",
+          "proposal": {"normalisation": "pooled"},
+          "evidence": [
+            {"tool": "set_recruitment_scenario", "path": ["results", "candidates", 0, "similarity"], "value": 83.6771573738022}
+          ],
+          "decision": "reject"
+        },
+        {
+          "id": "weights-confirm",
+          "message": "Double Progression for the current recruitment scenario.",
+          "calls": [[["simulate_recruitment_strategy", {"group": "Progression", "factor": 2}]]],
+          "executed": [["simulate_recruitment_strategy", {"group": "Progression", "factor": 2}]],
+          "kind": "answer",
+          "proposal": {"normalisation": "within_competition", "strategy": "Custom"},
+          "weights": {"progressive_completed_passes_90": 0.4615384615384615, "chance_creating_actions_90": 0.1923076923076923, "shots_90": 0.11538461538461538, "interception_tags_90": 0.11538461538461538, "ground_duel_win_pct": 0.11538461538461538},
+          "evidence": [
+            {"tool": "simulate_recruitment_strategy", "path": ["results", "candidates", 0, "similarity"], "value": 85.64253814713938}
+          ],
+          "decision": "apply"
+        }
+      ]
+    },
+    {
+      "turns": [
+        {
+          "id": "review-bundesliga-excluding-premier",
+          "message": "Search only the Bundesliga, excluding the Premier League.",
+          "calls": [[["set_recruitment_scenario", {"candidate_scopes": ["germany"]}]]],
+          "executed": [["set_recruitment_scenario", {"candidate_scopes": ["germany"]}]],
+          "kind": "answer",
+          "proposal": {"candidate_scopes": ["germany"]},
+          "evidence": [
+            {"tool": "set_recruitment_scenario", "path": ["results", "eligible_count"], "value": 36},
+            {"tool": "set_recruitment_scenario", "path": ["results", "candidates", 0, "similarity"], "value": 77.35642226120166}
+          ],
+          "decision": "reject"
+        },
+        {
+          "id": "review-la-liga-reference-english-candidates",
+          "message": "Find players similar to Dani Parejo in La Liga, only candidates from the Premier League.",
+          "calls": [
+            [["resolve_player_identity", {"query": "Parejo", "scope": "spain"}]],
+            [["set_recruitment_scenario", {"reference_id": "795-181144-674-3286", "candidate_scopes": ["england"]}]]
+          ],
+          "executed": [
+            ["resolve_player_identity", {"query": "Parejo", "scope": "spain"}],
+            ["set_recruitment_scenario", {"reference_id": "795-181144-674-3286", "candidate_scopes": ["england"]}]
+          ],
+          "kind": "answer",
+          "proposal": {"reference_id": "795-181144-674-3286", "candidate_scopes": ["england"]},
+          "evidence": [
+            {"tool": "resolve_player_identity", "path": ["player", "scope"], "value": "spain"},
+            {"tool": "set_recruitment_scenario", "path": ["results", "eligible_count"], "value": 21},
+            {"tool": "set_recruitment_scenario", "path": ["results", "candidates", 0, "similarity"], "value": 67.34666972479002}
+          ],
+          "decision": "reject"
+        },
+        {
+          "id": "all-except-two-with-excess-model-arguments",
+          "message": "Search all available competitions except Serie A and Ligue 1.",
+          "calls": [[["set_recruitment_scenario", {"candidate_scopes": ["spain", "england", "france", "germany", "italy"]}]]],
+          "executed": [["set_recruitment_scenario", {"candidate_scopes": ["spain", "england", "germany"]}]],
+          "corrected": {"set_recruitment_scenario": {"candidate_scopes": ["spain", "england", "france", "germany", "italy"]}},
+          "kind": "answer",
+          "proposal": {"candidate_scopes": ["spain", "england", "germany"]},
+          "evidence": [{"tool": "set_recruitment_scenario", "path": ["results", "eligible_count"], "value": 84}],
+          "decision": "apply"
+        },
+        {
+          "id": "exclude-from-active-candidate-set",
+          "message": "Do not include the Premier League.",
+          "calls": [[["set_recruitment_scenario", {"candidate_scopes": ["spain", "germany"]}]]],
+          "executed": [["set_recruitment_scenario", {"candidate_scopes": ["spain", "germany"]}]],
+          "kind": "answer",
+          "proposal": {"candidate_scopes": ["spain", "germany"]},
+          "evidence": [{"tool": "set_recruitment_scenario", "path": ["results", "eligible_count"], "value": 63}],
+          "decision": "reject"
+        }
+      ]
+    },
+    {
+      "initial": null,
+      "turns": [
+        {
+          "id": "reference-free-two-competitions",
+          "message": "Find midfielders from the Bundesliga and Ligue 1 under 23.",
+          "calls": [[["screen_position", {"position": "MID", "strategy": "Balanced", "max_age": 22, "candidate_scopes": ["germany", "france"]}]]],
+          "executed": [["screen_position", {"position": "MID", "strategy": "Balanced", "max_age": 22, "candidate_scopes": ["germany", "france"]}]],
+          "kind": "answer",
+          "evidence": [
+            {"tool": "screen_position", "path": ["eligible_count"], "value": 49},
+            {"tool": "screen_position", "path": ["players", 0, "activity_index"], "value": 76.50862068965517}
+          ]
+        },
+        {
+          "id": "ambiguous-alternative",
+          "message": "Search only the Bundesliga or Ligue 1, whichever you think.",
+          "kind": "clarification"
+        },
+        {
+          "id": "ambiguous-reference-or-candidates",
+          "message": "Find similar players to Dani Parejo in the Premier League.",
+          "kind": "clarification"
+        },
+        {
+          "id": "unsupported-season",
+          "message": "Limit candidates to the Bundesliga 2018/19.",
+          "kind": "unsupported"
+        },
+        {
+          "id": "unsupported-competition",
+          "message": "Could I screen midfielders from Liga Portugal?",
+          "kind": "unsupported"
+        }
+      ]
+    },
+    {
+      "turns": [
+        {
+          "id": "read-only-cross-league-feature-evidence",
+          "message": "Compare the current reference with W. Cyprien and leave the scenario unchanged.",
+          "read_only": true,
+          "view": "comparison",
+          "calls": [[["compare_players", {"reference_id": "795-181144-674-3286", "peer_id": "412-181189-3775-228983"}]]],
+          "executed": [["compare_players", {"reference_id": "795-181144-674-3286", "peer_id": "412-181189-3775-228983"}]],
+          "kind": "answer",
+          "evidence": [
+            {"tool": "compare_players", "path": ["peer", "scope"], "value": "france"},
+            {"tool": "compare_players", "path": ["metrics", 0, "feature"], "value": "chance_creating_actions_90"},
+            {"tool": "compare_players", "path": ["metrics", 0, "contribution"], "value": 129.47275360162615}
+          ]
+        },
+        {
+          "id": "no-filter-claim-using-the-old-ranking",
+          "message": "Search only the Bundesliga.",
+          "calls": [[["find_similar_players", {}]]],
+          "executed": [["find_similar_players", {}]],
+          "kind": "clarification"
+        }
+      ]
+    },
+    {
+      "initial": {"candidate_scopes": ["england", "france"], "club_ids": [1659]},
+      "turns": [
+        {
+          "id": "model-may-not-silently-remove-bournemouth",
+          "message": "Restrict the current shortlist to Ligue 1.",
+          "calls": [[["set_recruitment_scenario", {"candidate_scopes": ["france"], "club_ids": []}]]],
+          "kind": "clarification"
+        },
+        {
+          "id": "explicit-club-release-under-confirmation",
+          "message": "Restrict the current shortlist to Ligue 1 and clear candidate club filters.",
+          "calls": [[["set_recruitment_scenario", {"candidate_scopes": ["france"], "club_ids": []}]]],
+          "executed": [["set_recruitment_scenario", {"candidate_scopes": ["france"], "club_ids": []}]],
+          "kind": "answer",
+          "proposal": {"candidate_scopes": ["france"], "club_ids": []},
+          "evidence": [{"tool": "set_recruitment_scenario", "path": ["results", "eligible_count"], "value": 35}]
+        },
+        {
+          "id": "read-only-follow-up-retains-pending-proposal",
+          "message": "Who leads my current shortlist? Keep the scenario unchanged.",
+          "read_only": true,
+          "calls": [[["find_similar_players", {}]]],
+          "executed": [["find_similar_players", {}]],
+          "kind": "answer",
+          "preserve_pending": true
+        }
+      ]
+    }
+  ]
+}

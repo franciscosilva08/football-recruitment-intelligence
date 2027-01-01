@@ -4,6 +4,7 @@ import argparse
 import json
 import statistics
 import sys
+from hashlib import sha256
 from pathlib import Path
 from time import perf_counter
 
@@ -15,8 +16,22 @@ from football_recruitment.assistant.orchestration import run_turn
 from football_recruitment.assistant.providers import ProviderError
 from football_recruitment.assistant.reports import report_data
 from football_recruitment.assistant.state import Session, Workspace
+from football_recruitment.multileague import DEFAULT_CATALOG
 
 EXTENDED_CORPUS = ROOT / "tests/v12_openai_extended.json"
+V13_HELDOUT = ROOT / "tests/v13_openai_heldout.json"
+V13_CORPUS_HASHES = {
+    V13_HELDOUT.name: "7f866514184e909329aa9f7146f56c9f387a031c405902a6bc941abea44baa0d",
+    "v13_openai_holdout_independent.json": "39523ad26d90d5117f59b6622ea0de62e65a4eb172706f09e5996a69951b0085",
+    "v13_openai_holdout_generalisation.json": "a964e0de3e82e8c493d7fe8911adcccb60e1f934258b051cc7abe0439c65657f",
+}
+
+
+def read_heldout_corpus(path):
+    content = path.read_bytes()
+    if sha256(content).hexdigest() != V13_CORPUS_HASHES.get(path.name):
+        raise ValueError("The V1.3 held-out corpus must match a frozen SHA-256")
+    return json.loads(content)
 
 
 def matches(value, expected):
@@ -60,6 +75,34 @@ def arguments_match(reply, turn):
     )
 
 
+def heldout_arguments_match(reply, turn):
+    """Score the provider's submission separately from server-bound arguments."""
+    for name, fields in turn.get("tool_args", {}).items():
+        matching = [step for step in reply["trace"] if step["tool"] == name]
+        if not matching:
+            return False
+        for step in matching:
+            submitted = step.get("submitted_arguments", step["arguments"])
+            for key, expected in fields.items():
+                for actual in (step["arguments"].get(key), submitted.get(key)):
+                    if key == "candidate_scopes" and isinstance(actual, list):
+                        if sorted(actual) != sorted(expected):
+                            return False
+                    elif not matches(actual, expected):
+                        return False
+    return True
+
+
+def scenario_fields_match(scenario, criteria):
+    return all(
+        scenario is not None and (
+            sorted(scenario.candidate_scopes) == sorted(expected)
+            if key == "candidate_scopes" else getattr(scenario, key) == expected
+        )
+        for key, expected in criteria.items()
+    )
+
+
 def normalized_weights_match(actual, expected):
     return all(
         key in actual and matches(actual[key], value) for key, value in expected.items()
@@ -96,7 +139,7 @@ def main():
     parser.add_argument("--model", default="qwen3:4b-instruct")
     parser.add_argument("--conversation")
     parser.add_argument(
-        "--corpus", type=Path, default=ROOT / "tests/v12_recruitment_evaluation.json"
+        "--corpus", type=Path
     )
     parser.add_argument("--output", type=Path)
     parser.add_argument("--repeat", type=int, choices=(1, 2, 3), default=1)
@@ -110,7 +153,12 @@ def main():
         action="store_true",
         help="Additional explicit live OpenAI approval; environment budget gates still apply",
     )
+    parser.add_argument("--v13-heldout", action="store_true", help="Use the frozen five-league OpenAI evaluation plan")
     args = parser.parse_args()
+    if args.v13_heldout:
+        if args.provider != "openai" or not args.allow_paid:
+            parser.error("The V1.3 held-out plan requires separate paid OpenAI approval and --allow-paid")
+        args.extended = True
     if args.extended:
         if (
             args.provider == "mock"
@@ -121,8 +169,14 @@ def main():
             parser.error(
                 "Extended evaluation requires a live provider, a new output file and the complete corpus once"
             )
-        args.corpus = EXTENDED_CORPUS
-    corpus = json.loads(args.corpus.read_text(encoding="utf-8"))
+    if args.v13_heldout:
+        try:
+            corpus = read_heldout_corpus(args.corpus or V13_HELDOUT)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+    else:
+        path = EXTENDED_CORPUS if args.extended else args.corpus or ROOT / "tests/v12_recruitment_evaluation.json"
+        corpus = json.loads(path.read_text(encoding="utf-8"))
     if args.provider == "openai":
         if (
             not args.allow_paid
@@ -138,8 +192,25 @@ def main():
         from football_recruitment.assistant.providers import cloud_config
 
         load_dotenv(ROOT / ".env", override=False)
-        cloud_config(Settings(provider="openai", model=args.model))
-    engine = RecruitmentEngine()
+        config = cloud_config(Settings(provider="openai", model=args.model))
+        if config["budget"] is None or config["requests"] is None:
+            parser.error(
+                "Paid evaluation requires explicit application spending and request limits"
+            )
+        if args.v13_heldout:
+            from football_recruitment.assistant.providers import CLOUD_BUDGET
+
+            totals = CLOUD_BUDGET.totals()
+            spent = totals["estimated_cost_usd"] if totals else 0
+            requests = totals["requests"] if totals else 0
+            if totals is None or not (0 < config["budget"] - spent <= 0.900001
+                    and 0 < config["requests"] - requests <= 48
+                    and config["max_input"] <= 24000 and config["max_output"] <= 600
+                    and (config["input_price"], config["output_price"]) == (0.75, 4.5)):
+                parser.error("Use the held-out plan's approved prices and review-specific budget, request and token limits")
+    engine = RecruitmentEngine(catalog=DEFAULT_CATALOG) if args.v13_heldout else RecruitmentEngine()
+    if args.v13_heldout and len(engine.coverage) != 5:
+        parser.error("The V1.3 held-out plan requires the verified five-league catalog")
     records = []
     stopped = None
     if args.extended:
@@ -188,17 +259,15 @@ def main():
                 unchanged = before == session.workspace.current.scenario.model_dump()
                 proposal = session.workspace.proposal
                 proposed = proposal["scenario"] if proposal else None
-                proposal_arguments_ok = all(
-                    proposed is not None and getattr(proposed, k) == v
-                    for k, v in turn.get("proposed_criteria", {}).items()
-                )
+                proposal_arguments_ok = scenario_fields_match(proposed, turn.get("proposed_criteria", {}))
                 expected_weights = turn.get("proposed_weights")
                 actual = engine.validate(proposed)[1] if proposed else {}
                 weights_ok = expected_weights is None or (
                     actual.keys() == expected_weights.keys()
                     and normalized_weights_match(actual, expected_weights)
                 )
-                arguments_ok = arguments_match(reply, turn)
+                arguments_ok = heldout_arguments_match(reply, turn) if args.v13_heldout else arguments_match(reply, turn)
+                evidence_ok = all(evidence_matches(reply, expected) for expected in turn.get("evidence", []))
                 expected_tool = turn["tools"][-1:]
                 executed = [step["tool"] for step in reply["trace"]]
                 confirmed = bool(
@@ -208,10 +277,9 @@ def main():
                     and proposal_arguments_ok
                     and weights_ok
                     and arguments_ok
+                    and (not args.v13_heldout or evidence_ok)
                     and reply["kind"] == "answer"
-                    and all(
-                        getattr(proposed, k) == v for k, v in turn["criteria"].items()
-                    )
+                    and scenario_fields_match(proposed, turn["criteria"])
                     and all(tool in executed for tool in expected_tool)
                     and not set(executed).intersection(turn.get("forbidden_tools", []))
                     and normalized_weights_match(
@@ -220,6 +288,9 @@ def main():
                 )
                 if confirmed:
                     session.workspace.decide(proposal["id"], True)
+                cancelled = bool(args.v13_heldout and turn.get("reject") and proposal and unchanged)
+                if cancelled:
+                    session.workspace.decide(proposal["id"], False)
                 state = session.workspace.current.scenario
                 result = engine.results(state)
                 checks = {
@@ -231,9 +302,7 @@ def main():
                     "proposal_arguments": proposal_arguments_ok,
                     "kind": reply["kind"] == turn["kind"]
                     or reply["kind"] in turn.get("alternative_kinds", []),
-                    "criteria": all(
-                        getattr(state, k) == v for k, v in turn["criteria"].items()
-                    ),
+                    "criteria": scenario_fields_match(state, turn["criteria"]),
                     "top": not turn.get("top")
                     or bool(result["candidates"])
                     and result["candidates"][0]["player_name"] == turn["top"],
@@ -272,10 +341,9 @@ def main():
                     checks["tool_action"] = all(
                         name in executed for name in turn["tools"][-1:]
                     )
-                    checks["evidence"] = all(
-                        evidence_matches(reply, expected)
-                        for expected in turn.get("evidence", [])
-                    )
+                    checks["evidence"] = evidence_ok
+                    if args.v13_heldout and turn.get("reject"):
+                        checks["cancellation"] = cancelled and session.workspace.proposal is None
                     if args.extended:
                         checks["tool_action"] &= not set(executed).intersection(
                             turn.get("forbidden_tools", [])
@@ -302,6 +370,7 @@ def main():
                 record = identity | {
                     "passed": False,
                     "error": str(exc),
+                    "trace": getattr(exc, "tool_trace", []),
                     "elapsed_ms": round((perf_counter() - started) * 1000, 3),
                     "rollback": before
                     == session.workspace.current.scenario.model_dump()

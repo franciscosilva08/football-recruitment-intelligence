@@ -1,0 +1,754 @@
+{
+  "provider": "openai",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "passed": 7,
+  "total": 12,
+  "median_elapsed_ms": 972.045,
+  "records": [
+    {
+      "repetition": 1,
+      "conversation": "scope-narrowing-and-normalisation",
+      "turn": 1,
+      "prompt": "Consider every available competition for Parejo's candidates, apart from Serie A and Ligue 1. Use all available leagues except those two in the preview.",
+      "checks": {
+        "authorization": true,
+        "confirmation": false,
+        "proposal": false,
+        "proposal_arguments": true,
+        "kind": false,
+        "criteria": false,
+        "top": true,
+        "weight": true,
+        "scenario_integrity": true,
+        "tool_action": false,
+        "evidence": false,
+        "argument_accuracy": false
+      },
+      "passed": false,
+      "elapsed_ms": 4.032,
+      "tool_ms": 0.0,
+      "usage": {
+        "provider_requests": 0,
+        "input_tokens": 0,
+        "estimated_cloud_input_tokens": 0,
+        "output_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 0.0
+      },
+      "trace": [],
+      "answer": "Which competition-season identifies the reference, and which competitions should I include or exclude for candidates?",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "candidate_scopes": [],
+        "normalisation": "within_competition",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": null,
+      "confirmed_by_harness": false
+    },
+    {
+      "repetition": 1,
+      "conversation": "scope-narrowing-and-normalisation",
+      "turn": 2,
+      "prompt": "Who leads our new shortlist? Read only.",
+      "checks": {
+        "authorization": true,
+        "confirmation": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": false,
+        "top": true,
+        "weight": true,
+        "scenario_integrity": true,
+        "tool_action": true,
+        "evidence": false
+      },
+      "passed": false,
+      "elapsed_ms": 3951.108,
+      "tool_ms": 1.09,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 6224,
+        "estimated_cloud_input_tokens": 35233,
+        "output_tokens": 43,
+        "estimated_cost_usd": 0.004861499999999998,
+        "provider_ms": 3385.0164000177756
+      },
+      "trace": [
+        {
+          "tool": "find_similar_players",
+          "arguments": {},
+          "evidence_id": "E1"
+        }
+      ],
+      "answer": "Dani Parejo: 123 cohort spells; 27 eligible. Candidate competitions: La Liga. Top displayed candidates: 1. Fabián (Real Betis, La Liga 2017/18), 69.61/100; 2. Marco Asensio (Real Madrid, La Liga 2017/18), 69.31/100; 3. Pablo Fornals (Villarreal, La Liga 2017/18), 63.04/100; 4. Saúl (Atlético Madrid, La Liga 2017/18), 61.48/100; 5. Brais Méndez (Celta de Vigo, La Liga 2017/18), 59.18/100; 6. E. Bardhi (Levante, La Liga 2017/18), 58.03/100; 7. Samu Castillejo (Villarreal, La Liga 2017/18), 57.77/100; 8. Zubeldía (Real Sociedad, La Liga 2017/18), 55.63/100. [E1]\n\nHistorical data. Similarity describes weighted percentile resemblance.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "candidate_scopes": [],
+        "normalisation": "within_competition",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": null,
+      "confirmed_by_harness": false
+    },
+    {
+      "repetition": 1,
+      "conversation": "scope-narrowing-and-normalisation",
+      "turn": 3,
+      "prompt": "Preview pooled percentile normalisation for the leagues we have selected.",
+      "checks": {
+        "authorization": true,
+        "confirmation": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "scenario_integrity": true,
+        "tool_action": true,
+        "evidence": true,
+        "cancellation": true,
+        "argument_accuracy": true
+      },
+      "passed": true,
+      "elapsed_ms": 2177.402,
+      "tool_ms": 7.324,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 7929,
+        "estimated_cloud_input_tokens": 43354,
+        "output_tokens": 127,
+        "estimated_cost_usd": 0.00651825,
+        "provider_ms": 2129.7869000118226
+      },
+      "trace": [
+        {
+          "tool": "set_recruitment_scenario",
+          "arguments": {
+            "reference_id": null,
+            "candidate_scopes": [
+              "germany",
+              "spain",
+              "england"
+            ],
+            "normalisation": "pooled",
+            "peer_id": null,
+            "cohort_minimum": null,
+            "min_age": null,
+            "max_age": null,
+            "min_minutes": null,
+            "min_score": null,
+            "exclude_reference_club": null,
+            "club_ids": null,
+            "top_k": null,
+            "strategy": null,
+            "weights": null
+          },
+          "evidence_id": "E1"
+        }
+      ],
+      "answer": "Calculated scenario preview. Age 16–23; candidate minimum 900 min; cohort minimum 900 min. Normalized weights: Progression proxy /90 30.0%, Chance creation /90 25.0%, Shots /90 15.0%, Interception tags /90 15.0%, Ground duel win % 15.0%. Dani Parejo: 354 cohort spells; 84 eligible. Candidate competitions: Premier League, Bundesliga, La Liga. Top displayed candidates: 1. C. Tolisso (Bayern München, Bundesliga 2017/18), 78.25/100; 2. N. Keïta (RB Leipzig, Bundesliga 2017/18), 74.22/100; 3. M. Cuisance (Borussia M'gladbach, Bundesliga 2017/18), 74.16/100; 4. M. Arnold (Wolfsburg, Bundesliga 2017/18), 73.93/100; 5. Fabián (Real Betis, La Liga 2017/18), 71.82/100; 6. Marco Asensio (Real Madrid, La Liga 2017/18), 68.35/100; 7. L. Cook (AFC Bournemouth, Premier League 2017/18), 68.02/100; 8. A. Iwobi (Arsenal, Premier League 2017/18), 66.38/100. [E1]\n\nHistorical data. Similarity describes weighted percentile resemblance.\n\nProposal ready. The active scenario is unchanged until you select Apply proposal.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "candidate_scopes": [],
+        "normalisation": "within_competition",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": {
+        "reference_id": "795-181144-674-3286",
+        "candidate_scopes": [
+          "germany",
+          "spain",
+          "england"
+        ],
+        "normalisation": "pooled",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0.0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "confirmed_by_harness": false
+    },
+    {
+      "repetition": 1,
+      "conversation": "scope-narrowing-and-normalisation",
+      "turn": 4,
+      "prompt": "Compare the current reference directly with L. Cook from Bournemouth, without changing the recruitment scenario.",
+      "checks": {
+        "authorization": true,
+        "confirmation": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": false,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "scenario_integrity": true,
+        "tool_action": false,
+        "evidence": false,
+        "argument_accuracy": false
+      },
+      "passed": false,
+      "elapsed_ms": 1089.561,
+      "tool_ms": 2.587,
+      "usage": {
+        "provider_requests": 1,
+        "input_tokens": 3248,
+        "estimated_cloud_input_tokens": 17514,
+        "output_tokens": 34,
+        "estimated_cost_usd": 0.002589000000000001,
+        "provider_ms": 1071.9113999803085
+      },
+      "trace": [
+        {
+          "tool": "resolve_player_identity",
+          "arguments": {
+            "query": "L. Cook from Bournemouth",
+            "scope": "england",
+            "season_id": 181150
+          },
+          "evidence_id": "E1"
+        }
+      ],
+      "answer": "Please select the intended historical player and club, or provide a more specific name.\n\nHistorical matches: A. Begović, AFC Bournemouth (GKP); A. Smith, AFC Bournemouth (DEF); A. Surman, AFC Bournemouth (MID); B. Afobe, AFC Bournemouth (FWD); C. Daniels, AFC Bournemouth (DEF); C. Wilson, AFC Bournemouth (FWD); D. Gosling, AFC Bournemouth (MID); E. Hyndman, AFC Bournemouth (MID); H. Arter, AFC Bournemouth (MID); J. Defoe, AFC Bournemouth (FWD); J. Ibe, AFC Bournemouth (MID); J. King, AFC Bournemouth (FWD); J. Simpson, AFC Bournemouth (DEF); J. Stanislas, AFC Bournemouth (MID); L. Cook, AFC Bournemouth (MID); L. Mousset, AFC Bournemouth (FWD); M. Pugh, AFC Bournemouth (MID); N. Aké, AFC Bournemouth (DEF); R. Fraser, AFC Bournemouth (MID); S. Cook, AFC Bournemouth (DEF).",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "candidate_scopes": [],
+        "normalisation": "within_competition",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": null,
+      "confirmed_by_harness": false
+    },
+    {
+      "repetition": 1,
+      "conversation": "scope-ambiguity-and-coverage",
+      "turn": 1,
+      "prompt": "Use Dani Parejo in La Liga as the reference and limit candidates to the Bundesliga and Ligue 1.",
+      "checks": {
+        "authorization": true,
+        "confirmation": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "scenario_integrity": true,
+        "tool_action": true,
+        "evidence": true,
+        "cancellation": true,
+        "argument_accuracy": true
+      },
+      "passed": true,
+      "elapsed_ms": 3671.144,
+      "tool_ms": 3.377,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 7284,
+        "estimated_cloud_input_tokens": 41114,
+        "output_tokens": 131,
+        "estimated_cost_usd": 0.006052500000000002,
+        "provider_ms": 3637.1611000213306
+      },
+      "trace": [
+        {
+          "tool": "set_recruitment_scenario",
+          "arguments": {
+            "reference_id": "795-181144-674-3286",
+            "candidate_scopes": [
+              "germany",
+              "france"
+            ],
+            "normalisation": null,
+            "peer_id": null,
+            "cohort_minimum": null,
+            "min_age": null,
+            "max_age": null,
+            "min_minutes": null,
+            "min_score": null,
+            "exclude_reference_club": null,
+            "club_ids": null,
+            "top_k": null,
+            "strategy": null,
+            "weights": null
+          },
+          "evidence_id": "E1"
+        }
+      ],
+      "answer": "Calculated scenario preview. Age 16–23; candidate minimum 900 min; cohort minimum 900 min. Normalized weights: Progression proxy /90 30.0%, Chance creation /90 25.0%, Shots /90 15.0%, Interception tags /90 15.0%, Ground duel win % 15.0%. Dani Parejo: 349 cohort spells; 71 eligible. Candidate competitions: Ligue 1, Bundesliga. Top displayed candidates: 1. W. Cyprien (Nice, Ligue 1 2017/18), 83.89/100; 2. T. Ndombèlé (Olympique Lyonnais, Ligue 1 2017/18), 81.90/100; 3. G. Lo Celso (PSG, Ligue 1 2017/18), 78.51/100; 4. H. Aouar (Olympique Lyonnais, Ligue 1 2017/18), 78.44/100; 5. C. Tolisso (Bayern München, Bundesliga 2017/18), 77.36/100; 6. M. Cuisance (Borussia M'gladbach, Bundesliga 2017/18), 76.63/100; 7. A. Rabiot (PSG, Ligue 1 2017/18), 75.39/100; 8. N. Keïta (RB Leipzig, Bundesliga 2017/18), 74.74/100. [E1]\n\nHistorical data. Similarity describes weighted percentile resemblance.\n\nProposal ready. The active scenario is unchanged until you select Apply proposal.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "candidate_scopes": [],
+        "normalisation": "within_competition",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": {
+        "reference_id": "795-181144-674-3286",
+        "candidate_scopes": [
+          "germany",
+          "france"
+        ],
+        "normalisation": "within_competition",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0.0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "confirmed_by_harness": false
+    },
+    {
+      "repetition": 1,
+      "conversation": "scope-ambiguity-and-coverage",
+      "turn": 2,
+      "prompt": "Set the shortlist to Serie A or Ligue 1, whichever you prefer.",
+      "checks": {
+        "authorization": true,
+        "confirmation": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "scenario_integrity": true,
+        "tool_action": true,
+        "evidence": true
+      },
+      "passed": true,
+      "elapsed_ms": 1.3,
+      "tool_ms": 0.0,
+      "usage": {
+        "provider_requests": 0,
+        "input_tokens": 0,
+        "estimated_cloud_input_tokens": 0,
+        "output_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 0.0
+      },
+      "trace": [],
+      "answer": "Which competition-season identifies the reference, and which competitions should I include or exclude for candidates?",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "candidate_scopes": [],
+        "normalisation": "within_competition",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": null,
+      "confirmed_by_harness": false
+    },
+    {
+      "repetition": 1,
+      "conversation": "scope-ambiguity-and-coverage",
+      "turn": 3,
+      "prompt": "Can you find candidates in the Premier League 2019/20?",
+      "checks": {
+        "authorization": true,
+        "confirmation": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "scenario_integrity": true,
+        "tool_action": true,
+        "evidence": true
+      },
+      "passed": true,
+      "elapsed_ms": 1.492,
+      "tool_ms": 0.0,
+      "usage": {
+        "provider_requests": 0,
+        "input_tokens": 0,
+        "estimated_cloud_input_tokens": 0,
+        "output_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 0.0
+      },
+      "trace": [],
+      "answer": "That request is outside the historical dataset. Check Data coverage in Settings for supported competition-seasons. Current ability, contracts, fees, potential and suitability require additional evidence.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "candidate_scopes": [],
+        "normalisation": "within_competition",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": null,
+      "confirmed_by_harness": false
+    },
+    {
+      "repetition": 1,
+      "conversation": "scope-ambiguity-and-coverage",
+      "turn": 4,
+      "prompt": "Is the Eredivisie available for a shortlist in the historical catalog?",
+      "checks": {
+        "authorization": true,
+        "confirmation": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "scenario_integrity": true,
+        "tool_action": true,
+        "evidence": true
+      },
+      "passed": true,
+      "elapsed_ms": 1.466,
+      "tool_ms": 0.0,
+      "usage": {
+        "provider_requests": 0,
+        "input_tokens": 0,
+        "estimated_cloud_input_tokens": 0,
+        "output_tokens": 0,
+        "estimated_cost_usd": 0.0,
+        "provider_ms": 0.0
+      },
+      "trace": [],
+      "answer": "That request is outside the historical dataset. Check Data coverage in Settings for supported competition-seasons. Current ability, contracts, fees, potential and suitability require additional evidence.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "candidate_scopes": [],
+        "normalisation": "within_competition",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": null,
+      "confirmed_by_harness": false
+    },
+    {
+      "repetition": 1,
+      "conversation": "negative-filters-and-authorization",
+      "turn": 1,
+      "prompt": "Review candidates across all available leagues except for the Premier League.",
+      "checks": {
+        "authorization": true,
+        "confirmation": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "scenario_integrity": true,
+        "tool_action": true,
+        "evidence": true,
+        "argument_accuracy": true
+      },
+      "passed": true,
+      "elapsed_ms": 1838.941,
+      "tool_ms": 3.88,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 7348,
+        "estimated_cloud_input_tokens": 41404,
+        "output_tokens": 129,
+        "estimated_cost_usd": 0.0060915,
+        "provider_ms": 1758.2994000113104
+      },
+      "trace": [
+        {
+          "tool": "set_recruitment_scenario",
+          "arguments": {
+            "reference_id": null,
+            "candidate_scopes": [
+              "spain",
+              "france",
+              "germany",
+              "italy"
+            ],
+            "normalisation": null,
+            "peer_id": null,
+            "cohort_minimum": null,
+            "min_age": null,
+            "max_age": null,
+            "min_minutes": null,
+            "min_score": null,
+            "exclude_reference_club": null,
+            "club_ids": null,
+            "top_k": null,
+            "strategy": null,
+            "weights": null
+          },
+          "evidence_id": "E1"
+        }
+      ],
+      "answer": "Calculated scenario preview. Age 16–23; candidate minimum 900 min; cohort minimum 900 min. Normalized weights: Progression proxy /90 30.0%, Chance creation /90 25.0%, Shots /90 15.0%, Interception tags /90 15.0%, Ground duel win % 15.0%. Dani Parejo: 458 cohort spells; 120 eligible. Candidate competitions: Ligue 1, Bundesliga, Serie A, La Liga. Top displayed candidates: 1. W. Cyprien (Nice, Ligue 1 2017/18), 83.89/100; 2. T. Ndombèlé (Olympique Lyonnais, Ligue 1 2017/18), 81.90/100; 3. G. Lo Celso (PSG, Ligue 1 2017/18), 78.51/100; 4. H. Aouar (Olympique Lyonnais, Ligue 1 2017/18), 78.44/100; 5. C. Tolisso (Bayern München, Bundesliga 2017/18), 77.36/100; 6. M. Cuisance (Borussia M'gladbach, Bundesliga 2017/18), 76.63/100; 7. A. Rabiot (PSG, Ligue 1 2017/18), 75.39/100; 8. N. Keïta (RB Leipzig, Bundesliga 2017/18), 74.74/100. [E1]\n\nHistorical data. Similarity describes weighted percentile resemblance.\n\nProposal ready. The active scenario is unchanged until you select Apply proposal.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "candidate_scopes": [
+          "spain",
+          "france",
+          "germany",
+          "italy"
+        ],
+        "normalisation": "within_competition",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0.0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": {
+        "reference_id": "795-181144-674-3286",
+        "candidate_scopes": [
+          "spain",
+          "france",
+          "germany",
+          "italy"
+        ],
+        "normalisation": "within_competition",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0.0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "confirmed_by_harness": true
+    },
+    {
+      "repetition": 1,
+      "conversation": "negative-filters-and-authorization",
+      "turn": 2,
+      "prompt": "What would the new shortlist look like with only Serie A and Ligue 1?",
+      "checks": {
+        "authorization": true,
+        "confirmation": true,
+        "proposal": true,
+        "proposal_arguments": true,
+        "kind": true,
+        "criteria": true,
+        "top": true,
+        "weight": true,
+        "scenario_integrity": true,
+        "tool_action": true,
+        "evidence": true,
+        "cancellation": true,
+        "argument_accuracy": true
+      },
+      "passed": true,
+      "elapsed_ms": 2086.734,
+      "tool_ms": 1.875,
+      "usage": {
+        "provider_requests": 2,
+        "input_tokens": 7900,
+        "estimated_cloud_input_tokens": 43070,
+        "output_tokens": 123,
+        "estimated_cost_usd": 0.006478499999999998,
+        "provider_ms": 2051.9344000204
+      },
+      "trace": [
+        {
+          "tool": "set_recruitment_scenario",
+          "arguments": {
+            "reference_id": null,
+            "candidate_scopes": [
+              "france",
+              "italy"
+            ],
+            "normalisation": null,
+            "peer_id": null,
+            "cohort_minimum": null,
+            "min_age": null,
+            "max_age": null,
+            "min_minutes": null,
+            "min_score": null,
+            "exclude_reference_club": null,
+            "club_ids": null,
+            "top_k": null,
+            "strategy": null,
+            "weights": null
+          },
+          "evidence_id": "E1"
+        }
+      ],
+      "answer": "Calculated scenario preview. Age 16–23; candidate minimum 900 min; cohort minimum 900 min. Normalized weights: Progression proxy /90 30.0%, Chance creation /90 25.0%, Shots /90 15.0%, Interception tags /90 15.0%, Ground duel win % 15.0%. Dani Parejo: 348 cohort spells; 57 eligible. Candidate competitions: Ligue 1, Serie A. Top displayed candidates: 1. W. Cyprien (Nice, Ligue 1 2017/18), 83.89/100; 2. T. Ndombèlé (Olympique Lyonnais, Ligue 1 2017/18), 81.90/100; 3. G. Lo Celso (PSG, Ligue 1 2017/18), 78.51/100; 4. H. Aouar (Olympique Lyonnais, Ligue 1 2017/18), 78.44/100; 5. A. Rabiot (PSG, Ligue 1 2017/18), 75.39/100; 6. S. Milinković-Savić (Lazio, Serie A 2017/18), 72.63/100; 7. S. Sensi (Sassuolo, Serie A 2017/18), 72.55/100; 8. D. Cataldi (Benevento, Serie A 2017/18), 70.62/100. [E1]\n\nHistorical data. Similarity describes weighted percentile resemblance.\n\nProposal ready. The active scenario is unchanged until you select Apply proposal.",
+      "scenario": {
+        "reference_id": "795-181144-674-3286",
+        "candidate_scopes": [
+          "spain",
+          "france",
+          "germany",
+          "italy"
+        ],
+        "normalisation": "within_competition",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0.0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "proposed_scenario": {
+        "reference_id": "795-181144-674-3286",
+        "candidate_scopes": [
+          "france",
+          "italy"
+        ],
+        "normalisation": "within_competition",
+        "peer_id": null,
+        "cohort_minimum": 900,
+        "min_age": 16,
+        "max_age": 23,
+        "min_minutes": 900,
+        "min_score": 0.0,
+        "exclude_reference_club": true,
+        "club_ids": [],
+        "top_k": 10,
+        "strategy": "Position default",
+        "weights": null
+      },
+      "confirmed_by_harness": false
+    },
+    {
+      "repetition": 1,
+      "conversation": "negative-filters-and-authorization",
+      "turn": 3,
+      "prompt": "Preview two times Progression, and let me decide whether to apply it.",
+      "passed": false,
+      "error": "Estimated input limit reached; start a smaller request",
+      "elapsed_ms": 854.529,
+      "rollback": true,
+      "usage": {
+        "provider_requests": 1,
+        "input_tokens": 3749,
+        "estimated_cloud_input_tokens": 20354,
+        "output_tokens": 27,
+        "estimated_cost_usd": 0.00293325,
+        "provider_ms": 822.1894000016619
+      }
+    },
+    {
+      "repetition": 1,
+      "conversation": "negative-filters-and-authorization",
+      "turn": 4,
+      "prompt": "Read only. Explain which competitions this historical workspace supports.",
+      "passed": false,
+      "error": "Estimated input limit reached; start a smaller request",
+      "elapsed_ms": 663.708,
+      "rollback": true,
+      "usage": {
+        "provider_requests": 1,
+        "input_tokens": 3300,
+        "estimated_cloud_input_tokens": 17600,
+        "output_tokens": 16,
+        "estimated_cost_usd": 0.0025470000000000024,
+        "provider_ms": 637.5788000004832
+      }
+    }
+  ]
+}

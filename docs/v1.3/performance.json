@@ -1,0 +1,47 @@
+{
+  "five_competitions": {
+    "api_search": {
+      "median_ms": 4.743,
+      "p95_ms": 5.523
+    },
+    "comparison": {
+      "median_ms": 1.55,
+      "p95_ms": 2.177
+    },
+    "ranking": {
+      "median_ms": 1.466,
+      "p95_ms": 2.051
+    },
+    "search": {
+      "median_ms": 1.631,
+      "p95_ms": 2.448
+    },
+    "startup_ms": 53.684
+  },
+  "la_liga": {
+    "api_search": {
+      "median_ms": 2.73,
+      "p95_ms": 3.522
+    },
+    "comparison": {
+      "median_ms": 0.461,
+      "p95_ms": 0.586
+    },
+    "ranking": {
+      "median_ms": 0.265,
+      "p95_ms": 0.41
+    },
+    "search": {
+      "median_ms": 0.27,
+      "p95_ms": 0.354
+    },
+    "startup_ms": 14.756
+  },
+  "partition_bytes": {
+    "england": 74715136,
+    "france": 74059776,
+    "germany": 60702720,
+    "italy": 75812864,
+    "spain": 73359360
+  }
+}

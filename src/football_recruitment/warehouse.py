@@ -87,16 +87,23 @@ def validate_fixtures(matches: list[dict], competition: dict) -> dict:
     return {"matches": len(matches), "teams": len(teams), "matches_per_team": competition["matches_per_team"]}
 
 
-def event_row(event: dict) -> tuple:
+def event_row(event: dict, source_issues=None) -> tuple:
     second = event["eventSec"]
     if not isinstance(second, (int, float)) or not math.isfinite(second) or second < 0:
         raise ValueError(f"Invalid event timestamp: {event['id']}")
     positions = event["positions"]
     if len(positions) not in (1, 2):
         raise ValueError(f"Unexpected positions: {event['id']}")
-    coordinates = [point[axis] for point in positions for axis in ("x", "y")]
-    if any(not isinstance(value, (int, float)) or not math.isfinite(value) or not 0 <= value <= 100 for value in coordinates):
-        raise ValueError(f"Invalid event coordinates: {event['id']}")
+    coordinates = []
+    for point in positions:
+        pair = [point[axis] for axis in ("x", "y")]
+        if any(not isinstance(value, (int, float)) or not math.isfinite(value) or not 0 <= value <= 100 for value in pair):
+            if source_issues is None:
+                raise ValueError(f"Invalid event coordinates: {event['id']}")
+            source_issues.append((event["matchId"], event["teamId"], "invalid_event_coordinates",
+                                  f"event={event['id']}; point={point}"))
+            pair = [None, None]
+        coordinates.extend(pair)
     if len(coordinates) == 2:
         coordinates.extend([None, None])
     return (event["id"], event["matchId"], event["teamId"], event["playerId"] or None,
@@ -105,10 +112,12 @@ def event_row(event: dict) -> tuple:
             json.dumps([tag["id"] for tag in event["tags"]], separators=(",", ":")))
 
 
-def load_snapshot(connection: sqlite3.Connection, raw_dir: Path, competition: dict) -> dict:
+def load_snapshot(connection: sqlite3.Connection, raw_dir: Path, competition: dict, source_issues=None) -> dict:
     country = competition["country"]
     matches = read_member(raw_dir / "matches.zip", f"matches_{country}.json")
     audit = validate_fixtures(matches, competition)
+    if source_issues is not None and max(match["dateutc"][:10] for match in matches) != competition["age_reference_date"]:
+        raise ValueError(f"Age reference date does not match the final fixture: {country}")
     players = unique_index(json.loads((raw_dir / "players.json").read_text(encoding="utf-8")), "wyId")
     teams = unique_index(json.loads((raw_dir / "teams.json").read_text(encoding="utf-8")), "wyId")
     team_ids = {team["teamId"] for match in matches for team in match["teamsData"].values()}
@@ -117,14 +126,27 @@ def load_snapshot(connection: sqlite3.Connection, raw_dir: Path, competition: di
     for match in matches:
         for team in match["teamsData"].values():
             formation = team["formation"]
+            roster_ids = set()
             if len(formation["lineup"]) != 11:
                 raise ValueError(f"Incomplete starting lineup: {match['wyId']}")
             for kind in ("lineup", "bench"):
                 for player in formation[kind]:
+                    roster_ids.add(player["playerId"])
                     red_card = int(player["redCards"] or 0)
                     roster_rows.append((match["wyId"], team["teamId"], player["playerId"],
                                         int(kind == "lineup"), red_card or None))
-            for sub in formation["substitutions"]:
+            substitutions = formation["substitutions"]
+            if substitutions == "null" and source_issues is not None:
+                # The archive does not distinguish an absent record from no changes.
+                source_issues.append((match["wyId"], team["teamId"], "unavailable_substitutions", "Source supplied a string null"))
+                substitutions = []
+            if not isinstance(substitutions, list):
+                raise ValueError(f"Invalid substitution record: {match['wyId']}")
+            for sub in substitutions:
+                if source_issues is not None and not {sub["playerIn"], sub["playerOut"]} <= roster_ids:
+                    source_issues.append((match["wyId"], team["teamId"], "unlinked_substitution",
+                                          f"in={sub['playerIn']}; out={sub['playerOut']}; minute={sub['minute']}"))
+                    continue
                 substitution_rows.append((match["wyId"], team["teamId"], sub["playerIn"], sub["playerOut"], sub["minute"]))
     player_ids = {row[2] for row in roster_rows}
     missing = player_ids - players.keys()
@@ -145,7 +167,11 @@ def load_snapshot(connection: sqlite3.Connection, raw_dir: Path, competition: di
     expected_periods = {(match["wyId"], period) for match in matches for period in ("1H", "2H")}
     if set(event_counts) != expected_periods:
         raise ValueError("Missing or unexpected match/period in event archive")
-    connection.executemany("INSERT INTO event VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", map(event_row, events))
+    expected_events = competition.get("events")
+    if expected_events is not None and len(events) != expected_events:
+        raise ValueError(f"Unexpected event count for {country}")
+    connection.executemany("INSERT INTO event VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                           (event_row(event, source_issues) for event in events))
     connection.execute("CREATE INDEX event_player_match ON event(player_id,match_id)")
     connection.execute("CREATE INDEX event_match_team ON event(match_id,team_id)")
     audit.update({
@@ -170,7 +196,7 @@ def load_snapshot(connection: sqlite3.Connection, raw_dir: Path, competition: di
     return audit
 
 
-def build_database(path: Path, raw_dir: Path, competition: dict, manifest: list[dict], reference_date: str | None = None) -> dict:
+def build_database(path: Path, raw_dir: Path, competition: dict, manifest: list[dict], reference_date: str | None = None, *, quarantine_source_issues=False) -> dict:
     """Publish the database only after all imports and integrity checks succeed."""
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".sqlite.part")
@@ -180,8 +206,9 @@ def build_database(path: Path, raw_dir: Path, competition: dict, manifest: list[
         try:
             connection.execute("PRAGMA foreign_keys=ON")
             connection.executescript(SCHEMA)
-            audit = load_snapshot(connection, raw_dir, competition)
-            exposure = build_playing_time(connection)
+            source_issues = [] if quarantine_source_issues else None
+            audit = load_snapshot(connection, raw_dir, competition, source_issues)
+            exposure = build_playing_time(connection, source_issues or ())
             audit.update(exposure)
             if reference_date is not None:
                 audit.update(build_metrics(connection, reference_date))

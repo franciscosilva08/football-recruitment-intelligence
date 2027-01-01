@@ -1,0 +1,59 @@
+[competition.spain]
+country = "Spain"
+name = "La Liga"
+season = "2017/18"
+competition_id = 795
+season_id = 181144
+teams = 20
+matches = 380
+events = 628659
+matches_per_team = 38
+age_reference_date = "2018-05-20"
+
+[competition.england]
+country = "England"
+name = "Premier League"
+season = "2017/18"
+competition_id = 364
+season_id = 181150
+teams = 20
+matches = 380
+events = 643150
+matches_per_team = 38
+age_reference_date = "2018-05-13"
+
+[competition.germany]
+country = "Germany"
+name = "Bundesliga"
+season = "2017/18"
+competition_id = 426
+season_id = 181137
+teams = 18
+matches = 306
+events = 519407
+matches_per_team = 34
+age_reference_date = "2018-05-12"
+
+[competition.italy]
+country = "Italy"
+name = "Serie A"
+season = "2017/18"
+competition_id = 524
+season_id = 181248
+teams = 20
+matches = 380
+events = 647372
+matches_per_team = 38
+age_reference_date = "2018-05-20"
+
+[competition.france]
+country = "France"
+name = "Ligue 1"
+season = "2017/18"
+competition_id = 412
+season_id = 181189
+teams = 20
+matches = 380
+events = 632807
+matches_per_team = 38
+age_reference_date = "2018-05-19"
