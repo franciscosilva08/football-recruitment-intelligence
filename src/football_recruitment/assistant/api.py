@@ -3,7 +3,7 @@
 import os
 from pathlib import Path
 from time import perf_counter
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
@@ -19,7 +19,7 @@ from .contracts import (
     ScenarioPatch,
     Settings,
 )
-from .engine import ClubScopeConflict, RecruitmentEngine
+from .engine import ClubScopeConflict, RecruitmentEngine, SelectionError
 from .orchestration import check_local_capabilities, create_turn, run_turn
 from .providers import CLOUD_BUDGET, ProviderError, local_url, provider_status
 from .reports import csv_report, pdf_report, report_data
@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[3]
 def create_app(engine=None, factory=create_turn, testing=False, preferences=None):
     catalog = Path(os.environ["FRI_MULTI_LEAGUE_CATALOG"]) if "FRI_MULTI_LEAGUE_CATALOG" in os.environ else None
     engine = engine or RecruitmentEngine(catalog=catalog)
-    version = "1.3.0" if engine.catalog_run else "1.2.1"
+    version = "1.3.1" if engine.catalog_run else "1.2.1"
     sessions = Sessions(None)
     app = FastAPI(
         title=f"Football Recruitment Intelligence V{version}",
@@ -113,6 +113,10 @@ def create_app(engine=None, factory=create_turn, testing=False, preferences=None
             409,
         )
 
+    @app.exception_handler(SelectionError)
+    async def unavailable_profile(request, exc):
+        return JSONResponse({"detail": str(exc), "code": exc.status}, 422)
+
     @app.exception_handler(ProviderError)
     async def provider_failure(request, exc):
         return JSONResponse({"detail": str(exc)}, 503)
@@ -189,8 +193,18 @@ def create_app(engine=None, factory=create_turn, testing=False, preferences=None
         limit: Annotated[int, Query(ge=1, le=25)] = 20,
         scope: Annotated[str | None, Query(pattern=r"^[a-z0-9-]{1,48}$")] = None,
         season_id: Annotated[int | None, Query(gt=0)] = None,
+        selection: Literal["reference", "peer"] | None = None,
+        include_unavailable: bool = False,
+        x_session_id: Annotated[str | None, Header(min_length=32, max_length=32)] = None,
     ):
-        return engine.search(query, position, offset, limit, scope, season_id)
+        args = (query, position, offset, limit, scope, season_id)
+        if selection is None:
+            return engine.search(*args)
+        s = session(x_session_id)
+        with s.lock:
+            snapshot = s.workspace.current
+        return engine.search(*args, selection=selection, scenario=snapshot.scenario,
+                             include_unavailable=include_unavailable) | {"base_id": snapshot.id}
 
     @app.post("/api/sessions")
     def new_session():
@@ -218,7 +232,7 @@ def create_app(engine=None, factory=create_turn, testing=False, preferences=None
                 and x_scenario_base != s.workspace.current.id
             ):
                 raise HTTPException(
-                    409, "The active scenario changed. Preview the priorities again."
+                    409, "The active scenario changed. Refresh the options before trying again."
                 )
             previous = s.workspace.current.scenario
             scenario = engine.patch(previous, patch)

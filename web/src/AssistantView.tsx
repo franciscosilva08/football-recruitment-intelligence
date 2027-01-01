@@ -293,6 +293,7 @@ interface Props {
   decide: (id: string, apply: boolean) => void;
   onSettings: () => void;
   onRecruitment: () => void;
+  referenceSearch: React.ReactNode;
   onCompare: (comparison: Comparison) => void;
   onSimulation: (comparison: Sensitivity) => void;
   onNew: () => void;
@@ -712,9 +713,8 @@ export function AssistantView(props: Props) {
               Jump to latest
             </button>
           )}
-          <button className="quiet" onClick={onRecruitment}>
-            {state.results ? "Open recruitment" : "Choose a reference"}
-          </button>
+          {props.referenceSearch}
+          {state.results && <button className="quiet" onClick={onRecruitment}>Open recruitment</button>}
         </div>
       </div>
       <div

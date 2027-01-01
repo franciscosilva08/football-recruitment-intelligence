@@ -527,40 +527,82 @@ form > small {
   font-size: 17px;
   font-weight: 600;
 }
-.search-popup {
-  position: absolute;
-  z-index: 5;
-  top: 100%;
-  left: 0;
-  right: 0;
-  min-width: 240px;
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
+.search-label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+.player-search-dialog {
+  inline-size: min(94vw, 42rem);
+  max-inline-size: 100%;
+  max-block-size: calc(100dvh - 1.5rem);
+  padding: 0;
+  color: #173c31;
   border: 1px solid #b9cfc2;
-  border-radius: 6px;
-  box-shadow: 0 8px 26px #183e3430;
+  border-radius: 12px;
+  box-shadow: 0 16px 54px #102e2450;
   background: white;
 }
-.search-list {
-  max-height: 230px;
+.player-search-dialog::backdrop {
+  background: #102e2490;
+}
+.search-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: clamp(12px, 3vw, 24px);
+  max-block-size: calc(100dvh - 1.65rem);
   overflow: auto;
 }
-.search-list button {
+.search-input {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.search-input input { flex: 1; min-inline-size: 0; }
+.search-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 8px;
+}
+.search-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.search-toggle input { inline-size: auto; }
+.search-list {
+  min-block-size: 4rem;
+  max-block-size: 48dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.search-identity {
   display: block;
   width: 100%;
   background: white;
   text-align: left;
   border: none;
-  border-bottom: 1px solid #e6ede8;
-  padding: 9px 5px;
+  padding: 9px 8px;
+  white-space: normal;
 }
-.search-list button:hover {
-  background: #f0f7f3;
+.search-result { border-bottom: 1px solid #e6ede8; }
+.search-identity:is(:hover, :focus-visible) { background: #f0f7f3; }
+.search-list small { display: block; margin-top: 3px; }
+.search-unavailable { padding: 9px 8px; background: #f5f8f6; }
+.search-review { padding: 9px; background: #edf6ef; border-radius: 6px; }
+.search-review p { margin: 4px 0; }
+.search-pages { justify-content: space-between; }
+.reference-empty {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  width: min(100%, 42rem);
+  margin: clamp(16px, 5vh, 60px) auto;
 }
-.search-list small {
-  margin-top: 3px;
+.reference-empty .player-search { width: min(100%, 22rem); }
+@media (max-width: 460px) {
+  .search-filters { grid-template-columns: minmax(0, 1fr); }
 }
 .table-scroll {
   overflow: auto;
@@ -1323,10 +1365,6 @@ footer {
 .starter-questions button {
   white-space: normal;
   text-align: left;
-}
-.reference-start .search-popup {
-  position: static;
-  box-shadow: none;
 }
 .scout-icon {
   display: inline-block;

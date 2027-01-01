@@ -1,5 +1,11 @@
 ﻿# Changelog
 
+## V1.3.1 — Local review
+
+- Reused one responsive, keyboard-accessible player search dialog across Home, Recruitment, Player Comparison and AI Assistant.
+- Added scenario-aware eligibility from the recruitment engine. Search distinguishes playing-time, completeness, position and cohort-size restrictions from shortlist filters.
+- Added explicit review before selecting a profile with a lower cohort threshold or adding a comparison competition. Selection failures keep search filters and query available for retry.
+
 ## V1.3.0 — Multi-League Recruitment Intelligence
 
 - Replayed both frozen OpenAI corpora at 11/12 strict correctness each. The new generalisation holdout scored 4/6. All 30 live turns preserved scenario integrity. Published the evaluation records and documented the remaining contextual and scope limitations.

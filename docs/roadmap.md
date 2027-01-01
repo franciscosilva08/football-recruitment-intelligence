@@ -8,6 +8,8 @@ V1.3.0 uses five domestic Wyscout competition-seasons with verified profiles, cr
 
 Both latest frozen OpenAI replays reached 11/12 strictly correct. The new generalisation holdout reached 4/6, with scenario integrity on all 30 turns. Preserve the confirmed application behavior, exact Parejo benchmark, frozen corpora and published export verification for subsequent changes. [Latest validation](v1.3/live-gate-3-review.md).
 
+V1.3.1 is a local maintenance review for player search and deterministic eligibility. V1.4 remains a separate source-acceptance and data-integration milestone. [V1.3.1 review](v1.3/player-search-review.md).
+
 ## Next milestone — V1.4 Multi-Provider and Multi-Season Data Integration
 
 1. Assess at least one pinned provider release and additional historical season for redistribution rights, attribution, fixture completeness and useful recruitment coverage. Prioritise suitable Portuguese domestic data during discovery.

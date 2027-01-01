@@ -88,6 +88,73 @@ def test_api_competition_and_season_filters(engine):
         assert client.get("/api/players", params={"scope": "portugal"}).status_code == 422
 
 
+def test_contextual_search_and_explicit_exposure_change(engine):
+    with TestClient(create_app(engine=engine, testing=True)) as client:
+        session = client.post("/api/sessions", json={}).json()
+        headers = {"X-Session-Id": session["session_id"]}
+
+        def find(query, **params):
+            return client.get("/api/players", headers=headers, params={"query": query, "selection": "reference", "scope": "spain", **params}).json()
+
+        parejo = find("Dani Parejo")["players"][0]
+        assert parejo["age"] > engine.default.max_age and parejo["eligibility"]["status"] == "eligible"
+        hidden = find("Diop")
+        assert hidden["players"] == [] and hidden["matched_profiles"] >= 1
+        diop = next(p for p in find("Diop", include_unavailable=True)["players"] if p["team_name"] == "Eibar")
+        unavailable = diop["eligibility"]
+        assert diop["minutes"] == 852 and unavailable["status"] == "insufficient_minutes"
+        assert find("Neto", include_unavailable=True, position="GKP")["players"][0]["eligibility"]["status"] == "unsupported_position"
+        failure = client.patch("/api/scenario", headers=headers, json={"reference_id": diop["spell_id"]})
+        assert failure.status_code == 422 and failure.json()["code"] == "insufficient_minutes"
+        assert client.get("/api/state", headers=headers).json()["current"] == session["state"]["current"]
+        option, = unavailable["alternatives"]
+        assert option["minimum"] == 600
+        applied = client.patch("/api/scenario", headers=headers | {"X-Scenario-Base": hidden["base_id"]}, json=option["patch"]).json()
+        assert applied["current"]["scenario"]["reference_id"] == diop["spell_id"]
+        assert applied["current"]["scenario"]["cohort_minimum"] == 600
+        assert applied["current"]["scenario"]["min_minutes"] == 900
+
+
+def test_peer_search_uses_position_and_validated_cross_league_patch(engine):
+    with TestClient(create_app(engine=engine, testing=True)) as client:
+        headers = {"X-Session-Id": client.post("/api/sessions", json={}).json()["session_id"]}
+        current = client.post("/api/demo", headers=headers).json()["current"]
+
+        def find(query, scope):
+            return client.get("/api/players", headers=headers, params={"query": query, "selection": "peer", "scope": scope, "include_unavailable": True}).json()["players"][0]
+
+        assert find("Messi", "spain")["eligibility"]["status"] == "incompatible_cohort"
+        modric = find("Modric", "spain")
+        assert modric["age"] > engine.default.max_age and modric["eligibility"]["status"] == "eligible"
+        peer = find("Tolisso", "germany")["eligibility"]
+        assert peer["status"] == "eligible" and peer["added_scope"] == "Bundesliga 2017/18"
+        reject = client.patch("/api/scenario", headers=headers, json={"peer_id": peer["patch"]["peer_id"]})
+        assert reject.status_code == 422 and reject.json()["code"] == "incompatible_cohort"
+        assert client.get("/api/state", headers=headers).json()["current"] == current
+        result = client.patch("/api/scenario", headers=headers, json=peer["patch"]).json()
+        assert set(result["current"]["scenario"]["candidate_scopes"]) == {"spain", "germany"}
+
+
+def test_search_reports_incomplete_metrics_and_small_competition_cohorts(engine):
+    modified = RecruitmentEngine(catalog=DEFAULT_CATALOG)
+    modified.profiles["795-181144-684-346195"]["progressive_completed_passes_90"] = None
+    native = engine.population("MID", 900, ("germany",))[0]
+    ids = {"426-181137-2444-209091", *list(native)[:18]}
+    modified.season_rows["germany"] = [modified.profiles[key] for key in ids]
+
+    with TestClient(create_app(engine=modified, testing=True)) as client:
+        headers = {"X-Session-Id": client.post("/api/sessions", json={}).json()["session_id"]}
+        client.post("/api/demo", headers=headers)
+
+        def find(query, scope, selection):
+            return client.get("/api/players", headers=headers, params={"query": query, "selection": selection, "scope": scope, "include_unavailable": True}).json()["players"][0]["eligibility"]
+
+        incomplete = find("Fabián", "spain", "reference")
+        assert incomplete["status"] == "incomplete_metrics" and "alternatives" not in incomplete
+        small = find("Tolisso", "germany", "peer")
+        assert small["status"] == "insufficient_sample" and small["alternatives"] == []
+
+
 def test_contextual_preview_cancel_and_confirm(engine):
     with TestClient(create_app(engine=engine, testing=True)) as client:
         session = client.post("/api/sessions", json={}).json()

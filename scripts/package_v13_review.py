@@ -99,6 +99,7 @@ def build(output, previous, *, public=False):
         ("web/tests", {".ts"}), ("web/dist", {".js", ".css", ".html"}),
         ("docs/v1.3", {".json", ".jsonl", ".md"}),
         ("dashboards/screenshots/v1.3", {".png"}),
+        ("dashboards/screenshots/v1.3.1", {".png"}),
     ):
         paths.extend(p for p in (ROOT / folder).rglob("*") if p.is_file() and p.suffix in suffixes and ".pbi" not in p.parts)
     for path in paths:

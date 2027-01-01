@@ -96,6 +96,12 @@ class ClubScopeConflict(ValueError):
         self.compatible_ids = compatible_ids
 
 
+class SelectionError(ValueError):
+    def __init__(self, status, message):
+        super().__init__(message)
+        self.status = status
+
+
 class RecruitmentEngine:
     def __init__(self, source=DEFAULT_SOURCE, catalog=None):
         self.source = Path(source)
@@ -159,7 +165,7 @@ class RecruitmentEngine:
             return cohort(self.season_rows[scopes[0]], group, minimum)
         partitions = [self.population(group, minimum, (key,)) for key in scopes]
         if any(len(part[0]) < 20 for part in partitions):
-            raise ValueError("Cross-league scoring requires at least 20 complete profiles per competition-season and position")
+            raise SelectionError("insufficient_sample", "Cross-league scoring requires at least 20 complete profiles per competition-season and position. Review the selected competitions or cohort minutes.")
         if normalisation == "pooled":
             return cohort([row for key in scopes for row in self.season_rows[key]], group, minimum)
         by_id, ranks, incomplete = {}, {}, 0
@@ -228,7 +234,8 @@ class RecruitmentEngine:
             raise HistoricalScopeError("Season does not belong to the requested competition-season, or the competition is unavailable")
         return scopes
 
-    def search(self, query="", position=None, offset=0, limit=20, scope=None, season_id=None):
+    def search(self, query="", position=None, offset=0, limit=20, scope=None, season_id=None,
+               *, selection=None, scenario=None, include_unavailable=False):
         scopes = self.lookup_scopes(scope, season_id)
         needle = clean_query(query)
         qualified = re.fullmatch(r"(.+?)\s+(?:from|at)\s+(.+)", needle)
@@ -257,6 +264,27 @@ class RecruitmentEngine:
         found.sort(
             key=lambda r: (clean_query(r["player_name"]), r["team_id"], r["player_id"])
         )
+        if selection:
+            profiles = []
+            available = 0
+            for row in found:
+                eligibility = self.selection_option(row, scenario, selection)
+                eligible = eligibility["status"] == "eligible"
+                available += eligible
+                if eligible or include_unavailable:
+                    profiles.append((row, eligibility))
+            players = []
+            minimum = (scenario or self.default).cohort_minimum
+            for row, eligibility in profiles[offset : offset + limit]:
+                if eligibility["status"] in {"insufficient_minutes", "insufficient_sample"}:
+                    eligibility["alternatives"] = [
+                        {"minimum": threshold, **option}
+                        for threshold in THRESHOLDS if threshold < minimum
+                        if (option := self.selection_option(row, scenario, selection, threshold))["status"] == "eligible"
+                    ]
+                players.append(self.identity(row["spell_id"]) | {"eligibility": eligibility})
+            return {"total": len(profiles), "matched_profiles": len(found), "eligible_profiles": available,
+                    "offset": offset, "fallback": fallback, "players": players}
         return {
             "total": len(found),
             "offset": offset,
@@ -314,11 +342,43 @@ class RecruitmentEngine:
         return {"status": "ambiguous" if found else "missing", "total": len(found),
                 "offset": 0, "fallback": False, "players": [self.identity(key) for key in found[:20]]}
 
+    def validate_profile(self, row, group, minimum):
+        if row["position_group"] not in GROUPS:
+            raise SelectionError("unsupported_position", "Goalkeeper metrics are outside the outfield model. Choose an outfield player.")
+        if row["position_group"] != group:
+            raise SelectionError("incompatible_cohort", "Choose a comparison player from the same position group as the reference.")
+        minutes = row["minutes"]
+        if minutes is None or minutes < minimum:
+            raise SelectionError("insufficient_minutes", f"{minutes or 0:,} verified minutes. This cohort requires {minimum:,} minutes.")
+        if row["spell_id"] not in self.population(group, minimum, (row["scope"],))[0]:
+            raise SelectionError("incomplete_metrics", "Required position metrics are incomplete. Choose a profile with complete historical metrics.")
+
+    def selection_option(self, row, scenario, role, threshold=None):
+        patch = {"reference_id" if role == "reference" else "peer_id": row["spell_id"]}
+        added_scope = None
+        if role == "peer":
+            if scenario is None:
+                return {"status": "incompatible_cohort", "message": "Select a reference before choosing a comparison player."}
+            scopes = self.candidate_scopes(scenario)
+            if row["scope"] not in scopes:
+                patch["candidate_scopes"] = sorted(scopes | {row["scope"]})
+                added_scope = f"{row['competition']} {row['season']}"
+        if threshold is not None:
+            patch["cohort_minimum"] = threshold
+        try:
+            self.patch(scenario, ScenarioPatch(**patch))
+        except SelectionError as error:
+            return {"status": error.status, "message": str(error)}
+        except ClubScopeConflict:
+            return {"status": "incompatible_cohort", "message": "Current club filters conflict with this competition. Review the club filters in Recruitment."}
+        return {"status": "eligible", "patch": patch, "added_scope": added_scope}
+
     def validate(self, scenario):
         reference = self.identity(scenario.reference_id)
         group = reference["position_group"]
-        if group not in GROUPS:
-            raise ValueError("Goalkeeper comparisons are unavailable")
+        self.validate_profile(reference, group, scenario.cohort_minimum)
+        if scenario.peer_id:
+            self.validate_profile(self.identity(scenario.peer_id), group, scenario.cohort_minimum)
         if set(scenario.club_ids) - self.clubs.keys():
             raise ValueError("Unknown candidate club ID")
         clubs = set().union(*(self.scope_clubs[key] for key in self.candidate_scopes(scenario)))
@@ -326,14 +386,10 @@ class RecruitmentEngine:
         if incompatible:
             raise ClubScopeConflict(incompatible, [key for key in scenario.club_ids if key in clubs])
         by_id, _, _ = self.scenario_population(scenario)
-        if len(by_id) < 2 or scenario.reference_id not in by_id:
-            raise ValueError(
-                "Reference has insufficient exposure or completeness for this cohort"
-            )
+        if len(by_id) < 2:
+            raise SelectionError("insufficient_sample", "At least two complete profiles are needed in this cohort. Review the cohort minutes or choose another reference.")
         if scenario.peer_id and scenario.peer_id not in by_id:
-            raise ValueError(
-                "Comparison player must belong to the same complete-case position cohort"
-            )
+            raise SelectionError("incompatible_cohort", "The comparison player is outside the active analytical cohort. Review the competition selection.")
         return resolved_weights(group, scenario)
 
     def patch(self, current, patch: ScenarioPatch):

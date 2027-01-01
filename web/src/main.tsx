@@ -1,6 +1,8 @@
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { api, ClubScopeError } from "./api";
+import { PlayerSearch, positions } from "./PlayerSearch";
+import type { SelectProfile } from "./PlayerSearch";
 import {
   AssistantView,
   alternativePriorityQuestion,
@@ -12,7 +14,6 @@ import type {
   ActiveState,
   Catalog,
   Comparison,
-  Coverage,
   Group,
   Player,
   Reply,
@@ -41,212 +42,23 @@ const pages: Page[] = [
   "Scouting reports",
   "Settings",
 ];
-const positions = {
-  MID: "Midfielder",
-  DEF: "Defender",
-  FWD: "Forward",
-  GKP: "Goalkeeper",
-};
 const number = (v: number | null, digits = 1) =>
   v == null ? "—" : v.toFixed(digits);
 const signed = (v: number | null, digits = 1) =>
   v == null ? "—" : (v > 0 ? "+" : "") + v.toFixed(digits);
 type AnalysisView = "recruitment" | "comparison" | "simulation";
 
-function PlayerSearch({
-  label,
-  selected,
-  position,
-  onSelect,
-  disabled = false,
-  coverage,
-}: {
-  label: string;
-  selected?: Player;
-  position?: Group;
-  onSelect: (p: Player) => void;
-  disabled?: boolean;
-  coverage: Coverage[];
-}) {
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<Group | "">(position ?? "");
-  const [scope, setScope] = useState("");
-  const [offset, setOffset] = useState(0);
-  const [open, setOpen] = useState(false);
-  const [result, setResult] = useState<{
-    players: Player[];
-    total: number;
-    fallback: boolean;
-  }>({ players: [], total: 0, fallback: false });
-  const [error, setError] = useState("");
-  const searchId = useId();
-  const trigger = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    let active = true;
-    const timer = setTimeout(() => {
-      api
-        .request<typeof result>(
-          "/players?query=" +
-            encodeURIComponent(query) +
-            (filter ? "&position=" + filter : "") +
-            (scope ? "&scope=" + encodeURIComponent(scope) : "") +
-            "&offset=" +
-            offset,
-        )
-        .then((data) => {
-          if (active) {
-            setResult(data);
-            setError("");
-          }
-        })
-        .catch((e) => {
-          if (active) setError(e.message);
-        });
-    }, 180);
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, [query, filter, open, offset, scope]);
-  return (
-    <div className="player-search">
-      <label>{label}</label>
-      {selected && (
-        <div className="selected-player">
-          <span className="avatar">{selected.player_name.slice(0, 1)}</span>
-          <div>
-            <strong>{selected.player_name}</strong>
-            <small>
-              {selected.team_name} · {selected.competition} {selected.season} · {positions[selected.position_group]}
-            </small>
-          </div>
-        </div>
-      )}
-      <button
-        ref={trigger}
-        className="outline full"
-        disabled={disabled}
-        aria-expanded={open}
-        aria-controls={open ? searchId : undefined}
-        onClick={() => setOpen(!open)}
-      >
-        <span className="scout-icon search-icon" aria-hidden="true" />
-        {open ? "Close search" : "Search players"}
-      </button>
-      {open && (
-        <div
-          className="search-popup"
-          id={searchId}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              setOpen(false);
-              trigger.current?.focus();
-            }
-          }}
-        >
-          <input
-            aria-label={label + " search"}
-            autoFocus
-            placeholder="Name or club"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setOffset(0);
-            }}
-          />
-          <select
-            aria-label="Search position"
-            value={filter}
-            onChange={(e) => {
-              setFilter(e.target.value as Group | "");
-              setOffset(0);
-            }}
-            disabled={!!position}
-          >
-            <option value="">All positions</option>
-            <option value="MID">Midfielders</option>
-            <option value="DEF">Defenders</option>
-            <option value="FWD">Forwards</option>
-          </select>
-          {coverage.length > 1 && (
-            <select
-              aria-label="Search competition and season"
-              value={scope}
-              onChange={(e) => {
-                setScope(e.target.value);
-                setOffset(0);
-              }}
-            >
-              <option value="">All available competition-seasons</option>
-              {coverage.map((entry) => (
-                <option key={entry.scope} value={entry.scope}>
-                  {entry.competition} {entry.season}
-                </option>
-              ))}
-            </select>
-          )}
-          <small role="status">
-            {result.total} matches
-            {result.fallback ? " · surname fallback, verify identity" : ""}
-          </small>
-          {error && <p className="error">{error}</p>}
-          <div className="search-list">
-            {result.players.map((p) => (
-              <button
-                key={p.spell_id}
-                disabled={disabled || p.position_group === "GKP"}
-                onClick={() => {
-                  onSelect(p);
-                  setOpen(false);
-                  setQuery("");
-                  setOffset(0);
-                }}
-              >
-                <strong>{p.player_name}</strong>
-                <small>
-                  {p.team_name} · {p.competition} {p.season} · {positions[p.position_group]} · {p.minutes} min
-                </small>
-              </button>
-            ))}
-          </div>
-          {result.total > 20 && (
-            <div className="actions">
-              <button
-                className="quiet"
-                disabled={offset === 0}
-                onClick={() => setOffset((v) => Math.max(0, v - 20))}
-              >
-                Previous
-              </button>
-              <small>
-                {offset + 1}–{Math.min(offset + 20, result.total)} of{" "}
-                {result.total}
-              </small>
-              <button
-                className="quiet"
-                disabled={offset + 20 >= result.total}
-                onClick={() => setOffset((v) => v + 20)}
-              >
-                Next
-              </button>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
 function Criteria({
   state,
   catalog,
   change,
+  selectProfile,
   busy,
 }: {
   state: ActiveState;
   catalog: Catalog;
   change: Change;
+  selectProfile: SelectProfile;
   busy: boolean;
 }) {
   const s = state.current.scenario;
@@ -270,7 +82,7 @@ function Criteria({
         label="Reference player"
         coverage={catalog.coverage}
         selected={state.results.reference}
-        onSelect={(p) => void change({ reference_id: p.spell_id })}
+        onSelect={selectProfile}
         disabled={busy}
       />
       <form
@@ -548,16 +360,17 @@ function ComparisonView({
   state,
   catalog,
   change,
+  selectProfile,
   busy,
 }: {
   state: ActiveState;
   catalog: Catalog;
   change: Change;
+  selectProfile: SelectProfile;
   busy: boolean;
 }) {
   const c = state.comparison;
   const group = state.results.reference.position_group as Group;
-  const scenario = state.current.scenario;
   return (
     <section className="card compare-card">
       <div className="section-title">
@@ -569,7 +382,7 @@ function ComparisonView({
           label="Reference"
           coverage={catalog.coverage}
           selected={state.results.reference}
-          onSelect={(p) => void change({ reference_id: p.spell_id })}
+          onSelect={selectProfile}
           disabled={busy}
         />
         <PlayerSearch
@@ -577,19 +390,13 @@ function ComparisonView({
           label="Comparison player"
           coverage={catalog.coverage}
           selected={c?.peer}
-          position={group}
-          onSelect={(p) => {
-            const scopes = scenario.candidate_scopes.length ? scenario.candidate_scopes : [state.results.reference.scope];
-            void change({
-              peer_id: p.spell_id,
-              ...(scopes.includes(p.scope) ? {} : { candidate_scopes: [...scopes, p.scope] }),
-            });
-          }}
+          role="peer"
+          onSelect={selectProfile}
           disabled={busy}
         />
       </div>
       {catalog.coverage.length > 1 && (
-        <p className="subtle">Selecting a peer from another competition adds that competition to the active criteria.</p>
+        <p className="subtle">Review any competition change before selecting a peer from outside the active candidate competitions.</p>
       )}
       <button
         className="quiet"
@@ -1118,12 +925,12 @@ function ReferenceStart({
   catalog,
 }: {
   busy: boolean;
-  select: (player: Player) => void;
+  select: SelectProfile;
   home?: boolean;
   catalog: Catalog;
 }) {
   return (
-    <section className="card reference-start" aria-label="Find similar players">
+    <section className={`card reference-start${home ? "" : " reference-empty"}`} aria-label="Find similar players">
       <h2>Find similar players</h2>
       {!home && (
         <p>
@@ -1320,10 +1127,15 @@ function App() {
       setState(response.state);
       setStatus(response.status);
     });
-  const selectReference = (player: Player) =>
-    void change({ reference_id: player.spell_id }).then((ok) => {
-      if (ok) navigate("Recruitment");
-    });
+  const selectProfile: SelectProfile = async (patch, base) => {
+    setError("");
+    const next = await api.request<State>("/scenario", "PATCH", patch, { "X-Scenario-Base": base });
+    setState(next);
+  };
+  const selectReference: SelectProfile = async (patch, base) => {
+    await selectProfile(patch, base);
+    navigate(page === "Player comparison" ? "Player comparison" : "Recruitment");
+  };
   const restore = (id: string) =>
     void operation("/restore", { snapshot_id: id }).then((ok) => {
       if (ok) navigate("Recruitment");
@@ -1399,6 +1211,8 @@ function App() {
       send={(text, readOnly) => send(text, readOnly, view)}
       onSettings={() => navigate("Settings")}
       onRecruitment={() => navigate("Recruitment")}
+      referenceSearch={<PlayerSearch label="Reference player" coverage={catalog.coverage} onSelect={selectProfile}
+        triggerLabel={active ? "Change reference" : "Choose a reference"} disabled={busy} compact />}
       onCompare={(comparison) => {
         navigate("Player comparison");
         setEvidenceComparison(comparison);
@@ -1631,6 +1445,7 @@ function App() {
                           state={active}
                           catalog={catalog}
                           change={change}
+                          selectProfile={selectProfile}
                           busy={busy}
                         />
                         <div className="content">
@@ -1660,6 +1475,7 @@ function App() {
                       state={active}
                       catalog={catalog}
                       change={change}
+                      selectProfile={selectProfile}
                       busy={busy}
                     />
                   )}

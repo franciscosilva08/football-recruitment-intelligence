@@ -1,5 +1,7 @@
 # Football Recruitment Intelligence
 
+The local V1.3.1 review adds shared player search and context-aware eligibility. [Review notes](docs/v1.3/player-search-review.md).
+
 ## V1.3.0 multi-league recruitment
 
 V1.3.0 extends recruitment screening to five historical Wyscout competitions in 2017/18, covering 1,826 fixtures, 3.07 million events and 2,691 player-club profiles. Select a reference club spell, choose candidate competition-seasons, and compare within-competition and pooled percentiles. The original Dani Parejo demonstration remains available.
